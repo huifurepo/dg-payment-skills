@@ -114,6 +114,8 @@ func runScenarioValidation(reportDir string) (*ScenarioValidationReport, error) 
 	}
 	app.notifyRetryDelay = 0
 	app.faultTimeoutDelay = 0
+	app.r4BundleCompat = true
+	app.enforceCloseMinAge = false
 	r := &scenarioRunner{app: app, gateway: app.gatewayHandler(), control: app.controlHandler(), fixtures: map[string]FixtureResult{}}
 	r.controlServer, err = newLocalScenarioServer(app.controlHandler())
 	if err != nil {
@@ -750,7 +752,10 @@ func (r *scenarioRunner) scenarioReconciliation(id string) error {
 	if err != nil {
 		return err
 	}
-	task := first.Data["task_details"].(map[string]any)
+	task, ok := firstMapElement(first.Data["task_details"])
+	if !ok {
+		return fmt.Errorf("first task_details missing")
+	}
 	if got := stringValue(task["task_stat"]); got != "FP" {
 		return fmt.Errorf("first task_stat=%s", got)
 	}
@@ -758,11 +763,17 @@ func (r *scenarioRunner) scenarioReconciliation(id string) error {
 	if err != nil {
 		return err
 	}
-	task = second.Data["task_details"].(map[string]any)
+	task, ok = firstMapElement(second.Data["task_details"])
+	if !ok {
+		return fmt.Errorf("second task_details missing")
+	}
 	if got := stringValue(task["task_stat"]); got != "S" {
 		return fmt.Errorf("second task_stat=%s", got)
 	}
-	fileDetails := second.Data["file_details"].(map[string]any)
+	fileDetails, ok := firstMapElement(second.Data["file_details"])
+	if !ok {
+		return fmt.Errorf("second file_details missing")
+	}
 	resp, err := http.Get(stringValue(fileDetails["download_url"]))
 	if err != nil {
 		return err
@@ -1117,7 +1128,7 @@ func (r *scenarioRunner) reconciliationEdge(id, fixtureID string, wantStatus int
 }
 
 func (r *scenarioRunner) downloadReconciliation(resp SignedResponse, wantStatus int) error {
-	fileDetails, ok := resp.Data["file_details"].(map[string]any)
+	fileDetails, ok := firstMapElement(resp.Data["file_details"])
 	if !ok {
 		return fmt.Errorf("file_details missing")
 	}
@@ -1168,7 +1179,7 @@ func (r *scenarioRunner) createPaidAggregation(scenarioID, reqSeqID, amount stri
 	}
 	r.app.mu.Lock()
 	defer r.app.mu.Unlock()
-	return *r.app.payments[reqSeqID], nil
+	return *r.app.lookupPaymentByTupleLocked("aggregation", stringValue(create.Data["huifu_id"]), stringValue(create.Data["req_date"]), reqSeqID), nil
 }
 
 func (r *scenarioRunner) createHosting(scenarioID, reqSeqID, amount string, notify bool) (Payment, error) {
@@ -1185,7 +1196,7 @@ func (r *scenarioRunner) createHosting(scenarioID, reqSeqID, amount string, noti
 	}
 	r.app.mu.Lock()
 	defer r.app.mu.Unlock()
-	return *r.app.payments[reqSeqID], nil
+	return *r.app.lookupPaymentByTupleLocked("hosting", stringValue(resp.Data["huifu_id"]), stringValue(resp.Data["req_date"]), reqSeqID), nil
 }
 
 func (r *scenarioRunner) createPaidHosting(scenarioID, reqSeqID, amount string) (Payment, error) {
@@ -1205,7 +1216,7 @@ func (r *scenarioRunner) createPaidHosting(scenarioID, reqSeqID, amount string) 
 	}
 	r.app.mu.Lock()
 	defer r.app.mu.Unlock()
-	return *r.app.payments[reqSeqID], nil
+	return *r.app.lookupPaymentByTupleLocked("hosting", payment.HuifuID, payment.ReqDate, reqSeqID), nil
 }
 
 func (r *scenarioRunner) postGateway(path string, data map[string]any, headers map[string]string) (SignedResponse, error) {
@@ -1356,9 +1367,38 @@ func assertFixtureFields(data map[string]any, assertions []FixtureFieldAssertion
 	return nil
 }
 
+func firstMapElement(value any) (map[string]any, bool) {
+	switch typed := value.(type) {
+	case map[string]any:
+		return typed, true
+	case []map[string]any:
+		if len(typed) > 0 {
+			return typed[0], true
+		}
+	case []any:
+		if len(typed) > 0 {
+			if m, ok := typed[0].(map[string]any); ok {
+				return m, true
+			}
+		}
+	}
+	return nil, false
+}
+
 func fieldByPath(data map[string]any, path string) (any, bool) {
 	var current any = data
 	for _, part := range strings.Split(path, ".") {
+		if arr, ok := current.([]any); ok {
+			if len(arr) == 0 {
+				return nil, false
+			}
+			current = arr[0]
+		} else if arr, ok := current.([]map[string]any); ok {
+			if len(arr) == 0 {
+				return nil, false
+			}
+			current = arr[0]
+		}
 		switch typed := current.(type) {
 		case map[string]any:
 			value, ok := typed[part]

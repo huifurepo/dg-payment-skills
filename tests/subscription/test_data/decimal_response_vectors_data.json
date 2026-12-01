@@ -1,0 +1,78 @@
+{
+  "description": "Synthetic offline fixtures signed by original Java RsaUtils/Fastjson1.2.62; no live data or private keys",
+  "public_key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuTiGPNNS4gG32nAmcmsQiYTmfnE8InBt4OORI/HTlq3r9U5VswmQUdc/6Dpq2lwLrubFcNUkhHNY3uHwlf28JiSnXK1hIfCDzey67WdmGVWercPE4jeDjNtQ0bT4YgPin0azkiwCyX8BfELQjpfYK8tAHelBiEQUB4DZKBkVJgisKDhNeR82donkhJAMD7BnY34vfCyU/6rISxdBS4D3d3H+DQ+QupqjWC7cYtjpP7af6T1c4VcxRyUwqk71P5buY8/CFr6If6BwkX0a1yS9B6y8vJS27GXVA+/vasUPWMPGbLDmNTQXG72j01tzuDHXD8Ir2CQMCgpBvGcuLsHWIQIDAQAB",
+  "cases": [
+    {
+      "input": "{\"resp_code\":\"00000000\",\"req_seq_id\":\"DEMO0001\",\"req_date\":\"20261108\",\"project_no\":\"DEMO-PROJECT\",\"project_name\":\"DEMO\",\"contact_name\":\"DEMO\",\"contact_mobile\":\"DEMO\",\"multi_period_no\":\"DEMO-CONTRACT\",\"bill_no\":\"DEMO-BILL\",\"bill_name\":\"DEMO\",\"bill_amt\":0.01,\"charge_amt\":0.01,\"wait_charge_amt\":0.00,\"status\":\"REFUND\",\"knock_off_amt\":\"0.00\"}",
+      "signature": "jk9pcZHfmR4Vg0uJ7yR2+qaXOxbeac6Ecm3f/LkYSxanj6iyP67fO9gWLYhJlHw2Y/ZO+aWBcdYfYF/HuzOPWSRMq7nOGtlH2R2jszJypjkXkdMiNNovig9L5SCz8UORdbQRDG76lCT8CEWg8YL+P0Uoycj2Gx9lMN4ngw6ifTpMHcv+vduoeX7dIBWFv1VdkM/lbbP8JhR7YqcVtztYKGBWgrT2wHp3x3MSgQVOAR5J+oiDyWSONhFCakwcEFiiOG+txkHnTRt6UfRm2awTj5m2eb8l/izh4mXL4+5Pyu8HHu7rJjDV8erSQY6dctfpnPEoqSug4L1CRZavdQhStQ==",
+      "name": "bill-query",
+      "canonical": "{\"bill_amt\":0.01,\"bill_name\":\"DEMO\",\"bill_no\":\"DEMO-BILL\",\"charge_amt\":0.01,\"contact_mobile\":\"DEMO\",\"contact_name\":\"DEMO\",\"knock_off_amt\":\"0.00\",\"multi_period_no\":\"DEMO-CONTRACT\",\"project_name\":\"DEMO\",\"project_no\":\"DEMO-PROJECT\",\"req_date\":\"20261108\",\"req_seq_id\":\"DEMO0001\",\"resp_code\":\"00000000\",\"status\":\"REFUND\",\"wait_charge_amt\":0.00}"
+    },
+    {
+      "input": "{\"z\":1.2300,\"a\":0.00,\"nested\":[0.01,{\"x\":-12.30},null]}",
+      "signature": "dY0hwbJzrnCFcO4p65kiltwg+ICtl0n5SMy1UqRnLzVuR5eOr5XtP1pEcbfydJRKjfo+i0x09nbhMAsWjMcGtjnzzPZ4mbZJ9/ZGmrYqDM4wCL3QVgbl828D32aTGLYlbiGnXW2z7qtc2DhHgfv3DK5Wiwz2U1U0nFsugEl+7pLsLdyoQRYu8LQjAHydUY9mFxIMPb8KHcoLy/14abLLIulWEZ9JyxHcaTzFCIUmYaZXBo4cUI1lwBRTkHnWQrj3r6KlyP8RLhl6vesnh/khKtP/ick1L7H7n7pNlLP65k2DY/oUE5Rl8uzktB/hfDzvlOWN0gyaTr8KvPlPujspfg==",
+      "name": "scale",
+      "canonical": "{\"a\":0.00,\"nested\":[0.01,{\"x\":-12.30},null],\"z\":1.2300}"
+    },
+    {
+      "input": "{\"n\":99999999999.99}",
+      "signature": "RGcdtM/VxFBIFsq3zMKZBUvd1jSPvcKXkTDfGUENfvVJyg1+K86k0LlcqxyMQz/OVzA+Q1ArFfpMjUOyZhxvow67AeTIRClLQVw+Z4h596e7Ma5kWYJ/6VZaSydlpjzJiVJ88mM4wIKfuQ03WYbA6WQ5N3VKw0HE7ZjUHNK8UAClo4yQQ34nkRVCOLqHD0d3oQ/b9hHy0smkybp9QBPDHVs9TFVFQG7cIII8EshnR0bSIIwG3WZZWaM4/LRrASorI//6IGq7+u1EewQyOEwJQM33FCDn0BIoVJfedqTCpdMlHGmG8WFm2D01WJf1MuCThBMU/J/jAufeVv2Xrde6sA==",
+      "name": "max-amount",
+      "canonical": "{\"n\":99999999999.99}"
+    },
+    {
+      "input": "{\"n\":9007199254740993.01}",
+      "signature": "MzPFZW/rzPDBg/RWGEJ3my/F3nFBDtnXUynzUT/uKegtEwjsa/BknzjnweKqJCUW4sxbtsHqMs2myvPIJ5uihYURNbeXd5sdVK6wAE2dEZSh+AfXs07Mvn74Te4h6N25PfFOaOGbfQBZ2hHSs9Fh8Z6QkmgeOnH5K0LzLl82VLwFX2L/JOcpDxKYtvqsHgX/Z+ezsq9fF1wfX1H1uCvPSxnXt1bo9sezfETvt9FpfT5QnH6qaGP3XhLyzKYGgw3Tr4lB9B2TCYr0R4745m38Pwn36B2fbs51gKtTJTQKdfCXtDsX8nqnQGfj1zHgINOO7h9dMm+y9lEhHNeMiZUsBQ==",
+      "name": "above-safe-float",
+      "canonical": "{\"n\":9007199254740993.01}"
+    },
+    {
+      "input": "{\"n\":0.0000010}",
+      "signature": "rcO5hGpM952Bz/LkSkqsC5BSTttLBhp909X9hWjd4EwHcc8Vxi+1ULAuUYodYJofNFj6mPMHJT90pn0S565SADJZouQ1svdsYVW1xXalDNAmegRaXH3Gh7qSJjNe/JQAzA57yNJdPqhC/UctOQyOdPXstwQYBVkW5D1HVQm9rwALBzkG9xGBi6nDYDCYgqEIZHalNs81Sa6KJwyuMcY13iFnH0nCUr14JJ+NhBe0Uevx1mxQQmRYPkhqoxOXG3RrzFUcSVNY7GfNb7Iyo+ZwnLi0v5ydPRQ3li2gr26tl7DAi+60pXZgX+BUFwNlZ+qyzMYflYO8gxbxYwnUdPBCXA==",
+      "name": "small-plain",
+      "canonical": "{\"n\":0.0000010}"
+    },
+    {
+      "input": "{\"n\":0.00000010}",
+      "signature": "tobGARjE4Z8JtgE27C+9aAglxD2MJltp4UxQYvbw+siQjvbLi/fpZ+btIECSmbn+uykhFmcyX5kElGzcBOk5DJ7Y7YvB2pza8bWCUoUql0hZmU8RTmfgNUOxOmG+wAgDGqHd8RtAMlnTdk8++cStDRLf4zlmTjyvvCfKq47oseNUneGt/sidHoa5FNlkRwSuoCgqLip5dHG3cZqt8TYc9xFRofPvtdN3JO7tp/AWo2D9lr5NYryvTu8gkd5xb/U1heHjoNHD1X49jBzxpQbMst/o6xu7rPOjvg9vmoCWisqReyOK7K6ii6XXVXYX6MgKmUEdvJoH8C3SRUfVudBM+w==",
+      "name": "small-scientific",
+      "canonical": "{\"n\":1.0E-7}"
+    },
+    {
+      "input": "{\"n\":-0.00000010}",
+      "signature": "fY3FpuaeVKfHWFkt5Klioh75hCeUWJWUNJiffHPynFS2hdJiTcUNQLk8gMLEemeZOAOFssurMjMFtVxhaayjOTihgvS2mM4AoveIYPUP4y95U/We1uCRnehDE5uRAGBuYvAd8VLL9vewbQt+dNkTw073Tj0kV/1EUt8eBeNuOVpbrVpt5jQL2RnAcdsQCZsTZIg+U+gwzqZKRXE+RZshaTDgFII1ccXYmRa/4zHd6WU1L+qGwjdt6QaSwZ4zqKZQeNlTGIujnJXaRGB0CbJQBj3TpPAKdkaARyRcATolySJznlJBiv3+o3JTlg1LHLzH5FeDM4dHSe43bS+ChopTrQ==",
+      "name": "negative-small",
+      "canonical": "{\"n\":-1.0E-7}"
+    },
+    {
+      "input": "{\"n\":0.0000000}",
+      "signature": "QyoQReSd0VNoBf1gLBNucZ9yul8Ft9Y4FyxhpN1+AAd10AgkJH95or3vDiy8Y/ivK6AoHPug1na4NTMM/Dxnzi2leRKfwwhff5M3z2OVs6scMPDGpAtvMpmou6XGRXsEoby9/NlJ7aZ1t+on0wLek/TSO44Rw8EFgym0bu9Q4StzNF1/nYSnjzu6Cf0JoX1Y6PhQD1UjY9/t8OzcRECnYUQuwf1xS0om5pReD8fkgkhfqAfDPBA/oEO6gNa6pMGv8snaIqCMaBW7rAHtgN1y8c/enjcnUkO10ktc1ztQJADlVQSBdq5M3fVJj2JR07Otj/aOe6LoGl7O4cRS+y6g8w==",
+      "name": "zero-scale",
+      "canonical": "{\"n\":0E-7}"
+    },
+    {
+      "input": "{\"n\":1.0}",
+      "signature": "Ceozy2NXOrFFOxsdeNucGrjJlrqJfbVP0xSp1DZH0B19503LEqdXVZ92ZwixbM6dmSBpBN3nICN+FdJWDqtypGXuTwj9RQbrvcLhaOhYXE8UZMd/HpyhPyTnJlVi1ovpaJe2fgsx/scA9VammeVGMnmRkki6c3dINiqBIKLtvvI+/C6/8d4hXbEpHe2hUyAZGdsuN9XQKzeGaceR/xx/m8sadQ+Keh8KGYhGDfqTHu2mfNht9EVMbwyal+wOfa2AMx+crXw1r1FJ1xXrx4NOofJ8bNxuDW2gewcBJGYG0t0YlkUAbbwmOxp5a6OaFJi70Jn9vuXk5LTPAYySELKNSw==",
+      "name": "one-fraction",
+      "canonical": "{\"n\":1.0}"
+    },
+    {
+      "input": "{\"wait_charge_amt\":0,\"bill_amt\":\"0.01\",\"charge_amt\":0.01,\"knock_off_amt\":\"0.00\"}",
+      "signature": "juQENPyEi4snP2t8YEuLqiuC2tZlDOYceTsEsERvAttfl9/inx0970XWoKlq+pyspqu0/dxLN66o8tbjravEVG3wut+0rmumTeTdT8gix5pJ7FkmTc6vUkT6r6Dl7ew4r/lYEj7108WPnCvruTsvqMv7y8ri4ijwk1Ig8J6iiohQXQw6mZ8SUQYv98QO/zeeWyazWxOqZFVjQtp9MElAY0UZo+t4NpDzM59jjthFKTRuBmjErjuJq61FgFl3iq3wCBRmFFl3SYNo5ULPfqE00ZZArOZK6GrwZNwtFc1jEEpPhTPPgNRdBW9HcHOSHjUrzpMYy+QCuc2eRw3Yk0Sb1Q==",
+      "name": "integers-and-strings",
+      "canonical": "{\"bill_amt\":\"0.01\",\"charge_amt\":0.01,\"knock_off_amt\":\"0.00\",\"wait_charge_amt\":0}"
+    },
+    {
+      "input": "{\"n\":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.00}",
+      "signature": "Xsstcvjj0GNQpljrdd/xxHUVxnYSnCnApEMmnP/w434aGqk3DT3Nukroc4MVVmMWkfgXKmA396etgXSsCC0djW1HxXqkiohJcepgUX83v0spePeSqjqOSedUAPeNzjqWoarH/FYuU5vnTLjic/JXRifaEcxG4U9NmGqhH5IX7PbOjDVBP5EdGLuF0UGuE1yjb1OlPkVCS8yJT564mnL60oNs8fcXjVoA3MIdYkIzw8nzcGZ92Nx30MkOVgq4h3vawW4GJR3nm0RHptJXg7Me/t4ej5q8xzlMzXSuoFtQvxjSxuFXZp41PIfOnqZzCVSlw2bI7HPuVlf7cb6pc7V/rg==",
+      "name": "large-decimal",
+      "canonical": "{\"n\":9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.00}"
+    },
+    {
+      "input": "{ \"z\": null, \"knock_off_amt\":0.00,\"bill_amt\":0.01,\"literal\":\"0.00\",\"nested\":[{\"b\":2.00,\"a\":1.00}]}",
+      "signature": "gF0lJkzlRxtQrM5Bf82oEQGULcEQHKizriq8Ze7KkFUcRvEeb5TCTKqAlUfHnv3BKKD8kltpRvalhP0P1Od5s1lXZLwDfrcQXMhE5WyK5C3IAaSZZuhuE9Wczy8iCX71DQgWbfeYs4WaEfkbDGDJIgSbjrlHiNVnjjYyjTlM/xZEjLq+h5fufS5kg/A5eVs6oUE4s+KAz9Ay+PcoJsCOL9PPCmra2fBiGKrwMzXys32KJL9Axz3fuaWy88nH9YMbhd0c7zL4MZxjDRSG56S1ryAFmOTRbUCR5BbIL4/+tSYq1dzI4ztdFclz5gZi0BfjsP0+3QwrYE5nxoJ9Q2N32g==",
+      "name": "unknown-field",
+      "canonical": "{\"bill_amt\":0.01,\"knock_off_amt\":0.00,\"literal\":\"0.00\",\"nested\":[{\"a\":1.00,\"b\":2.00}]}"
+    }
+  ]
+}

@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import re
+from payment_catalog_examples import redact_identifier_example
 from pathlib import Path
 
 from validate_merchant_onboarding_source_contract import (
@@ -224,7 +226,7 @@ def expected_description(
             "；[接入方确认勘误] 官网说明中第二个 `A_NATIVE: 支付宝付款码` "
             "应为 `A_MICROPAY: 支付宝付款码`；当前成功示例已使用正确值 `A_MICROPAY`"
         )
-    return description
+    return redact_identifier_example(path, description)
 
 
 def expected_normalized_path(path: str, display_paths: set[str]) -> str | None:
@@ -265,6 +267,10 @@ def expected_transport(
         )
     if source_key == "pay-relation" and (actual == "response.data.pay_relations" or actual.startswith("response.data.pay_relations.")):
         return ("response.data.pay_relations", "—（[需要官方确认]：正式说明 jsonArry 的数组编码）")
+    if source_key in {"profit-channel-query", "profit-merchant-query", "profit-detail-query"}:
+        array = re.fullmatch(r"(response\.data\.profit_(?:month|date|detail)_list)\[\](.*)", actual)
+        if array:
+            return array[1], "$[]" + array[2] + "（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）"
     if source_key == "split-detail-query" and (
         actual == "response.data.split_trans_responses[]"
         or actual.startswith("response.data.split_trans_responses[].")

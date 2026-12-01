@@ -530,7 +530,7 @@ def validate_maintainer_contracts(errors: list[str]) -> None:
         if phrase in release:
             error(errors, f"release checklist contains stale phrase: {phrase}")
     for required in (
-        "huifu-pay-integration` | `1.6.0",
+        "huifu-pay-integration` | `1.7.0",
         "huifu-merchant-onboarding` | `1.2.0",
         "电子合同、页面进件、下级权限及微信/支付宝 AT 管理",
     ):

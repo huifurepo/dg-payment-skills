@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and validate both Skill packages in a temporary directory."""
+"""Build and validate independent Skill packages."""
 
 from __future__ import annotations
 
@@ -146,6 +146,17 @@ def main() -> int:
     args = parser.parse_args()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     validate_release_evidence(args.evidence)
+    if args.evidence:
+        covered = {}
+        for skill, spec in manifest["skills"].items():
+            missing = set(spec["regression_suites"]) - RELEASE_EVIDENCE_SUITES.keys()
+            if missing:
+                print(f"Excluding {skill} from release: missing evidence for {', '.join(sorted(missing))}")
+            else:
+                covered[skill] = spec
+        if not covered:
+            raise SystemExit("release evidence covers no registered skills")
+        manifest["skills"] = covered
     if args.output_dir is not None:
         if args.output_dir.exists():
             raise SystemExit(f"package output directory already exists: {args.output_dir}")

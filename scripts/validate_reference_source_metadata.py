@@ -24,7 +24,7 @@ def source_metadata_errors(header: str, source: dict, lock: dict) -> list[str]:
         if date.replace('.', '-') != official:
             errors.append(f'official date {date} differs from {official}')
     for date in re.findall(r'(?:本地冻结|本地活动快照|快照)[：: ]*`?(\d{4}-\d{2}-\d{2})', header):
-        if date != lock['source_date']:
+        if date != source.get('snapshot_date', lock['source_date']):
             errors.append(f'freeze date {date} differs from {lock["source_date"]}')
     for digest in re.findall(r'(?:SHA-256|SHA256)(?:[：: 为]|`)*([a-f0-9]{64})', header):
         if digest != source['sha256']:

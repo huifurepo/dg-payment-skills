@@ -15,6 +15,7 @@ from generate_merchant_onboarding_field_catalog import (
     parse_markdown_tables,
 )
 from validation_runtime import require_assertions_enabled
+from payment_catalog_examples import redact_identifier_example
 from skill_validation_config import PAYMENT_SOURCE_LOCK, payment_source_dir
 
 
@@ -249,6 +250,13 @@ def transport_paths(
         )
     if source_key == "pay-relation" and (actual == "response.data.pay_relations" or actual.startswith("response.data.pay_relations.")):
         return "response.data.pay_relations", "—（[需要官方确认]：正式说明 jsonArry 的数组编码）"
+    if source_key in {"profit-channel-query", "profit-merchant-query", "profit-detail-query"}:
+        for field in ("profit_month_list", "profit_date_list", "profit_detail_list"):
+            container = "response.data." + field
+            array_path = container + "[]"
+            if actual == array_path or actual.startswith(array_path + "."):
+                suffix = actual[len(array_path):]
+                return container, "$[]" + suffix + "（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）"
     if source_key == "split-detail-query" and (
         actual == "response.data.split_trans_responses[]"
         or actual.startswith("response.data.split_trans_responses[].")
@@ -337,7 +345,7 @@ def reviewed_description(source_key: str, path: str, description: str) -> str:
             + "；[接入方确认勘误] 官网说明中第二个 `A_NATIVE: 支付宝付款码` "
             "应为 `A_MICROPAY: 支付宝付款码`；当前成功示例已使用正确值 `A_MICROPAY`"
         )
-    return description
+    return redact_identifier_example(path, description)
 
 
 def load_sources() -> tuple[str, Path, tuple[PaymentSource, ...]]:

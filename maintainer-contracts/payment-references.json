@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "skill": "huifu-pay-integration",
-  "reference_count": 125,
+  "reference_count": 130,
   "references": [
     "account-balance-query.md",
     "account-ledger-query.md",
@@ -66,6 +66,7 @@
     "delay-confirm-refund-query.md",
     "delay-confirm-refund.md",
     "delay-confirm.md",
+    "electronic-receipt-query.md",
     "hostingpay-async-webhook.md",
     "hostingpay-base.md",
     "hostingpay-common-params.md",
@@ -115,6 +116,9 @@
     "payout-settlement-query.md",
     "payout-transfer.md",
     "payout-withdraw.md",
+    "profit-channel-query.md",
+    "profit-detail-query.md",
+    "profit-merchant-query.md",
     "shared-async-notify.md",
     "shared-copyright-notice.md",
     "shared-credential-boundary.md",
@@ -127,6 +131,7 @@
     "shared-signing-v2.md",
     "shared-webhook-signing.md",
     "skill-version-policy.md",
-    "trade-split-detail-query.md"
+    "trade-split-detail-query.md",
+    "wechat-user-id.md"
   ]
 }

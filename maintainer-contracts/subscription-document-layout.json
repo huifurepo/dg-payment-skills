@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-15",
+  "source": "docs/official-docs/副本-订阅支付API(9.15).docx",
+  "document_xml": "maintainer-contracts/official-sources/subscription/2026-11-15/document.xml",
+  "document_sections": [
+    {
+      "number": 1,
+      "title": "开通用户订阅接口",
+      "paragraph": 40,
+      "table": 44,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/subscription/open",
+      "msg_type": null,
+      "has_transaction_async_fields": true
+    },
+    {
+      "number": 2,
+      "title": "用户订阅查询接口",
+      "paragraph": 45,
+      "table": 47,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/subscription/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 3,
+      "title": "多期账单查询接口",
+      "paragraph": 49,
+      "table": 51,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 4,
+      "title": "账单查询接口",
+      "paragraph": 54,
+      "table": 57,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/bill/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 5,
+      "title": "关闭订阅接口(解约\\取消订阅)",
+      "paragraph": 60,
+      "table": 63,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/stop",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 6,
+      "title": "账单终止接口(可选)",
+      "paragraph": 65,
+      "table": 68,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/bill/stop",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 7,
+      "title": "预显示模板账单接口(可选)",
+      "paragraph": 69,
+      "table": 71,
+      "included": false,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/template/multi/bill/show",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 8,
+      "title": "模板查询接口(可选)",
+      "paragraph": 73,
+      "table": 76,
+      "included": false,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/queryTemplate",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 9,
+      "title": "退款接口",
+      "paragraph": 78,
+      "table": 80,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/refund",
+      "msg_type": null,
+      "has_transaction_async_fields": true
+    },
+    {
+      "number": 10,
+      "title": "退款查询接口",
+      "paragraph": 81,
+      "table": 84,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/refund/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 11,
+      "title": "回调推送-绑卡成功结果通知",
+      "paragraph": 89,
+      "table": 93,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "BindCard",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 12,
+      "title": "回调推送-自动代扣通知",
+      "paragraph": 96,
+      "table": 100,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "AutomaticDeduction",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 13,
+      "title": "回调推送-账单出账通知 (可选)",
+      "paragraph": 103,
+      "table": 109,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "BillRelease",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 14,
+      "title": "回调推送-退款结果通知",
+      "paragraph": 112,
+      "table": 116,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "InPreRefund",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 15,
+      "title": "存量绑卡用户上送接口",
+      "paragraph": 152,
+      "table": 164,
+      "included": false,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/contract/legacy/card/receive",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 16,
+      "title": "收款短信发送日志接收接口",
+      "paragraph": 167,
+      "table": 173,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/contract/sms/send/record",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 17,
+      "title": "新增多期模板接口(可选，控台亦可)",
+      "paragraph": 175,
+      "table": 177,
+      "included": false,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/addTemplate",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 18,
+      "title": "ICS自动退款异步推送消息",
+      "paragraph": 180,
+      "table": 183,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "IcsAutoRefund",
+      "has_transaction_async_fields": false
+    }
+  ],
+  "excluded_sections": [
+    7,
+    8,
+    15,
+    17
+  ]
+}

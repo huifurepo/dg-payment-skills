@@ -1,0 +1,324 @@
+{
+  "schema_version": 7,
+  "review_kind": "payment-profit-detail-refresh",
+  "review_date": "2026-11-26",
+  "retrieved_at": "2026-11-26T21:55:42-08:00",
+  "base_commit": "9f41afe4ab073e2662e47415c07ca2d33901bfc7",
+  "previous_api_review": {
+    "path": "maintainer-contracts/official-document-review-2026-11-22.json",
+    "sha256": "c8ac5512697ba68ecc146773a620203c9c240dc6371e5cc9ab91cfaae137c94d"
+  },
+  "source_key": "profit-detail-query",
+  "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_mx_cx.md",
+  "official_page_update": "2026-11-27",
+  "before": {
+    "path": "maintainer-contracts/official-sources/additional-payment/2026-11-22/profit-detail-query.md",
+    "sha256": "a3108e35cfc5e430a2a25d5e0c24593798db13a83d1d37690c315aec4eecae20"
+  },
+  "after": {
+    "path": "maintainer-contracts/official-sources/additional-payment/2026-11-26/profit-detail-query.md",
+    "sha256": "624f546065ee64fbd117e5e2e1788489c13cf3b661dfbe3fec8001d2f19554f8"
+  },
+  "field_comparison": {
+    "before": 668,
+    "after": 668,
+    "added": [
+      {
+        "interface": "分润明细查询/下载",
+        "path": "request.data.console_pay_types[]",
+        "after": {
+          "wire": "`request.data.console_pay_types[]`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "支付方式",
+          "type": "`Array<string>`",
+          "length": "`8`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "g01-开户费，g02-全域资金管理，g03-余额支付，g04-银行大额支付，g05-分账，g06-钱包，g07-灵工支付，01-刷卡，02-银联二维码，03-银联统一支付，04-微信，05-支付宝，06-数字货币，07-网银，08-快捷，10-代扣，11-手机wap支付，25-抖音支付，26-签约支付，13-其他，settle-结算，SURROGATE-代发，ENCHASHMENT-取现，Fq-分期；示例值：g01 不传则默认查全部。示例：[\"10\", \"11\", \"13\"]"
+        }
+      }
+    ],
+    "removed": [
+      {
+        "interface": "分润明细查询/下载",
+        "path": "request.data.console_pay_types",
+        "before": {
+          "wire": "`request.data.console_pay_types`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "支付方式",
+          "type": "`String`",
+          "length": "`8`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "g01-开户费，g02-全域资金管理，g03-余额支付，g04-银行大额支付，g05-分账，g06-钱包，g07-灵工支付，01-刷卡，02-银联二维码，03-银联统一支付，04-微信，05-支付宝，06-数字货币，07-网银，08-快捷，10-代扣，11-手机wap支付，25-抖音支付，13-其他，settle-结算，SURROGATE-代发，ENCHASHMENT-取现，Fq-分期；示例值：g01 不传则默认查全部。示例：[\"10\", \"11\", \"13\"]"
+        }
+      }
+    ],
+    "changed": [
+      {
+        "interface": "分润明细查询/下载",
+        "path": "async.detail_file_download_url",
+        "before": {
+          "wire": "`async.detail_file_download_url`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载url",
+          "type": "`String`",
+          "length": "`—`",
+          "required": "`Y`",
+          "status": "[需要官方确认]：长度",
+          "description": "示例：[官网临时签名 URL 示例已省略]"
+        },
+        "after": {
+          "wire": "`async.detail_file_download_url`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载url",
+          "type": "`String`",
+          "length": "`512`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "示例：[官网临时签名 URL 示例已省略]"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "async.token_no",
+        "before": {
+          "wire": "`async.token_no`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载口令",
+          "type": "`String`",
+          "length": "`—`",
+          "required": "`Y`",
+          "status": "[需要官方确认]：长度",
+          "description": "—"
+        },
+        "after": {
+          "wire": "`async.token_no`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载口令",
+          "type": "`String`",
+          "length": "`32`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "—"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "request.sign",
+        "before": {
+          "wire": "`request.sign`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "加签结果",
+          "type": "`String`",
+          "length": "`512`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+        },
+        "after": {
+          "wire": "`request.sign`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "加签结果",
+          "type": "`String`",
+          "length": "`512`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].console_pay_types",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].console_pay_types（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "支付方式",
+          "type": "`String`",
+          "length": "`8`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "g01-开户费，g02-全域资金管理，g03-余额支付，g04-银行大额支付，g05-分账，g06-钱包，g07-灵工支付，01-刷卡，02-银联二维码，03-银联统一支付，04-微信，05-支付宝，06-数字货币，07-网银，08-快捷，10-代扣，11-手机wap支付，25-抖音支付，13-其他，settle-结算，SURROGATE-代发，ENCHASHMENT-取现，Fq-分期；示例值：g01"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].console_pay_types（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "支付方式",
+          "type": "`String`",
+          "length": "`8`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "g01-开户费，g02-全域资金管理，g03-余额支付，g04-银行大额支付，g05-分账，g06-钱包，g07-灵工支付，01-刷卡，02-银联二维码，03-银联统一支付，04-微信，05-支付宝，06-数字货币，07-网银，08-快捷，10-代扣，11-手机wap支付，25-抖音支付，26-签约支付，13-其他，settle-结算，SURROGATE-代发，ENCHASHMENT-取现，Fq-分期；示例值：g01"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].is_profit",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].is_profit（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "是否参与分润",
+          "type": "`String`",
+          "length": "`2`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "是 ：否 示例：是"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].is_profit（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "是否参与分润",
+          "type": "`String`",
+          "length": "`1`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "是 ：否 示例：是"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].profit_rate",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].profit_rate（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "分润分成比例",
+          "type": "`String`",
+          "length": "`8`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "示例：1"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].profit_rate（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "分润分成比例",
+          "type": "`String`",
+          "length": "`3`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "示例：1.00"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].trans_direction",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].trans_direction（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "交易方向",
+          "type": "`String`",
+          "length": "`1`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "正向，反向；示例：正向"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].trans_direction（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "交易方向",
+          "type": "`String`",
+          "length": "`2`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "正向，反向；示例：正向"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].trans_finish_time",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].trans_finish_time（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "交易完成时间",
+          "type": "`String`",
+          "length": "`6`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "日期格式：yyyy-MM-dd HH:mm:ss，以北京时间为准；示例值：2025-12-19 13:40:32"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].trans_finish_time（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "交易完成时间",
+          "type": "`String`",
+          "length": "`23`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "日期格式：yyyy-MM-dd HH:mm:ss，以北京时间为准；示例值：2025-12-19 13:40:32"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.profit_detail_list[].un_subsidy_amt",
+        "before": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].un_subsidy_amt（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "非补贴支付金额",
+          "type": "`String`",
+          "length": "`—`",
+          "required": "`N`",
+          "status": "[需要官方确认]：长度",
+          "description": "单位元，保留2位小数；示例值：10.00"
+        },
+        "after": {
+          "wire": "`response.data.profit_detail_list`",
+          "decoded": "`$[].un_subsidy_amt（正式 Array，说明为 JSON 字符串；验签后按实际类型读取）`",
+          "name": "非补贴支付金额",
+          "type": "`String`",
+          "length": "`32`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "单位元，保留2位小数；示例值：10.00"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.data.token_no",
+        "before": {
+          "wire": "`response.data.token_no`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载口令",
+          "type": "`String`",
+          "length": "`—`",
+          "required": "`N`",
+          "status": "[需要官方确认]：长度",
+          "description": "—"
+        },
+        "after": {
+          "wire": "`response.data.token_no`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "下载口令",
+          "type": "`String`",
+          "length": "`32`",
+          "required": "`N`",
+          "status": "已确认",
+          "description": "—"
+        }
+      },
+      {
+        "interface": "分润明细查询/下载",
+        "path": "response.sign",
+        "before": {
+          "wire": "`response.sign`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "签名",
+          "type": "`String`",
+          "length": "`512`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+        },
+        "after": {
+          "wire": "`response.sign`",
+          "decoded": "`—（直接 JSON 路径）`",
+          "name": "签名",
+          "type": "`String`",
+          "length": "`512`",
+          "required": "`Y`",
+          "status": "已确认",
+          "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "module": "bind_card_asyn_demo",
+    "class": "BindCardAsynDemo",
+    "type": "BindCard",
+    "data": {
+      "msg_type": "BindCard",
+      "project_no": "DEMO-PROJECT",
+      "multi_period_no": "DEMO-CONTRACT",
+      "user_no": "DEMO-USER",
+      "bind_status": "S"
+    }
+  },
+  {
+    "module": "bill_release_asyn_demo",
+    "class": "BillReleaseAsynDemo",
+    "type": "BillRelease",
+    "data": {
+      "msg_type": "BillRelease",
+      "project_no": "DEMO-PROJECT",
+      "multi_period_no": "DEMO-CONTRACT",
+      "user_no": "DEMO-USER",
+      "bill_no": "DEMO-BILL",
+      "bill_amt": "10.00",
+      "bill_status": "WAIT_CHARGE"
+    }
+  },
+  {
+    "module": "deduction_asyn_demo",
+    "class": "DeductionAsynDemo",
+    "type": "AutomaticDeduction",
+    "data": {
+      "msg_type": "AutomaticDeduction",
+      "project_no": "DEMO-PROJECT",
+      "multi_period_no": "DEMO-CONTRACT",
+      "user_no": "DEMO-USER",
+      "bill_no": "DEMO-BILL",
+      "hf_seq_id": "DEMO-PAYMENT",
+      "pay_amt": "10.00",
+      "pay_status": "S"
+    }
+  },
+  {
+    "module": "refund_asyn_demo",
+    "class": "RefundAsynDemo",
+    "type": "InPreRefund",
+    "data": {
+      "msg_type": "InPreRefund",
+      "project_no": "DEMO-PROJECT",
+      "user_no": "DEMO-USER",
+      "org_hf_seq_id": "DEMO-PAYMENT",
+      "hf_seq_id": "DEMO-REFUND",
+      "pay_amt": "2.00",
+      "pay_status": "S",
+      "bill_infos": [
+        {
+          "bill_no": "DEMO-BILL",
+          "multi_period_no": "DEMO-CONTRACT",
+          "bill_amt": "10.00"
+        }
+      ]
+    }
+  },
+  {
+    "module": "ics_refund_asyn_demo",
+    "class": "IcsRefundAsynDemo",
+    "type": "IcsAutoRefund",
+    "data": {
+      "msg_type": "IcsAutoRefund",
+      "project_no": "DEMO-PROJECT",
+      "user_no": "DEMO-USER",
+      "org_hf_req_id": "DEMO-PAYMENT",
+      "hf_req_id": "DEMO-ICS-REFUND",
+      "ord_amt": "2.00",
+      "trans_stat": "S"
+    }
+  }
+]

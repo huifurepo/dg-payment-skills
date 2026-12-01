@@ -12,6 +12,14 @@ import (
 	"time"
 )
 
+type ReportPayment struct {
+	Payment
+	PendingRefundAmt     string `json:"pending_refund_amount"`
+	PendingRefundFen     int64  `json:"pending_refund_amount_fen"`
+	SettledRefundableAmt string `json:"settled_refundable_amount"`
+	SettledRefundableFen int64  `json:"settled_refundable_amount_fen"`
+}
+
 func (a *App) WriteReport() error {
 	if a.reportDir == "" {
 		return nil
@@ -21,21 +29,56 @@ func (a *App) WriteReport() error {
 	}
 	a.mu.Lock()
 	events := sanitizeEventsForReport(a.events)
-	payments := map[string]*Payment{}
-	for key, value := range a.payments {
+	pendingByPayment := a.pendingRefundFenByPaymentLocked()
+	payments := map[string]*ReportPayment{}
+	for key, value := range a.paymentByTuple {
+		if value == nil {
+			continue
+		}
 		copy := *value
 		copy.NotifyURL = redactTarget(copy.NotifyURL)
-		payments[key] = &copy
+		if len(value.SplitChildren) > 0 {
+			copy.SplitChildren = append([]SplitpayChild(nil), value.SplitChildren...)
+		}
+		if len(value.MergeSubOrders) > 0 {
+			copy.MergeSubOrders = append([]MergeSubOrder(nil), value.MergeSubOrders...)
+		}
+		tupleKey := paymentTupleKey(value.Kind, value.HuifuID, value.ReqDate, value.ReqSeqID)
+		pendingFen := pendingByPayment[tupleKey]
+		settledRefundableFen := settledRefundableFenForPayment(value)
+		availFen := availableRefundFenFromPending(value, pendingFen)
+		copy.RefundableFen = availFen
+		copy.RefundableAmt = formatFen(availFen)
+		payments[key] = &ReportPayment{
+			Payment:              copy,
+			PendingRefundAmt:     formatFen(pendingFen),
+			PendingRefundFen:     pendingFen,
+			SettledRefundableAmt: formatFen(settledRefundableFen),
+			SettledRefundableFen: settledRefundableFen,
+		}
 	}
 	refunds := map[string]*RefundOperation{}
-	for key, value := range a.refunds {
+	for key, value := range a.refundByTuple {
+		if value == nil {
+			continue
+		}
 		copy := *value
 		copy.NotifyURL = redactTarget(copy.NotifyURL)
+		if len(value.MergeRefundSubs) > 0 {
+			copy.MergeRefundSubs = append([]MergeRefundSub(nil), value.MergeRefundSubs...)
+		}
+		if len(value.AcctSplitBunch) > 0 {
+			copy.AcctSplitBunch = deepCopyJSONMap(value.AcctSplitBunch)
+		}
 		refunds[key] = &copy
 	}
 	closes := map[string]*CloseOperation{}
-	for key, value := range a.closes {
+	for key, value := range a.closeByTuple {
+		if value == nil {
+			continue
+		}
 		copy := *value
+		copy.NotifyURL = redactTarget(copy.NotifyURL)
 		closes[key] = &copy
 	}
 	reconciliations := map[string]*ReconciliationFile{}
@@ -43,6 +86,26 @@ func (a *App) WriteReport() error {
 		copy := *value
 		copy.DownloadURL = redactTarget(copy.DownloadURL)
 		reconciliations[key] = &copy
+	}
+	subscriptions := map[string]*Subscription{}
+	for key, value := range a.subscriptions {
+		copy := *value
+		copy.AuthToken = "[REDACTED]"
+		copy.AgreementURL = redactTarget(copy.AgreementURL)
+		copy.CustomNotifyURL = redactTarget(copy.CustomNotifyURL)
+		copy.PageRetURL = redactTarget(copy.PageRetURL)
+		subscriptions[key] = &copy
+	}
+	subBills := map[string]*SubscriptionBill{}
+	for key, value := range a.subBills {
+		copy := *value
+		subBills[key] = &copy
+	}
+	subRefunds := map[string]*SubscriptionRefund{}
+	for key, value := range a.subRefunds {
+		copy := *value
+		copy.CustomNotifyURL = redactTarget(copy.CustomNotifyURL)
+		subRefunds[key] = &copy
 	}
 	notifications := make([]NotificationDelivery, len(a.notifications))
 	copy(notifications, a.notifications)
@@ -94,7 +157,15 @@ func (a *App) WriteReport() error {
 	if a.creds.MerchantPublic != nil {
 		summary["merchant_public_fingerprint"] = publicKeyFingerprint(a.creds.MerchantPublic)
 	}
-	finalState := map[string]any{"payments": payments, "refunds": refunds, "closes": closes, "reconciliation_files": reconciliations}
+	finalState := map[string]any{
+		"payments":             payments,
+		"refunds":              refunds,
+		"closes":               closes,
+		"reconciliation_files": reconciliations,
+		"subscriptions":        subscriptions,
+		"subscription_bills":   subBills,
+		"subscription_refunds": subRefunds,
+	}
 	contractCoverage := contractCoverage(a.bundle)
 	endpointCoverageData := endpointCoverage(a.bundle, scenarioResults, fixtureResults)
 	fixtureCoverageData := fixtureCoverage(a.bundle, fixtureResults)

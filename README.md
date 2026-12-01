@@ -1,11 +1,12 @@
 # 汇付支付 Skills
 
-本仓库提供两个可独立安装、独立升级和独立回滚的汇付 Skill：
+本仓库提供三个可独立安装、升级和回滚的汇付 Skill。
 
 | Skill | 版本 | 使用场景 |
 | --- | --- | --- |
-| `huifu-pay-integration` | `1.6.0` | 出金、结算/DM额度查询、延时交易、账户余额与账务查询、余额支付、聚合支付、托管支付、checkout-js、下单、查单、关单、退款、对账、支付通知、本地沙箱和支付上线 |
+| `huifu-pay-integration` | `1.7.0` | 微信付款码用户标识、分润汇总与明细、电子回单、 出金、结算/DM额度查询、延时交易、账户余额与账务查询、余额支付、聚合支付、托管支付、checkout-js、下单、查单、关单、退款、对账、支付通知、本地沙箱和支付上线 |
 | `huifu-merchant-onboarding` | `1.2.0` | 企业/个人商户进件、用户开户、子账户开通/修改、电子合同、统一页面进件、下级权限及微信/支付宝 AT 管理 |
+| [huifu-subscription-pay](huifu-subscription-pay/SKILL.md) | `1.0.0` | KAC 订阅绑卡、合同与分期账单、短信日志、自动代扣和退款通知 |
 
 用户只需加载当前任务相关的 Skill。商户进件与分账/结算用户开户由进件 Skill 处理，余额与账务查询由支付 Skill 处理；同时涉及开户配置与支付或账务时组合加载两个 Skill。
 
@@ -13,13 +14,22 @@
 
 | 用户目标 | 加载 |
 | --- | --- |
+| 接入 KAC 订阅支付，或在本地沙箱演练订阅流程 | `$huifu-subscription-pay` |
 | 发起支付、查单、退款、对账或接 checkout-js | `$huifu-pay-integration` |
 | 企业/个人商户开户、上传资料、开通/修改业务、电子合同、页面进件、AT 配置/实名或进件状态 | `$huifu-merchant-onboarding` |
 | 创建分账/结算企业或个人用户、用户业务入驻或查询用户配置 | `$huifu-merchant-onboarding` |
 | 新商户开户后立即接支付 | 两个 Skill；先完成进件状态，再交接支付 |
-| 本地沙箱演练 | `$huifu-pay-integration`；进件 Skill 不提供沙箱端点 |
+| 在本地沙箱演练斗拱支付 | `$huifu-pay-integration` |
 
-两个 Skill 之间没有运行时文件依赖，也不会通过相对路径读取对方的 references。
+各 Skill 独立携带所需的 references。
+
+## 支付接口更新（2026-11-22）
+
+支付 1.7.0 增加五个查询接口，共覆盖 42 个 API、3,764 条字段路径。线上核对支付和进件原有的 93 份资料，原文字节全部相同。详见[实施规格](maintainer-contracts/payment-expansion-2026-11-22-spec.md)。
+
+## KAC 订阅支付
+
+订阅 Skill 覆盖 9 个主动接口和 5 类后台推送。订阅开通、每期账单、退款和短信日志的接口字段及处理规则见 [订阅 Skill](huifu-subscription-pay/SKILL.md)。三种语言的示例可以独立运行，使用方法见 [Java Demo](demos/java-subscription-pay/README.md)、[PHP Demo](demos/php-subscription-pay/README.md) 和 [Python Demo](demos/python-subscription-pay/README.md)。
 
 
 ## 商户进件文档维护（2026-11-09，版本仍为1.2.0）
@@ -70,12 +80,17 @@ SDK沿用10-08核验版本；追加接口14个专属类的三语言入口和字�
 huifu-pay-integration/
 ├── SKILL.md
 ├── agents/openai.yaml
-└── references/                  # 支付专属，125 份
+└── references/                  # 支付专属，130 份
 
 huifu-merchant-onboarding/
 ├── SKILL.md
 ├── agents/openai.yaml
 └── references/                  # 商户、用户与扩展进件合同，72 份
+
+huifu-subscription-pay/
+├── SKILL.md
+├── agents/openai.yaml
+└── references/                  # KAC 订阅支付，33 份
 
 maintainer-contracts/            # 仓库维护证据，不进入任何 Skill ZIP
 ├── payment-references.json
@@ -113,7 +128,7 @@ tests/regression/
 └── cross-route.json             # 支付、商户进件与用户开户跨域路由用例
 ```
 
-`skills-manifest.json` 是两个 Skill 的版本、目录、reference manifest、回归套件和打包配置入口。`maintainer-contracts/`、`scripts/`、`tests/` 和 `local-sandbox/` 都不进入独立 Skill ZIP。
+`skills-manifest.json` 登记各 Skill 的版本、目录、参考文件清单、回归套件和打包配置。
 
 完整的边界决策、迁移证明、打包合同和未来新增模块流程见 `maintainer-contracts/SKILL_FAMILY_ARCHITECTURE.md`。
 
@@ -248,6 +263,7 @@ Codex 会从仓库级 `.agents/skills/` 和用户级 `~/.agents/skills/` 发现 
 ```text
 .agents/skills/huifu-pay-integration/SKILL.md
 .agents/skills/huifu-merchant-onboarding/SKILL.md
+.agents/skills/huifu-subscription-pay/SKILL.md
 ```
 
 只供当前仓库使用时放入仓库根目录的 `.agents/skills/`；需要跨仓库使用时放入 `~/.agents/skills/`。不要把不同 Skill 的文件直接解压到同一个目录。
@@ -260,21 +276,27 @@ Codex 会从仓库级 `.agents/skills/` 和用户级 `~/.agents/skills/` 发现 
 
 安装完整的 `huifu-merchant-onboarding/` 目录。它不依赖支付 Skill。
 
+### 只安装订阅支付
+
+解压订阅 Skill 包，将完整的 `huifu-subscription-pay/` 目录放入所选的 skills 目录。需要本地联调示例时，使用仓库的 `demos/` 目录。
+
 ### 同时安装
 
 将所需目录分别安装为独立 Skill。不要合并它们的 references，也不要建立共享运行时 Skill。
 
 升级和回滚按 Skill 独立进行：
 
-- 支付 `1.6.0` 可以单独回滚到旧支付包。
+- 支付 `1.7.0` 可以单独回滚到旧支付包。
 - 进件 `1.2.0` 可以整体回滚到 `1.0.4`、`1.0.3` 或更早包。
 - 旧 `1.3.2` 作为归档回退，不继续作为长期路由 Skill。
 
-`skill_source` 优先使用显式合同值。未配置时，支付使用 `hfps/1.6.0`；商户、用户和扩展接口均使用 `hfms/1.2.0`；两 Skill 同时参与时使用 `hfps/1.6.0;hfms/1.2.0`。
+`skill_source` 优先使用显式合同值。未配置时，支付使用 `hfps/1.7.0`；商户、用户和扩展接口均使用 `hfms/1.2.0`；两 Skill 同时参与时使用 `hfps/1.7.0;hfms/1.2.0`。
 
 ## 本地沙箱
 
-沙箱只属于支付 Skill，继续使用冻结的 `huifu-pay-integration-1.3.0-r4` 合同、fixtures、digest 和 sample pack。拆分不会改名、重算或向其中加入进件端点。
+默认网关支持斗拱支付 1.6.0 和 KAC 订阅支付 1.0.0。订阅接口可在本机完成开通、模拟绑卡、出账、短信登记、扣款、退款和通知验签。历史回放使用冻结的 `huifu-pay-integration-1.3.0-r4` 合同及样例。
+
+从仓库根目录运行 `python3 scripts/verify_subscription_local_sandbox.py` 可验证 9 个订阅接口、5 类通知和 13 个斗拱接口。需要 Go 1.22 或以上版本，以及 Python Demo 的依赖。启动参数、测试 CA 和三语言接入示例见[本地沙箱使用说明](local-sandbox/USAGE.md#订阅支付huifu-subscription-pay-95与本地-https-联调)。
 
 本地沙箱通过不代表官方联调通过，也不代表具备生产上线条件，不验证真实权限、通道、费率、风控或资金结果。
 
@@ -294,7 +316,8 @@ powershell -ExecutionPolicy Bypass -File scripts\validate-skills.ps1
 
 静态门禁包括：
 
-- 两个 Skill 的结构、frontmatter、agents 元数据和 reference manifest。
+- 各 Skill 的结构、frontmatter、agents 元数据和 reference manifest。
+- 订阅支付的 294 个业务字段、6 个公共字段、16 个订阅用例和 4 个跨域路由用例，以及 Java、PHP 和 Python Demo 测试。
 - 110 份旧 reference 的迁移守恒及原样移动 SHA。
 - 无跨 Skill 相对路径、无孤儿 reference。
 - 2,214 字段商户目录、十三份官方来源 SHA、历史刷新守恒和独立全属性比较。
@@ -303,7 +326,7 @@ powershell -ExecutionPolicy Bypass -File scripts\validate-skills.ps1
 - 支付 44 页官方来源锁、24 个基础 API 的 3,096 条完整字段路径及独立全属性比较；交易分账明细查询按 String(JSON Array) 解码并锁定全部数组子路径。
 - 支付示例代码、字段保留、敏感信息扫描和三语言官方 SDK-first 门禁；仅图片 `/v2/supplementary/picture` 对 PHP/Python 开放受控通用 POST/自写 HTTPS 降级。
 - 新增九接口的368条字段与原始来源独立比较、八个专属SDK×三语言精确路由、Python序列化和覆盖行为离线探针。
-- 两个独立 ZIP 的构建、文件白名单和内容 SHA，provenance额外绑定新增接口锁。
+- 三个独立 Skill ZIP 的构建、文件白名单和内容 SHA。
 
 SDK 源码证据：
 
@@ -320,7 +343,7 @@ RELEASE_OUTPUT_DIR=/path/to/new/release-directory \
 scripts/validate-release.sh
 ```
 
-发布门禁会分别以 `payment-only`、`onboarding-only`、`user-onboarding-only` 和 `all-skills` 加载模式执行78、49、15、43个真实模型案例；证据根目录必须在命令启动前不存在，脚本会原子创建它并拒绝复用旧输出。`RELEASE_OUTPUT_DIR` 也必须在命令启动前不存在，脚本最终在该目录保留并校验两个正式 ZIP、SHA 和 provenance。四个 suite 的 `run-manifest.json` 与 `summary.json` 会先被独立重放校验，再把摘要写入正式发布包的 provenance。
+现有发布门禁覆盖支付与进件两个 Skill。它分别以 `payment-only`、`onboarding-only`、`user-onboarding-only` 和 `all-skills` 加载模式执行83、49、15、43个真实模型案例。脚本创建新的证据和产物目录，重放校验各套件的 `run-manifest.json` 与 `summary.json`，并在 `RELEASE_OUTPUT_DIR` 中保留这两个 Skill 的 ZIP、SHA 和 provenance。订阅 Skill 可独立构建开发包，其 20 个回归用例目前由静态门禁校验。
 
 ## 回归测试
 
@@ -346,7 +369,7 @@ python3 scripts/run_real_model_regression.py \
   --suite cross-route --load-mode all-skills --timeout 300
 ```
 
-当前共185个真实模型案例：支付78、商户进件49、用户开户15、跨域路由43。用户开户套件仍单独运行，但加载的是同一个 `huifu-merchant-onboarding` Skill；商户进件套件已纳入新增十二接口的逐接口场景。10-25已补九个延时/账户接口案例，本轮再补六个出金和三个捷行付案例、四个出金跨域路由案例；它们接入运行器与来源指纹，本轮仅执行规则及正反例自检。
+当前共190个真实模型案例：支付83、商户进件49、用户开户15、跨域路由43。用户开户套件仍单独运行，但加载的是同一个 `huifu-merchant-onboarding` Skill；商户进件套件已纳入新增十二接口的逐接口场景。10-25已补九个延时/账户接口案例，本轮再补六个出金和三个捷行付案例、四个出金跨域路由案例；它们接入运行器与来源指纹，本轮仅执行规则及正反例自检。
 
 ## 打包
 
@@ -359,9 +382,13 @@ python3 scripts/package_skill.py \
   --skill huifu-merchant-onboarding \
   --output-dir dist
 
+python3 scripts/package_skill.py \
+  --skill huifu-subscription-pay \
+  --output-dir dist
+
 ```
 
-每次构建输出 ZIP、SHA-256 和 provenance sidecar。ZIP 文件集合严格等于对应 Skill 的 `SKILL.md`、`agents/openai.yaml` 和 reference manifest 登记的直属 Markdown；维护合同、其他 Skill、沙箱、嵌套目录和测试脚本均不会进入。以上单独的 `package_skill.py` 命令只适合开发构建；正式上传物必须来自 `validate-release.sh` 的 `RELEASE_OUTPUT_DIR`，其 provenance 会把159-case四个 suite 的运行清单和汇总文件摘要绑定到 `test_evidence`。
+每次构建输出 ZIP、SHA-256 和 provenance sidecar。ZIP 文件集合严格等于对应 Skill 的 `SKILL.md`、`agents/openai.yaml` 和 reference manifest 登记的直属 Markdown；维护合同、其他 Skill、沙箱、嵌套目录和测试脚本均不会进入。以上单独的 `package_skill.py` 命令只适合开发构建；正式上传物必须来自 `validate-release.sh` 的 `RELEASE_OUTPUT_DIR`，其 provenance 会把四个 suite 的运行清单和汇总文件摘要绑定到 `test_evidence`。
 
 ## 安全边界
 

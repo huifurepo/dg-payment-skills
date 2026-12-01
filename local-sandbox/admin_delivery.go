@@ -11,7 +11,11 @@ type adminDeliveryRequest struct {
 	Channel    string `json:"channel"`
 	EntityType string `json:"entity_type"`
 	Kind       string `json:"kind,omitempty"`
+	HuifuID    string `json:"huifu_id,omitempty"`
+	ReqDate    string `json:"req_date,omitempty"`
 	ReqSeqID   string `json:"req_seq_id"`
+	HFSeqID    string `json:"hf_seq_id,omitempty"`
+	PreOrderID string `json:"pre_order_id,omitempty"`
 	Outcome    string `json:"outcome"`
 }
 
@@ -80,7 +84,11 @@ func normalizeAdminDeliveryRequest(req *adminDeliveryRequest) {
 	req.Channel = strings.ToLower(strings.TrimSpace(req.Channel))
 	req.EntityType = strings.ToLower(strings.TrimSpace(req.EntityType))
 	req.Kind = strings.ToLower(strings.TrimSpace(req.Kind))
+	req.HuifuID = strings.TrimSpace(req.HuifuID)
+	req.ReqDate = strings.TrimSpace(req.ReqDate)
 	req.ReqSeqID = strings.TrimSpace(req.ReqSeqID)
+	req.HFSeqID = strings.TrimSpace(req.HFSeqID)
+	req.PreOrderID = strings.TrimSpace(req.PreOrderID)
 	req.Outcome = strings.ToLower(strings.TrimSpace(req.Outcome))
 }
 
@@ -93,7 +101,7 @@ func validateAdminDeliveryRequest(req adminDeliveryRequest) error {
 	default:
 		return usageError("entity_type must be payment, refund, or close")
 	}
-	if req.ReqSeqID == "" {
+	if req.ReqSeqID == "" && req.HFSeqID == "" && req.PreOrderID == "" {
 		return usageError("req_seq_id is required")
 	}
 	if req.Outcome != "success" && req.Outcome != "failure" {
@@ -150,24 +158,32 @@ func adminWebhookDeliveryResponse(delivery WebhookDelivery) map[string]any {
 func (a *App) adminNotifyDelivery(req adminDeliveryRequest) (NotificationDelivery, bool, error) {
 	switch req.EntityType {
 	case "payment":
-		payment, ok := a.paymentSnapshot(req.ReqSeqID)
-		if !ok {
-			return NotificationDelivery{}, false, usageError("unknown payment " + req.ReqSeqID)
+		a.mu.Lock()
+		p, err := a.resolvePaymentByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return NotificationDelivery{}, false, err
 		}
+		payment := clonePaymentSnapshotLocked(p)
+		a.mu.Unlock()
 		if payment.NotifyURL == "" {
 			return NotificationDelivery{}, false, usageError("payment has no notify_url")
 		}
 		payment.State = deliveryState(req.Outcome)
-		respData := notificationRespData(payment)
+		respData := a.notificationRespData(payment)
 		applyManualNotificationOutcome(respData, req.Outcome)
-		delivery, err := a.deliverNotificationPayload(payment.ReqSeqID, payment.NotifyURL, respData, false)
+		delivery, err := a.deliverNotificationPayloadWithEnvelope(payment.ReqSeqID, payment.NotifyURL, respData, a.paymentNotificationOuterEnvelope(payment), false)
 		a.recordAdminNotification(req, delivery, err)
 		return delivery, true, err
 	case "refund":
-		refund, ok := a.refundSnapshot(req.Kind, req.ReqSeqID)
-		if !ok {
-			return NotificationDelivery{}, false, usageError("unknown refund " + req.ReqSeqID)
+		a.mu.Lock()
+		rf, err := a.resolveRefundByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return NotificationDelivery{}, false, err
 		}
+		refund := cloneRefundSnapshotLocked(rf)
+		a.mu.Unlock()
 		if refund.NotifyURL == "" {
 			return NotificationDelivery{}, false, usageError("refund has no notify_url")
 		}
@@ -178,10 +194,14 @@ func (a *App) adminNotifyDelivery(req adminDeliveryRequest) (NotificationDeliver
 		a.recordAdminNotification(req, delivery, err)
 		return delivery, true, err
 	case "close":
-		closeOp, ok := a.closeSnapshot(req.Kind, req.ReqSeqID)
-		if !ok {
-			return NotificationDelivery{}, false, usageError("unknown close " + req.ReqSeqID)
+		a.mu.Lock()
+		cl, err := a.resolveCloseByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return NotificationDelivery{}, false, err
 		}
+		closeOp := *cl
+		a.mu.Unlock()
 		if closeOp.NotifyURL == "" {
 			return NotificationDelivery{}, false, usageError("close has no notify_url inherited from original payment")
 		}
@@ -209,18 +229,20 @@ func (a *App) handleAdminHostingSuccess(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "csrf_required"})
 		return
 	}
-	preOrderID, reqSeqID, err := readHostingConfirmIDs(r)
+	preOrderID, reqSeqID, huifuID, reqDate, err := readHostingConfirmIDs(r)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
 	}
-	payment, err := a.simulateHostingSuccess(preOrderID, reqSeqID)
+	payment, err := a.simulateHostingSuccessWithScope(preOrderID, reqSeqID, huifuID, reqDate)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":           true,
+		"huifu_id":     payment.HuifuID,
+		"req_date":     payment.ReqDate,
 		"req_seq_id":   payment.ReqSeqID,
 		"pre_order_id": payment.PreOrderID,
 		"state":        payment.State,
@@ -229,21 +251,21 @@ func (a *App) handleAdminHostingSuccess(w http.ResponseWriter, r *http.Request) 
 }
 
 func (a *App) simulateHostingSuccess(preOrderID, reqSeqID string) (Payment, error) {
+	return a.simulateHostingSuccessWithScope(preOrderID, reqSeqID, "", "")
+}
+
+func (a *App) simulateHostingSuccessWithScope(preOrderID, reqSeqID, huifuID, reqDate string) (Payment, error) {
 	a.mu.Lock()
-	var payment *Payment
-	if preOrderID != "" {
-		if indexedReqSeqID, ok := a.preIndex[preOrderID]; ok {
-			payment = a.payments[indexedReqSeqID]
-		}
-	}
-	if payment == nil && reqSeqID != "" {
-		payment = a.payments[reqSeqID]
-	}
-	if payment == nil || payment.Kind != "hosting" {
+	payment, err := a.findHostingCallbackPaymentLocked(preOrderID, reqSeqID, huifuID, reqDate)
+	if err != nil {
 		a.mu.Unlock()
-		return Payment{}, usageError("unknown hosting order")
+		return Payment{}, usageError(err.Error())
 	}
 	if payment.State == "F" {
+		a.mu.Unlock()
+		return Payment{}, usageError("hosting order is already closed or failed")
+	}
+	if closeOp := a.lookupCloseForPaymentLocked(payment); closeOp != nil && closeOp.State == "S" {
 		a.mu.Unlock()
 		return Payment{}, usageError("hosting order is already closed or failed")
 	}
@@ -251,14 +273,16 @@ func (a *App) simulateHostingSuccess(preOrderID, reqSeqID string) (Payment, erro
 	payment.HostingConfirmed = true
 	payment.ConfirmCount++
 	payment.State = "S"
-	snapshot := *payment
+	snapshot := clonePaymentSnapshotLocked(payment)
 	a.mu.Unlock()
 	a.record("hosting.admin_success", "", snapshot.ReqSeqID, map[string]any{
+		"huifu_id":     snapshot.HuifuID,
+		"req_date":     snapshot.ReqDate,
 		"pre_order_id": snapshot.PreOrderID,
 		"state":        snapshot.State,
 	})
-	a.maybeNotifyPayment(snapshot.ReqSeqID)
-	a.maybeWebhookPayment(snapshot.ReqSeqID)
+	a.maybeNotifyPayment(snapshot.Kind, snapshot.HuifuID, snapshot.ReqDate, snapshot.ReqSeqID)
+	a.maybeWebhookPayment(snapshot.Kind, snapshot.HuifuID, snapshot.ReqDate, snapshot.ReqSeqID)
 	return snapshot, nil
 }
 
@@ -273,28 +297,40 @@ func (a *App) adminWebhookDelivery(req adminDeliveryRequest) ([]WebhookDelivery,
 	var payload map[string]any
 	switch req.EntityType {
 	case "payment":
-		payment, ok := a.paymentSnapshot(req.ReqSeqID)
-		if !ok {
-			return nil, false, usageError("unknown payment " + req.ReqSeqID)
+		a.mu.Lock()
+		p, err := a.resolvePaymentByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return nil, false, err
 		}
+		payment := clonePaymentSnapshotLocked(p)
+		a.mu.Unlock()
 		payment.State = deliveryState(req.Outcome)
 		eventType = webhookEventPayment
 		entityID = payment.ReqSeqID
 		payload = paymentWebhookPayload(payment)
 	case "refund":
-		refund, ok := a.refundSnapshot(req.Kind, req.ReqSeqID)
-		if !ok {
-			return nil, false, usageError("unknown refund " + req.ReqSeqID)
+		a.mu.Lock()
+		rf, err := a.resolveRefundByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return nil, false, err
 		}
+		refund := cloneRefundSnapshotLocked(rf)
+		a.mu.Unlock()
 		refund.State = deliveryState(req.Outcome)
 		eventType = webhookEventRefund
 		entityID = refund.ReqSeqID
-		payload = refundWebhookPayload(refund)
+		payload = refundWebhookPayloadWithCompat(refund, a.r4BundleCompat)
 	case "close":
-		closeOp, ok := a.closeSnapshot(req.Kind, req.ReqSeqID)
-		if !ok {
-			return nil, false, usageError("unknown close " + req.ReqSeqID)
+		a.mu.Lock()
+		cl, err := a.resolveCloseByAdminLocked(req)
+		if err != nil {
+			a.mu.Unlock()
+			return nil, false, err
 		}
+		closeOp := *cl
+		a.mu.Unlock()
 		closeOp.State = deliveryState(req.Outcome)
 		eventType = webhookEventClose
 		entityID = closeOp.ReqSeqID
@@ -320,40 +356,120 @@ func (a *App) adminWebhookDelivery(req adminDeliveryRequest) ([]WebhookDelivery,
 	return deliveries, true, nil
 }
 
-func (a *App) refundSnapshot(kind, reqSeqID string) (RefundOperation, bool) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if kind != "" {
-		refund, ok := a.refunds[operationKey(kind, reqSeqID)]
-		if !ok || refund == nil {
-			return RefundOperation{}, false
+func (a *App) resolvePaymentByAdminLocked(req adminDeliveryRequest) (*Payment, error) {
+	if req.PreOrderID != "" && req.Kind == "" && req.HuifuID == "" && req.ReqDate == "" && req.ReqSeqID == "" && req.HFSeqID == "" {
+		if p := a.prePayment[req.PreOrderID]; p != nil {
+			return p, nil
 		}
-		return *refund, true
+		return nil, usageError("unknown payment " + req.PreOrderID)
 	}
-	for _, refund := range a.refunds {
-		if refund != nil && refund.ReqSeqID == reqSeqID {
-			return *refund, true
+	if req.HFSeqID != "" && req.Kind == "" && req.HuifuID == "" && req.ReqDate == "" && req.ReqSeqID == "" && req.PreOrderID == "" {
+		if p := a.hfPayment[req.HFSeqID]; p != nil {
+			return p, nil
 		}
+		return nil, usageError("unknown payment " + req.HFSeqID)
 	}
-	return RefundOperation{}, false
+	var matched *Payment
+	matches := 0
+	for _, p := range a.allPaymentsLocked() {
+		if p == nil {
+			continue
+		}
+		if req.Kind != "" && p.Kind != req.Kind {
+			continue
+		}
+		if req.HuifuID != "" && p.HuifuID != req.HuifuID {
+			continue
+		}
+		if req.ReqDate != "" && p.ReqDate != req.ReqDate {
+			continue
+		}
+		if req.ReqSeqID != "" && p.ReqSeqID != req.ReqSeqID {
+			continue
+		}
+		if req.HFSeqID != "" && p.HFSeqID != req.HFSeqID {
+			continue
+		}
+		if req.PreOrderID != "" && p.PreOrderID != req.PreOrderID {
+			continue
+		}
+		matched = p
+		matches++
+	}
+	label := firstNonEmpty(req.ReqSeqID, req.PreOrderID, req.HFSeqID)
+	if matches == 0 {
+		return nil, usageError("unknown payment " + label)
+	}
+	if matches > 1 {
+		return nil, usageError("ambiguous payment " + label + "; specify kind, huifu_id, req_date, hf_seq_id, or pre_order_id")
+	}
+	return matched, nil
 }
 
-func (a *App) closeSnapshot(kind, reqSeqID string) (CloseOperation, bool) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if kind != "" {
-		closeOp, ok := a.closes[operationKey(kind, reqSeqID)]
-		if !ok || closeOp == nil {
-			return CloseOperation{}, false
+func (a *App) resolveRefundByAdminLocked(req adminDeliveryRequest) (*RefundOperation, error) {
+	var matched *RefundOperation
+	matches := 0
+	for _, rf := range a.allRefundsLocked() {
+		if rf == nil {
+			continue
 		}
-		return *closeOp, true
-	}
-	for _, closeOp := range a.closes {
-		if closeOp != nil && closeOp.ReqSeqID == reqSeqID {
-			return *closeOp, true
+		if req.Kind != "" && rf.Kind != req.Kind {
+			continue
 		}
+		if req.HuifuID != "" && rf.HuifuID != req.HuifuID {
+			continue
+		}
+		if req.ReqDate != "" && rf.ReqDate != req.ReqDate {
+			continue
+		}
+		if req.ReqSeqID != "" && rf.ReqSeqID != req.ReqSeqID {
+			continue
+		}
+		if req.HFSeqID != "" && rf.HFSeqID != req.HFSeqID {
+			continue
+		}
+		matched = rf
+		matches++
 	}
-	return CloseOperation{}, false
+	label := firstNonEmpty(req.ReqSeqID, req.HFSeqID)
+	if matches == 0 {
+		return nil, usageError("unknown refund " + label)
+	}
+	if matches > 1 {
+		return nil, usageError("ambiguous refund " + label + "; specify kind, huifu_id, req_date, or hf_seq_id")
+	}
+	return matched, nil
+}
+
+func (a *App) resolveCloseByAdminLocked(req adminDeliveryRequest) (*CloseOperation, error) {
+	var matched *CloseOperation
+	matches := 0
+	for _, cl := range a.allClosesLocked() {
+		if cl == nil {
+			continue
+		}
+		if req.Kind != "" && cl.Kind != req.Kind {
+			continue
+		}
+		if req.HuifuID != "" && cl.HuifuID != req.HuifuID {
+			continue
+		}
+		if req.ReqDate != "" && cl.ReqDate != req.ReqDate {
+			continue
+		}
+		if req.ReqSeqID != "" && cl.ReqSeqID != req.ReqSeqID {
+			continue
+		}
+		matched = cl
+		matches++
+	}
+	if matches == 0 {
+		return nil, usageError("unknown close " + req.ReqSeqID)
+	}
+	if matches > 1 {
+		return nil, usageError("ambiguous close " + req.ReqSeqID + "; specify kind, huifu_id, or req_date")
+	}
+	return matched, nil
 }
 
 func deliveryState(outcome string) string {

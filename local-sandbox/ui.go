@@ -59,19 +59,24 @@ func (a *App) uiSnapshotFor(includeRequestDetails bool) map[string]any {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
-	payments := uiPaymentRows(a.payments, 100)
-	refunds := uiRefundRows(a.refunds, 100)
-	closes := uiCloseRows(a.closes, 100)
+	allPayments := a.allPaymentsLocked()
+	allRefunds := a.allRefundsLocked()
+	allCloses := a.allClosesLocked()
+	pendingByPayment := a.pendingRefundFenByPaymentLocked()
+	payments := uiPaymentRows(allPayments, pendingByPayment, 100)
+	refunds := uiRefundRows(allRefunds, 100)
+	closes := uiCloseRows(allCloses, 100)
 	reconciliations := uiReconciliationRows(a.reconciliations, 100)
+	subscriptions := a.uiSubscriptionRows(100)
 	events := uiEventRows(a.events, 120)
 	notifications := uiNotificationRows(a.notifications, 80)
 	webhooks := uiWebhookRows(a.webhooks, 80)
 	securityFindings := uiSecurityRows(a.securityFindings, 80)
 	requestLogs := uiRequestLogRows(a.requestLogs, 160, includeRequestDetails)
 
-	paymentStateCounts := paymentStateCounts(a.payments)
-	refundStateCounts := refundStateCounts(a.refunds)
-	closeStateCounts := closeStateCounts(a.closes)
+	paymentStateCounts := paymentStateCounts(allPayments)
+	refundStateCounts := refundStateCounts(allRefunds)
+	closeStateCounts := closeStateCounts(allCloses)
 
 	return map[string]any{
 		"ready": map[string]any{
@@ -88,26 +93,33 @@ func (a *App) uiSnapshotFor(includeRequestDetails bool) map[string]any {
 			"mode":                 a.mode,
 			"credential_profile":   firstNonEmpty(a.creds.ProfileName, "synthetic"),
 			"signature_model":      firstNonEmpty(a.creds.SignatureModel, "synthetic-dual-key"),
-			"control_url":          a.controlBaseURL,
-			"gateway_url":          a.gatewayBaseURL,
-			"update_index_url":     a.updateIndexURL,
-			"data_dir":             a.dataDir,
-			"report_dir":           a.reportDir,
-			"detail_level":         uiDetailLevel(includeRequestDetails),
-			"webhook_target_count": len(a.webhookTargets),
-			"webhook_targets":      redactedTargets(a.webhookTargets),
+			"control_url":               a.controlBaseURL,
+			"gateway_url":               a.gatewayBaseURL,
+			"gateway_tls_url":           a.gatewayTLSBaseURL,
+			"gateway_ca_cert":           a.gatewayCACertPath,
+			"update_index_url":          a.updateIndexURL,
+			"data_dir":                  a.dataDir,
+			"report_dir":                a.reportDir,
+			"detail_level":              uiDetailLevel(includeRequestDetails),
+			"webhook_target_count":      len(a.webhookTargets),
+			"webhook_targets":           redactedTargets(a.webhookTargets),
+			"subscription_target_count": len(a.subNotifyTargets),
+			"subscription_targets":      redactedTargets(a.subNotifyTargets),
 		},
 		"profile": credentialProfileSummary(a.creds),
 		"counts": map[string]int{
-			"payments":          len(a.payments),
-			"refunds":           len(a.refunds),
-			"closes":            len(a.closes),
-			"reconciliations":   len(a.reconciliations),
-			"events":            len(a.events),
-			"notifications":     len(a.notifications),
-			"webhooks":          len(a.webhooks),
-			"security_findings": len(a.securityFindings),
-			"request_logs":      len(a.requestLogs),
+			"payments":             len(allPayments),
+			"refunds":              len(allRefunds),
+			"closes":               len(allCloses),
+			"reconciliations":      len(a.reconciliations),
+			"subscriptions":        len(a.subscriptions),
+			"subscription_bills":   len(a.subBills),
+			"subscription_refunds": len(a.subRefunds),
+			"events":               len(a.events),
+			"notifications":        len(a.notifications),
+			"webhooks":             len(a.webhooks),
+			"security_findings":    len(a.securityFindings),
+			"request_logs":         len(a.requestLogs),
 		},
 		"payment_state_counts": paymentStateCounts,
 		"refund_state_counts":  refundStateCounts,
@@ -116,6 +128,7 @@ func (a *App) uiSnapshotFor(includeRequestDetails bool) map[string]any {
 		"refunds":              refunds,
 		"closes":               closes,
 		"reconciliations":      reconciliations,
+		"subscriptions":        subscriptions,
 		"request_logs":         requestLogs,
 		"events":               events,
 		"notifications":        notifications,
@@ -139,7 +152,7 @@ func uiDetailLevel(includeRequestDetails bool) string {
 	return "summary"
 }
 
-func paymentStateCounts(payments map[string]*Payment) map[string]int {
+func paymentStateCounts(payments []*Payment) map[string]int {
 	counts := map[string]int{}
 	for _, payment := range payments {
 		if payment != nil {
@@ -149,7 +162,7 @@ func paymentStateCounts(payments map[string]*Payment) map[string]int {
 	return counts
 }
 
-func refundStateCounts(refunds map[string]*RefundOperation) map[string]int {
+func refundStateCounts(refunds []*RefundOperation) map[string]int {
 	counts := map[string]int{}
 	for _, refund := range refunds {
 		if refund != nil {
@@ -159,7 +172,7 @@ func refundStateCounts(refunds map[string]*RefundOperation) map[string]int {
 	return counts
 }
 
-func closeStateCounts(closes map[string]*CloseOperation) map[string]int {
+func closeStateCounts(closes []*CloseOperation) map[string]int {
 	counts := map[string]int{}
 	for _, closeOp := range closes {
 		if closeOp != nil {
@@ -169,55 +182,64 @@ func closeStateCounts(closes map[string]*CloseOperation) map[string]int {
 	return counts
 }
 
-func uiPaymentRows(payments map[string]*Payment, limit int) []map[string]any {
-	keys := make([]string, 0, len(payments))
-	for key := range payments {
-		keys = append(keys, key)
+func uiPaymentRows(payments []*Payment, pendingByPayment map[string]int64, limit int) []map[string]any {
+	ordered := append([]*Payment(nil), payments...)
+	sort.Slice(ordered, func(i, j int) bool {
+		return paymentTupleKey(ordered[i].Kind, ordered[i].HuifuID, ordered[i].ReqDate, ordered[i].ReqSeqID) >
+			paymentTupleKey(ordered[j].Kind, ordered[j].HuifuID, ordered[j].ReqDate, ordered[j].ReqSeqID)
+	})
+	if len(ordered) > limit {
+		ordered = ordered[:limit]
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(keys)))
-	if len(keys) > limit {
-		keys = keys[:limit]
-	}
-	rows := make([]map[string]any, 0, len(keys))
-	for _, key := range keys {
-		payment := payments[key]
+	rows := make([]map[string]any, 0, len(ordered))
+	for _, payment := range ordered {
 		if payment == nil {
 			continue
 		}
+		tupleKey := paymentTupleKey(payment.Kind, payment.HuifuID, payment.ReqDate, payment.ReqSeqID)
+		pendingFen := pendingByPayment[tupleKey]
+		settledRefundableFen := settledRefundableFenForPayment(payment)
+		availFen := availableRefundFenFromPending(payment, pendingFen)
 		rows = append(rows, map[string]any{
-			"kind":             payment.Kind,
-			"req_date":         payment.ReqDate,
-			"req_seq_id":       payment.ReqSeqID,
-			"huifu_id":         payment.HuifuID,
-			"hf_seq_id":        payment.HFSeqID,
-			"pre_order_id":     payment.PreOrderID,
-			"trade_type":       firstNonEmpty(payment.TradeType, payment.PreOrderType),
-			"trans_amt":        payment.TransAmt,
-			"refundable_amt":   payment.RefundableAmt,
-			"state":            payment.State,
-			"query_count":      payment.QueryCount,
-			"notified":         payment.Notified,
-			"webhooked":        payment.Webhooked,
-			"business_variant": payment.BusinessVariant,
-			"notify_url":       redactTarget(payment.NotifyURL),
-			"delivery_actions": payment.ReqSeqID,
+			"kind":                          payment.Kind,
+			"req_date":                      payment.ReqDate,
+			"req_seq_id":                    payment.ReqSeqID,
+			"huifu_id":                      payment.HuifuID,
+			"hf_seq_id":                     payment.HFSeqID,
+			"pre_order_id":                  payment.PreOrderID,
+			"trade_type":                    firstNonEmpty(payment.TradeType, payment.PreOrderType),
+			"trans_amt":                     payment.TransAmt,
+			"refunded_amt":                  payment.RefundedAmt,
+			"refunded_amount_fen":           payment.RefundedFen,
+			"pending_refund_amt":            formatFen(pendingFen),
+			"pending_refund_amount_fen":     pendingFen,
+			"settled_refundable_amt":        formatFen(settledRefundableFen),
+			"settled_refundable_amount_fen": settledRefundableFen,
+			"refundable_amt":                formatFen(availFen),
+			"refundable_amount_fen":         availFen,
+			"state":                         payment.State,
+			"query_count":                   payment.QueryCount,
+			"notified":                      payment.Notified,
+			"webhooked":                     payment.Webhooked,
+			"business_variant":              payment.BusinessVariant,
+			"notify_url":                    redactTarget(payment.NotifyURL),
+			"delivery_actions":              payment.ReqSeqID,
 		})
 	}
 	return rows
 }
 
-func uiRefundRows(refunds map[string]*RefundOperation, limit int) []map[string]any {
-	keys := make([]string, 0, len(refunds))
-	for key := range refunds {
-		keys = append(keys, key)
+func uiRefundRows(refunds []*RefundOperation, limit int) []map[string]any {
+	ordered := append([]*RefundOperation(nil), refunds...)
+	sort.Slice(ordered, func(i, j int) bool {
+		return paymentTupleKey(ordered[i].Kind, ordered[i].HuifuID, ordered[i].ReqDate, ordered[i].ReqSeqID) >
+			paymentTupleKey(ordered[j].Kind, ordered[j].HuifuID, ordered[j].ReqDate, ordered[j].ReqSeqID)
+	})
+	if len(ordered) > limit {
+		ordered = ordered[:limit]
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(keys)))
-	if len(keys) > limit {
-		keys = keys[:limit]
-	}
-	rows := make([]map[string]any, 0, len(keys))
-	for _, key := range keys {
-		refund := refunds[key]
+	rows := make([]map[string]any, 0, len(ordered))
+	for _, refund := range ordered {
 		if refund == nil {
 			continue
 		}
@@ -259,18 +281,17 @@ func refundCompletionLabel(refund *RefundOperation) string {
 	return "未完成"
 }
 
-func uiCloseRows(closes map[string]*CloseOperation, limit int) []map[string]any {
-	keys := make([]string, 0, len(closes))
-	for key := range closes {
-		keys = append(keys, key)
+func uiCloseRows(closes []*CloseOperation, limit int) []map[string]any {
+	ordered := append([]*CloseOperation(nil), closes...)
+	sort.Slice(ordered, func(i, j int) bool {
+		return paymentTupleKey(ordered[i].Kind, ordered[i].HuifuID, ordered[i].ReqDate, ordered[i].ReqSeqID) >
+			paymentTupleKey(ordered[j].Kind, ordered[j].HuifuID, ordered[j].ReqDate, ordered[j].ReqSeqID)
+	})
+	if len(ordered) > limit {
+		ordered = ordered[:limit]
 	}
-	sort.Sort(sort.Reverse(sort.StringSlice(keys)))
-	if len(keys) > limit {
-		keys = keys[:limit]
-	}
-	rows := make([]map[string]any, 0, len(keys))
-	for _, key := range keys {
-		closeOp := closes[key]
+	rows := make([]map[string]any, 0, len(ordered))
+	for _, closeOp := range ordered {
 		if closeOp == nil {
 			continue
 		}
@@ -2184,7 +2205,11 @@ td { min-width: 72px; }
       channel: button.getAttribute("data-delivery-channel"),
       entity_type: button.getAttribute("data-delivery-entity"),
       kind: button.getAttribute("data-delivery-kind") || "",
+      huifu_id: button.getAttribute("data-delivery-huifu") || "",
+      req_date: button.getAttribute("data-delivery-date") || "",
       req_seq_id: button.getAttribute("data-delivery-req"),
+      hf_seq_id: button.getAttribute("data-delivery-hf") || "",
+      pre_order_id: button.getAttribute("data-delivery-pre") || "",
       outcome: button.getAttribute("data-delivery-outcome")
     };
     if (!payload.channel || !payload.entity_type || !payload.req_seq_id || !payload.outcome) {
@@ -2302,7 +2327,7 @@ td { min-width: 72px; }
     if (!current) return;
     var columns = {
       payments: [
-        ["req_seq_id", "请求号"], ["kind", "类型"], ["state", "状态"], ["trans_amt", "金额"],
+        ["req_seq_id", "请求号"], ["kind", "类型"], ["state", "状态"], ["trans_amt", "金额"], ["refundable_amt", "当前可退"],
         ["trade_type", "交易类型"], ["pre_order_id", "预下单"], ["hf_seq_id", "汇付流水"], ["query_count", "查询"], ["business_variant", "场景"], ["delivery_actions", "操作"]
       ],
       refunds: [
@@ -2429,7 +2454,11 @@ td { min-width: 72px; }
       " data-delivery-channel=\"" + esc(channel) + "\"" +
       " data-delivery-entity=\"" + esc(entity) + "\"" +
       " data-delivery-kind=\"" + esc(row.kind || "") + "\"" +
+      " data-delivery-huifu=\"" + esc(row.huifu_id || "") + "\"" +
+      " data-delivery-date=\"" + esc(row.req_date || "") + "\"" +
       " data-delivery-req=\"" + esc(row.req_seq_id || "") + "\"" +
+      " data-delivery-hf=\"" + esc(row.hf_seq_id || "") + "\"" +
+      " data-delivery-pre=\"" + esc(row.pre_order_id || "") + "\"" +
       " data-delivery-outcome=\"" + esc(outcome) + "\"" + disabled + ">" + esc(label) + "</button>";
   }
 

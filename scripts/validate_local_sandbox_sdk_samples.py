@@ -89,6 +89,7 @@ def start_sandbox(sandbox_dir: Path, tmp: Path) -> tuple[dict[str, object], subp
         "0",
         "--gateway-port",
         "0",
+        "--enforce-close-min-age=false",
         "--print-json",
         "--credential-profile",
         OFFICIAL_PROFILE,
@@ -182,8 +183,9 @@ def run_python_sample(gateway_url: str, control_url: str, csrf_token: str, priva
         "org_req_seq_id": close_create["req_seq_id"],
     }
     post_gateway(gateway_url, "/v2/trade/payment/scanpay/close", close_data, private_values, public_values)
-    close_query = {"huifu_id": close_create["huifu_id"], "org_req_date": close_create["req_date"], "org_req_seq_id": close_create["req_seq_id"]}
+    close_query = {"req_date": "20260624", "req_seq_id": "SDK-PY-CQ-001", "huifu_id": close_create["huifu_id"], "org_req_date": close_create["req_date"], "org_req_seq_id": close_create["req_seq_id"]}
     post_gateway(gateway_url, "/v2/trade/payment/scanpay/closequery", close_query, private_values, public_values)
+    close_query["req_seq_id"] = "SDK-PY-CQ-002"
     close_second = post_gateway(gateway_url, "/v2/trade/payment/scanpay/closequery", close_query, private_values, public_values)
     checks.append(close_second["data"].get("trans_stat") == "S")
 
@@ -205,7 +207,7 @@ def run_python_sample(gateway_url: str, control_url: str, csrf_token: str, priva
         private_values,
         public_values,
     )
-    checks.append(hosting_query["data"].get("trans_stat") == "S")
+    checks.append(hosting_query["data"].get("trans_stat") == "S" and hosting_query["data"].get("pay_type") == "A_NATIVE")
 
     recon = {"req_date": "20260624", "req_seq_id": "SDK-PY-RECON", "huifu_id": "6666000100000001", "file_date": "20260623"}
     post_gateway(gateway_url, "/v2/trade/check/filequery", recon, private_values, public_values)
@@ -504,10 +506,13 @@ public class SandboxJavaSample {
     close.put("req_seq_id", "SDK-JAVA-CL-001");
     post(gateway, "/v2/trade/payment/scanpay/close", close, privateKey);
     Map<String,String> closeQuery = new TreeMap<>();
+    closeQuery.put("req_date", "20260624");
+    closeQuery.put("req_seq_id", "SDK-JAVA-CQ-001");
     closeQuery.put("huifu_id", closeOriginal.get("huifu_id"));
     closeQuery.put("org_req_date", closeOriginal.get("req_date"));
     closeQuery.put("org_req_seq_id", closeOriginal.get("req_seq_id"));
     post(gateway, "/v2/trade/payment/scanpay/closequery", closeQuery, privateKey);
+    closeQuery.put("req_seq_id", "SDK-JAVA-CQ-002");
     String closeSecond = post(gateway, "/v2/trade/payment/scanpay/closequery", closeQuery, privateKey);
     checks.add(closeSecond.contains("\"trans_stat\":\"S\""));
 
@@ -523,7 +528,7 @@ public class SandboxJavaSample {
     hostingQuery.put("org_req_date", hosting.get("req_date"));
     hostingQuery.put("org_req_seq_id", hosting.get("req_seq_id"));
     String hostingResp = post(gateway, "/v2/trade/hosting/payment/queryorderinfo", hostingQuery, privateKey);
-    checks.add(hostingResp.contains("\"trans_stat\":\"S\""));
+    checks.add(hostingResp.contains("\"trans_stat\":\"S\"") && hostingResp.contains("\"pay_type\":\"A_NATIVE\""));
 
     Map<String,String> recon = new TreeMap<>();
     recon.put("file_date", "20260623");
@@ -761,8 +766,9 @@ $close = [
     "req_seq_id" => "SDK-PHP-CL-001",
 ];
 post_gateway($gateway, "/v2/trade/payment/scanpay/close", $close, $privatePem);
-$closeQuery = ["huifu_id" => $closeOriginal["huifu_id"], "org_req_date" => $closeOriginal["req_date"], "org_req_seq_id" => $closeOriginal["req_seq_id"]];
+$closeQuery = ["req_date" => "20260624", "req_seq_id" => "SDK-PHP-CQ-001", "huifu_id" => $closeOriginal["huifu_id"], "org_req_date" => $closeOriginal["req_date"], "org_req_seq_id" => $closeOriginal["req_seq_id"]];
 post_gateway($gateway, "/v2/trade/payment/scanpay/closequery", $closeQuery, $privatePem);
+$closeQuery["req_seq_id"] = "SDK-PHP-CQ-002";
 $closeSecond = post_gateway($gateway, "/v2/trade/payment/scanpay/closequery", $closeQuery, $privatePem);
 $checks[] = (($closeSecond["data"]["trans_stat"] ?? "") === "S");
 
@@ -778,7 +784,7 @@ $hostingQuery = post_gateway($gateway, "/v2/trade/hosting/payment/queryorderinfo
     "org_req_date" => $hosting["req_date"],
     "org_req_seq_id" => $hosting["req_seq_id"],
 ], $privatePem);
-$checks[] = (($hostingQuery["data"]["trans_stat"] ?? "") === "S");
+$checks[] = (($hostingQuery["data"]["trans_stat"] ?? "") === "S" && ($hostingQuery["data"]["pay_type"] ?? "") === "A_NATIVE");
 
 $recon = ["file_date" => "20260623", "huifu_id" => "6666000100000001", "req_date" => "20260624", "req_seq_id" => "SDK-PHP-RECON"];
 post_gateway($gateway, "/v2/trade/check/filequery", $recon, $privatePem);

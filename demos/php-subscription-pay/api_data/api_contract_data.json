@@ -1,0 +1,6404 @@
+{
+  "schema_version": 1,
+  "common_fields": [
+    {
+      "direction": "request",
+      "raw_cells": [
+        "sys_id",
+        "系统号",
+        "String",
+        "32",
+        "Y"
+      ],
+      "anchor": "T15/R1"
+    },
+    {
+      "direction": "request",
+      "raw_cells": [
+        "product_id",
+        "产品号",
+        "String",
+        "32",
+        "N"
+      ],
+      "anchor": "T15/R2"
+    },
+    {
+      "direction": "request",
+      "raw_cells": [
+        "sign",
+        "加签结果",
+        "String",
+        "512",
+        "Y"
+      ],
+      "anchor": "T15/R3"
+    },
+    {
+      "direction": "request",
+      "raw_cells": [
+        "data",
+        "请求数据",
+        "JSON",
+        "",
+        "Y"
+      ],
+      "anchor": "T15/R4"
+    },
+    {
+      "direction": "response",
+      "raw_cells": [
+        "sign",
+        "加签结果",
+        "String",
+        "512",
+        "Y"
+      ],
+      "anchor": "T18/R1"
+    },
+    {
+      "direction": "response",
+      "raw_cells": [
+        "data",
+        "请求数据",
+        "JSON",
+        "",
+        "Y"
+      ],
+      "anchor": "T18/R2"
+    }
+  ],
+  "errors": [
+    {
+      "code": "21000000",
+      "description": "申请退款金额大于可退款余额",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R1",
+      "raw_cells": [
+        "21000000",
+        "申请退款金额大于可退款余额"
+      ]
+    },
+    {
+      "code": "21000001",
+      "description": "余额不足",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R2",
+      "raw_cells": [
+        "21000001",
+        "余额不足"
+      ]
+    },
+    {
+      "code": "21000002",
+      "description": "退款失败 (由结算人工处理完成)",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R3",
+      "raw_cells": [
+        "21000002",
+        "退款失败 (由结算人工处理完成)"
+      ]
+    },
+    {
+      "code": "21000003",
+      "description": "超期订单不允许退款",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R4",
+      "raw_cells": [
+        "21000003",
+        "超期订单不允许退款"
+      ]
+    },
+    {
+      "code": "21000004",
+      "description": "风控拦截 [RISKMNG 黑名单]",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R5",
+      "raw_cells": [
+        "21000004",
+        "风控拦截 [RISKMNG 黑名单]"
+      ]
+    },
+    {
+      "code": "21000005",
+      "description": "账户状态为已注销",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R6",
+      "raw_cells": [
+        "21000005",
+        "账户状态为已注销"
+      ]
+    },
+    {
+      "code": "21000006",
+      "description": "原交易正在处理，请稍后重试",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R7",
+      "raw_cells": [
+        "21000006",
+        "原交易正在处理，请稍后重试"
+      ]
+    },
+    {
+      "code": "21000007",
+      "description": "业务规则限制，订单状态不允许退款",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R8",
+      "raw_cells": [
+        "21000007",
+        "业务规则限制，订单状态不允许退款"
+      ]
+    },
+    {
+      "code": "21000008",
+      "description": "暂未开通退款权限",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R9",
+      "raw_cells": [
+        "21000008",
+        "暂未开通退款权限"
+      ]
+    },
+    {
+      "code": "21000009",
+      "description": "超期订单不允许退款(超过180天)",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R10",
+      "raw_cells": [
+        "21000009",
+        "超期订单不允许退款(超过180天)"
+      ]
+    },
+    {
+      "code": "21000010",
+      "description": "超期订单不允许退款(超过360天)",
+      "category": "退款失败code码描述",
+      "anchor": "T193/R11",
+      "raw_cells": [
+        "21000010",
+        "超期订单不允许退款(超过360天)"
+      ]
+    },
+    {
+      "code": "90000000",
+      "description": "处理失败",
+      "category": "业务参数错误",
+      "anchor": "T193/R13",
+      "raw_cells": [
+        "90000000",
+        "处理失败"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "产品号不存在",
+      "category": "业务参数错误",
+      "anchor": "T193/R14",
+      "raw_cells": [
+        "22000004",
+        "产品号不存在"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "退款金额不能大于账单可退金额",
+      "category": "业务参数错误",
+      "anchor": "T193/R15",
+      "raw_cells": [
+        "22000004",
+        "退款金额不能大于账单可退金额"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "退款请求流水号已存在",
+      "category": "业务参数错误",
+      "anchor": "T193/R16",
+      "raw_cells": [
+        "22000004",
+        "退款请求流水号已存在"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "账单号不存在",
+      "category": "业务参数错误",
+      "anchor": "T193/R17",
+      "raw_cells": [
+        "22000004",
+        "账单号不存在"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "支付流水号不存在",
+      "category": "业务参数错误",
+      "anchor": "T193/R18",
+      "raw_cells": [
+        "22000004",
+        "支付流水号不存在"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "请求内容体不能为空",
+      "category": "业务参数错误",
+      "anchor": "T193/R19",
+      "raw_cells": [
+        "22000004",
+        "请求内容体不能为空"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "产品号不存在",
+      "category": "业务参数错误",
+      "anchor": "T193/R20",
+      "raw_cells": [
+        "22000004",
+        "产品号不存在"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "手续费商户号和原交易的不一致",
+      "category": "业务参数错误",
+      "anchor": "T193/R21",
+      "raw_cells": [
+        "22000004",
+        "手续费商户号和原交易的不一致"
+      ]
+    },
+    {
+      "code": "22000004",
+      "description": "商户状态异常",
+      "category": "业务参数错误",
+      "anchor": "T193/R22",
+      "raw_cells": [
+        "22000004",
+        "商户状态异常"
+      ]
+    }
+  ],
+  "contracts": {
+    "subscription-open": {
+      "number": 1,
+      "title": "开通用户订阅接口",
+      "method": "openSubscription",
+      "uri": "/kac-institutepay-ser/api/subscription/open",
+      "notes": [
+        {
+          "anchor": "P42",
+          "text": "开通订阅支付相当于为消费者创建的一个合同，合同中分为多期账单，每期按照账单模板(控台创建)设置出账时间，扣款开始时间，扣款次数等"
+        }
+      ],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "req_date+req_seq_id全局唯一",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长32位String",
+            "必填",
+            "req_date+req_seq_id全局唯一"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值（汇付提供，txt文件中有）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R3",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值（汇付提供，txt文件中有）"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "auth_token",
+          "name": "auth_token",
+          "label": "授权token",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "同一个用户，第二次调用时请填入\n有效期2小时",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R4",
+          "raw_cells": [
+            "授权token",
+            "auth_token",
+            "变长32位String",
+            "非必填",
+            "同一个用户，第二次调用时请填入\n有效期2小时"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "非必填",
+          "description": "非必填，不填写使用模板名称",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R5",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "非必填",
+            "非必填，不填写使用模板名称"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "非必填，不填写自动生成必须唯一\n合同编号",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R6",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "非必填",
+            "非必填，不填写自动生成必须唯一\n合同编号"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "template_id",
+          "name": "template_id",
+          "label": "账单模板编号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "汇付提供，通过控台创建",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R7",
+          "raw_cells": [
+            "账单模板编号",
+            "template_id",
+            "变长32位String",
+            "必填",
+            "汇付提供，通过控台创建"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bind_card_method",
+          "name": "bind_card_method",
+          "label": "绑卡方式",
+          "raw_type": "定长1位String",
+          "required": "非必填",
+          "description": "1:卡号绑卡 2:一键绑卡",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R8",
+          "raw_cells": [
+            "绑卡方式",
+            "bind_card_method",
+            "定长1位String",
+            "非必填",
+            "1:卡号绑卡 2:一键绑卡"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "deduction_first_force",
+          "name": "deduction_first_force",
+          "label": "绑卡即扣款",
+          "raw_type": "变长1位String",
+          "required": "非必填",
+          "description": "传Y，绑卡成功即为第一期立刻出账并直接扣款。凌晨0到6点会扣款失败，风控拦截\n只有这个字段为Y，立刻扣款才生效",
+          "length": 1,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R9",
+          "raw_cells": [
+            "绑卡即扣款",
+            "deduction_first_force",
+            "变长1位String",
+            "非必填",
+            "传Y，绑卡成功即为第一期立刻出账并直接扣款。凌晨0到6点会扣款失败，风控拦截\n只有这个字段为Y，立刻扣款才生效"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bill_nos",
+          "name": "bill_nos",
+          "label": "多期账单列表",
+          "raw_type": "String",
+          "required": "非必填",
+          "description": "非必填，不填写自动生成必须唯一\n必须与模板的size保持一致\n总长度不超过2000个字符;多个以分号隔开;",
+          "length": null,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R10",
+          "raw_cells": [
+            "多期账单列表",
+            "bill_nos",
+            "String",
+            "非必填",
+            "非必填，不填写自动生成必须唯一\n必须与模板的size保持一致\n总长度不超过2000个字符;多个以分号隔开;"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "card_name",
+          "name": "card_name",
+          "label": "绑卡人姓名",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R11",
+          "raw_cells": [
+            "绑卡人姓名",
+            "card_name",
+            "变长32位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "cert_no_rsa",
+          "name": "cert_no_rsa",
+          "label": "绑卡人身份证",
+          "raw_type": "变长2048位String",
+          "required": "必填",
+          "description": "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位）",
+          "length": 2048,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R12",
+          "raw_cells": [
+            "绑卡人身份证",
+            "cert_no_rsa",
+            "变长2048位String",
+            "必填",
+            "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位）"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "mobile_no_rsa",
+          "name": "mobile_no_rsa",
+          "label": "绑卡人手机号",
+          "raw_type": "变长2048位String",
+          "required": "必填",
+          "description": "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位）",
+          "length": 2048,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R13",
+          "raw_cells": [
+            "绑卡人手机号",
+            "mobile_no_rsa",
+            "变长2048位String",
+            "必填",
+            "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位）"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "card_no_rsa",
+          "name": "card_no_rsa",
+          "label": "绑卡人银行卡号",
+          "raw_type": "变长2048位String",
+          "required": "非必填",
+          "description": "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位） 卡号绑卡必填",
+          "length": 2048,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R14",
+          "raw_cells": [
+            "绑卡人银行卡号",
+            "card_no_rsa",
+            "变长2048位String",
+            "非必填",
+            "需要密文传输，使用平台RSA公钥加密(加密前64位，加密后最长2048位） 卡号绑卡必填"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "custom_notify_url",
+          "name": "custom_notify_url",
+          "label": "异步通知地址",
+          "raw_type": "变长512位String",
+          "required": "非必填",
+          "description": "交易异步通知地址，http或https开头，与回调推送的地址不相关，回调地址需要另外配置",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R15",
+          "raw_cells": [
+            "异步通知地址",
+            "custom_notify_url",
+            "变长512位String",
+            "非必填",
+            "交易异步通知地址，http或https开头，与回调推送的地址不相关，回调地址需要另外配置"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "page_ret_url",
+          "name": "page_ret_url",
+          "label": "绑卡页面跳转地址",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "必须支持get方式",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R16",
+          "raw_cells": [
+            "绑卡页面跳转地址",
+            "page_ret_url",
+            "变长256位String",
+            "非必填",
+            "必须支持get方式"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bank_id",
+          "name": "bank_id",
+          "label": "银行编号",
+          "raw_type": "变长8位String",
+          "required": "必填",
+          "description": "参考一键绑卡支持银行列表\n快捷代扣支持银行",
+          "length": 8,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R17",
+          "raw_cells": [
+            "银行编号",
+            "bank_id",
+            "变长8位String",
+            "必填",
+            "参考一键绑卡支持银行列表\n快捷代扣支持银行"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "dc_type",
+          "name": "dc_type",
+          "label": "卡类型",
+          "raw_type": "变长1位String",
+          "required": "非必填",
+          "description": "C = 信用卡，D = 借记卡，S = 准贷记\n默认为D借记卡",
+          "length": 1,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R18",
+          "raw_cells": [
+            "卡类型",
+            "dc_type",
+            "变长1位String",
+            "非必填",
+            "C = 信用卡，D = 借记卡，S = 准贷记\n默认为D借记卡"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R21",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R22",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R23",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R24",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R25",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R26",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R27",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "agreement_url",
+          "name": "agreement_url",
+          "label": "协议页面",
+          "raw_type": "变长256位String",
+          "required": "选填",
+          "description": "设置协议页面的颜色，可到控台-绑卡授权页设置",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R28",
+          "raw_cells": [
+            "协议页面",
+            "agreement_url",
+            "变长256位String",
+            "选填",
+            "设置协议页面的颜色，可到控台-绑卡授权页设置"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "auth_token",
+          "name": "auth_token",
+          "label": "授权token",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R29",
+          "raw_cells": [
+            "授权token",
+            "auth_token",
+            "变长32位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R31",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R32",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R33",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R34",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R35",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R36",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "trans_status",
+          "name": "trans_status",
+          "label": "绑卡状态",
+          "raw_type": "变长1位String",
+          "required": "选填",
+          "description": "S：绑卡成功 F失败 P：处理中",
+          "length": 1,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R37",
+          "raw_cells": [
+            "绑卡状态",
+            "trans_status",
+            "变长1位String",
+            "选填",
+            "S：绑卡成功 F失败 P：处理中"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details",
+          "name": "multi_period_info_details",
+          "label": "多期账单明细列表",
+          "raw_type": "List<MultiPeriodInfoDetailDTO>",
+          "required": "必填",
+          "description": "",
+          "length": null,
+          "fixed": false,
+          "container": "array",
+          "anchor": "T44/R38",
+          "raw_cells": [
+            "多期账单明细列表",
+            "multi_period_info_details",
+            "List<MultiPeriodInfoDetailDTO>",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "必须唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R40",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "必填",
+            "必须唯一"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R41",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].bill_release_date",
+          "name": "bill_release_date",
+          "label": "出账日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R42",
+          "raw_cells": [
+            "出账日",
+            "bill_release_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].payment_due_date",
+          "name": "payment_due_date",
+          "label": "扣款日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R43",
+          "raw_cells": [
+            "扣款日",
+            "payment_due_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].bill_end_date",
+          "name": "bill_end_date",
+          "label": "扣款截止日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd\n针对个人的扣款",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T44/R44",
+          "raw_cells": [
+            "扣款截止日期",
+            "bill_end_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd\n针对个人的扣款"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "multi_period_info_details[].bill_remark",
+          "name": "bill_remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T44/R45",
+          "raw_cells": [
+            "账单说明",
+            "bill_remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "subscription-query": {
+      "number": 2,
+      "title": "用户订阅查询接口",
+      "method": "querySubscription",
+      "uri": "/kac-institutepay-ser/api/subscription/query",
+      "notes": [],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "org_req_seq_id",
+          "name": "org_req_seq_id",
+          "label": "原请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R3",
+          "raw_cells": [
+            "原请求流水号",
+            "org_req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R6",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R7",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R8",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R9",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R10",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R11",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "必填",
+          "description": "",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R12",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R13",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_status",
+          "name": "multi_period_status",
+          "label": "多期账单状态",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "多期账单状态（PROCESS-进行中；STOP-已终止；FINISH-已完成）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R14",
+          "raw_cells": [
+            "多期账单状态",
+            "multi_period_status",
+            "变长20位String",
+            "必填",
+            "多期账单状态（PROCESS-进行中；STOP-已终止；FINISH-已完成）"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_total_amt",
+          "name": "multi_period_total_amt",
+          "label": "多期账单总金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R15",
+          "raw_cells": [
+            "多期账单总金额",
+            "multi_period_total_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "name": "size",
+          "label": "多期账单明细条数",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R16",
+          "raw_cells": [
+            "多期账单明细条数",
+            "size",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "remark",
+          "name": "remark",
+          "label": "多期账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R17",
+          "raw_cells": [
+            "多期账单说明",
+            "remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bind_status",
+          "name": "bind_status",
+          "label": "扣款账户绑卡状态",
+          "raw_type": "定长1位String",
+          "required": "非必填",
+          "description": "S：成功； 为空未绑卡",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R18",
+          "raw_cells": [
+            "扣款账户绑卡状态",
+            "bind_status",
+            "定长1位String",
+            "非必填",
+            "S：成功； 为空未绑卡"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bind_card_mask",
+          "name": "bind_card_mask",
+          "label": "扣款账户的掩码",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "为空未绑卡",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R19",
+          "raw_cells": [
+            "扣款账户的掩码",
+            "bind_card_mask",
+            "变长256位String",
+            "非必填",
+            "为空未绑卡"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "alias_labels",
+          "name": "alias_labels",
+          "label": "协议页面自定义labels",
+          "raw_type": "变长256位String",
+          "required": "",
+          "description": "A1:商户名称、A2:期数、A3总金额",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R20",
+          "raw_cells": [
+            "协议页面自定义labels",
+            "alias_labels",
+            "变长256位String",
+            "",
+            "A1:商户名称、A2:期数、A3总金额"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bank_name",
+          "name": "bank_name",
+          "label": "银行名称",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R21",
+          "raw_cells": [
+            "银行名称",
+            "bank_name",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details",
+          "name": "multi_period_info_details",
+          "label": "多期账单明细列表",
+          "raw_type": "List<MultiPeriodInfoDetailDTO>",
+          "required": "必填",
+          "description": "",
+          "length": null,
+          "fixed": false,
+          "container": "array",
+          "anchor": "T47/R22",
+          "raw_cells": [
+            "多期账单明细列表",
+            "multi_period_info_details",
+            "List<MultiPeriodInfoDetailDTO>",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "必须唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R24",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "非必填",
+            "必须唯一"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_status",
+          "name": "bill_status",
+          "label": "账单状态",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "账单状态\n（WAIT_RELEASE-待发布；WAIT_CHARGE-待核销；ALREADY_CHARGE-已核销；REFUND-已退款；STOP-已终止）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R25",
+          "raw_cells": [
+            "账单状态",
+            "bill_status",
+            "变长20位String",
+            "非必填",
+            "账单状态\n（WAIT_RELEASE-待发布；WAIT_CHARGE-待核销；ALREADY_CHARGE-已核销；REFUND-已退款；STOP-已终止）"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R26",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_release_date",
+          "name": "bill_release_date",
+          "label": "出账日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R27",
+          "raw_cells": [
+            "出账日",
+            "bill_release_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].payment_due_date",
+          "name": "payment_due_date",
+          "label": "扣款日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R28",
+          "raw_cells": [
+            "扣款日",
+            "payment_due_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_end_date",
+          "name": "bill_end_date",
+          "label": "扣款截止日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd\n针对个人的扣款",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T47/R29",
+          "raw_cells": [
+            "扣款截止日期",
+            "bill_end_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd\n针对个人的扣款"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_remark",
+          "name": "bill_remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T47/R30",
+          "raw_cells": [
+            "账单说明",
+            "bill_remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "multiperiod-query": {
+      "number": 3,
+      "title": "多期账单查询接口",
+      "method": "queryMultiperiod",
+      "uri": "/kac-institutepay-ser/api/multiperiod/query",
+      "notes": [],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R3",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R6",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R7",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R8",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R9",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R10",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R11",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "必填",
+          "description": "",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R12",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R13",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_status",
+          "name": "multi_period_status",
+          "label": "多期账单状态",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "多期账单状态（PROCESS-进行中；STOP-已终止；FINISH-已完成）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R14",
+          "raw_cells": [
+            "多期账单状态",
+            "multi_period_status",
+            "变长20位String",
+            "必填",
+            "多期账单状态（PROCESS-进行中；STOP-已终止；FINISH-已完成）"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_total_amt",
+          "name": "multi_period_total_amt",
+          "label": "多期账单总金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R15",
+          "raw_cells": [
+            "多期账单总金额",
+            "multi_period_total_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "size",
+          "name": "size",
+          "label": "多期账单明细条数",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R16",
+          "raw_cells": [
+            "多期账单明细条数",
+            "size",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "remark",
+          "name": "remark",
+          "label": "多期账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R17",
+          "raw_cells": [
+            "多期账单说明",
+            "remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bind_status",
+          "name": "bind_status",
+          "label": "扣款账户绑卡状态",
+          "raw_type": "定长1位String",
+          "required": "非必填",
+          "description": "Y：成功； 为空未绑卡",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R18",
+          "raw_cells": [
+            "扣款账户绑卡状态",
+            "bind_status",
+            "定长1位String",
+            "非必填",
+            "Y：成功； 为空未绑卡"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bind_card_mask",
+          "name": "bind_card_mask",
+          "label": "扣款账户的掩码",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "为空未绑卡",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R19",
+          "raw_cells": [
+            "扣款账户的掩码",
+            "bind_card_mask",
+            "变长256位String",
+            "非必填",
+            "为空未绑卡"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bank_name",
+          "name": "bank_name",
+          "label": "银行名称",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R20",
+          "raw_cells": [
+            "银行名称",
+            "bank_name",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details",
+          "name": "multi_period_info_details",
+          "label": "多期账单明细列表",
+          "raw_type": "List<MultiPeriodInfoDetailDTO>",
+          "required": "必填",
+          "description": "",
+          "length": null,
+          "fixed": false,
+          "container": "array",
+          "anchor": "T51/R21",
+          "raw_cells": [
+            "多期账单明细列表",
+            "multi_period_info_details",
+            "List<MultiPeriodInfoDetailDTO>",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "必须唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R23",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "非必填",
+            "必须唯一"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_status",
+          "name": "bill_status",
+          "label": "账单状态",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "账单状态\n（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；ALREADY_CHARGE-已核销；STOP-已终止；REFUND-已退款）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R24",
+          "raw_cells": [
+            "账单状态",
+            "bill_status",
+            "变长20位String",
+            "非必填",
+            "账单状态\n（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；ALREADY_CHARGE-已核销；STOP-已终止；REFUND-已退款）"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R25",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_release_date",
+          "name": "bill_release_date",
+          "label": "出账日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R26",
+          "raw_cells": [
+            "出账日",
+            "bill_release_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].payment_due_date",
+          "name": "payment_due_date",
+          "label": "扣款日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R27",
+          "raw_cells": [
+            "扣款日",
+            "payment_due_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_end_date",
+          "name": "bill_end_date",
+          "label": "扣款截止日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd\n针对个人的扣款",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T51/R28",
+          "raw_cells": [
+            "扣款截止日期",
+            "bill_end_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd\n针对个人的扣款"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].bill_remark",
+          "name": "bill_remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R29",
+          "raw_cells": [
+            "账单说明",
+            "bill_remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_info_details[].multi_period_num",
+          "name": "multi_period_num",
+          "label": "期数编号",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "第几期",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T51/R30",
+          "raw_cells": [
+            "期数编号",
+            "multi_period_num",
+            "变长256位String",
+            "非必填",
+            "第几期"
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "bill-query": {
+      "number": 4,
+      "title": "账单查询接口",
+      "method": "queryBill",
+      "uri": "/kac-institutepay-ser/api/bill/query2",
+      "notes": [
+        {
+          "anchor": "P56",
+          "text": "用户查询单期账单是否已经完成扣款"
+        }
+      ],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T57/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R3",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长32位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T57/R6",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R7",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R8",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T57/R9",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R10",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_name",
+          "name": "project_name",
+          "label": "项目名称",
+          "raw_type": "变长30位String",
+          "required": "必填",
+          "description": "",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R11",
+          "raw_cells": [
+            "项目名称",
+            "project_name",
+            "变长30位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R12",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_name",
+          "name": "user_name",
+          "label": "用户名称",
+          "raw_type": "变长30位String",
+          "required": "非必填",
+          "description": "",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R13",
+          "raw_cells": [
+            "用户名称",
+            "user_name",
+            "变长30位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "contact_name",
+          "name": "contact_name",
+          "label": "联系人名称",
+          "raw_type": "变长30位String",
+          "required": "非必填",
+          "description": "",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R14",
+          "raw_cells": [
+            "联系人名称",
+            "contact_name",
+            "变长30位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "contact_mobile",
+          "name": "contact_mobile",
+          "label": "联系人手机号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R15",
+          "raw_cells": [
+            "联系人手机号",
+            "contact_mobile",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R16",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "remark",
+          "name": "remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R17",
+          "raw_cells": [
+            "账单说明",
+            "remark",
+            "变长200位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R18",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长32位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bill_name",
+          "name": "bill_name",
+          "label": "账单名称",
+          "raw_type": "变长30位String",
+          "required": "必填",
+          "description": "",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R19",
+          "raw_cells": [
+            "账单名称",
+            "bill_name",
+            "变长30位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R20",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "charge_amt",
+          "name": "charge_amt",
+          "label": "已核销金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R21",
+          "raw_cells": [
+            "已核销金额",
+            "charge_amt",
+            "变长14位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "wait_charge_amt",
+          "name": "wait_charge_amt",
+          "label": "待核销金额",
+          "raw_type": "string",
+          "required": "必填",
+          "description": "读取本次验签通过的响应 data.wait_charge_amt，原样保留金额字符串。缺失或 null 表示金额未知。",
+          "length": null,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R22",
+          "raw_cells": [
+            "待核销金额",
+            "wait_charge_amt",
+            "大于0，保留2位小数",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "status",
+          "name": "status",
+          "label": "单期账单状态",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "状态WAIT_CHARGE-待核销； ALREADY_CHARGE-已扣款；STOP-已终止；REFUND-已退款",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R23",
+          "raw_cells": [
+            "单期账单状态",
+            "status",
+            "变长20位String",
+            "必填",
+            "状态WAIT_CHARGE-待核销； ALREADY_CHARGE-已扣款；STOP-已终止；REFUND-已退款"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "charge_user_no",
+          "name": "charge_user_no",
+          "label": "核销用户编号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R24",
+          "raw_cells": [
+            "核销用户编号",
+            "charge_user_no",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "template_id",
+          "name": "template_id",
+          "label": "账单模板编号",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "模板账单才有值",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R25",
+          "raw_cells": [
+            "账单模板编号",
+            "template_id",
+            "变长32位String",
+            "非必填",
+            "模板账单才有值"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "hf_seq_id",
+          "name": "hf_seq_id",
+          "label": "汇付全局支付流水号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "只要完成支付，或退款才有值",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R26",
+          "raw_cells": [
+            "汇付全局支付流水号",
+            "hf_seq_id",
+            "变长128位String",
+            "非必填",
+            "只要完成支付，或退款才有值"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "charge_begin_date",
+          "name": "charge_begin_date",
+          "label": "核销开始时间",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R27",
+          "raw_cells": [
+            "核销开始时间",
+            "charge_begin_date",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "charge_end_date",
+          "name": "charge_end_date",
+          "label": "核销结束时间",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T57/R28",
+          "raw_cells": [
+            "核销结束时间",
+            "charge_end_date",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "subscription-stop": {
+      "number": 5,
+      "title": "关闭订阅接口(解约\\取消订阅)",
+      "method": "stopSubscription",
+      "uri": "/kac-institutepay-ser/api/multiperiod/stop",
+      "notes": [],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "req_date+req_seq_id全局唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T63/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            "req_date+req_seq_id全局唯一"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T63/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "合同编号",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T63/R3",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            "合同编号"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T63/R6",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T63/R7",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T63/R8",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T63/R9",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "合同编号",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T63/R10",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            "合同编号"
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "bill-stop": {
+      "number": 6,
+      "title": "账单终止接口(可选)",
+      "method": "stopBill",
+      "uri": "/kac-institutepay-ser/api/bill/stop",
+      "notes": [
+        {
+          "anchor": "P67",
+          "text": "针对某一期的终止，阻止扣款。已经扣款成功不能关闭（出账才能关闭）"
+        }
+      ],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T68/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "合同中的每期编号",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R3",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长32位String",
+            "必填",
+            "合同中的每期编号"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T68/R6",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R7",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R8",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T68/R9",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长32位String",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R10",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长32位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "status",
+          "name": "status",
+          "label": "账单状态\n(当前状态)",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T68/R11",
+          "raw_cells": [
+            "账单状态\n(当前状态)",
+            "status",
+            "变长20位String",
+            "必填",
+            "WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "stop_time",
+          "name": "stop_time",
+          "label": "终止时间",
+          "raw_type": "定长14位String",
+          "required": "必填",
+          "description": "yyyyMMddHHmmss",
+          "length": 14,
+          "fixed": true,
+          "container": null,
+          "anchor": "T68/R12",
+          "raw_cells": [
+            "终止时间",
+            "stop_time",
+            "定长14位String",
+            "必填",
+            "yyyyMMddHHmmss"
+          ]
+        }
+      ],
+      "transport_evidence": "same-product-inference"
+    },
+    "refund": {
+      "number": 9,
+      "title": "退款接口",
+      "method": "refund",
+      "uri": "/kac-institutepay-ser/api/refund",
+      "notes": [],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "合同中的每期编号",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R3",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "必填",
+            "合同中的每期编号"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "refund_amt",
+          "name": "refund_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R4",
+          "raw_cells": [
+            "退款金额",
+            "refund_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "remark",
+          "name": "remark",
+          "label": "说明备注",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R5",
+          "raw_cells": [
+            "说明备注",
+            "remark",
+            "变长200位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "custom_notify_url",
+          "name": "custom_notify_url",
+          "label": "异步通知地址",
+          "raw_type": "变长512位String",
+          "required": "非必填",
+          "description": "交易异步通知地址，http或https开头，异步回调报文格式见异步返回参数示例值：https://callback.service.com/xx",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R6",
+          "raw_cells": [
+            "异步通知地址",
+            "custom_notify_url",
+            "变长512位String",
+            "非必填",
+            "交易异步通知地址，http或https开头，异步回调报文格式见异步返回参数示例值：https://callback.service.com/xx"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功 （支付结果以trans_stat为准）",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R9",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功 （支付结果以trans_stat为准）"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R10",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R11",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R12",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "pc_id",
+          "name": "pc_id",
+          "label": "缴费类目",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R13",
+          "raw_cells": [
+            "缴费类目",
+            "pc_id",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R14",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "refund_amt",
+          "name": "refund_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R15",
+          "raw_cells": [
+            "退款金额",
+            "refund_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "trans_stat",
+          "name": "trans_stat",
+          "label": "交易状态",
+          "raw_type": "变长30位String",
+          "required": "必填",
+          "description": "S：成功、P：处理中 F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R16",
+          "raw_cells": [
+            "交易状态",
+            "trans_stat",
+            "变长30位String",
+            "必填",
+            "S：成功、P：处理中 F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "custom_notify_url",
+          "name": "custom_notify_url",
+          "label": "异步通知地址",
+          "raw_type": "变长512位String",
+          "required": "非必填",
+          "description": "",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R17",
+          "raw_cells": [
+            "异步通知地址",
+            "custom_notify_url",
+            "变长512位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "remark",
+          "name": "remark",
+          "label": "说明备注",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R18",
+          "raw_cells": [
+            "说明备注",
+            "remark",
+            "变长200位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R19",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功\n00000100 处理中",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R21",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功\n00000100 处理中"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R22",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R23",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R24",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R25",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R26",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "org_req_seq_id",
+          "name": "org_req_seq_id",
+          "label": "原支付请求流水号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R27",
+          "raw_cells": [
+            "原支付请求流水号",
+            "org_req_seq_id",
+            "变长128位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "org_req_date",
+          "name": "org_req_date",
+          "label": "原请求日期",
+          "raw_type": "定长8位String",
+          "required": "非必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T80/R28",
+          "raw_cells": [
+            "原请求日期",
+            "org_req_date",
+            "定长8位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "refund_amt",
+          "name": "refund_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R29",
+          "raw_cells": [
+            "退款金额",
+            "refund_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "trans_stat",
+          "name": "trans_stat",
+          "label": "交易状态",
+          "raw_type": "变长30位String",
+          "required": "必填",
+          "description": "S：成功、F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R30",
+          "raw_cells": [
+            "交易状态",
+            "trans_stat",
+            "变长30位String",
+            "必填",
+            "S：成功、F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "remark",
+          "name": "remark",
+          "label": "说明备注",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R31",
+          "raw_cells": [
+            "说明备注",
+            "remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        },
+        {
+          "direction": "async",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T80/R32",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "refund-query": {
+      "number": 10,
+      "title": "退款查询接口",
+      "method": "queryRefund",
+      "uri": "/kac-institutepay-ser/api/refund/query",
+      "notes": [],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T84/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "refund_seq_id",
+          "name": "refund_seq_id",
+          "label": "退款请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R3",
+          "raw_cells": [
+            "退款请求流水号",
+            "refund_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T84/R5",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R6",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R7",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T84/R8",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R9",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "trans_stat",
+          "name": "trans_stat",
+          "label": "交易状态",
+          "raw_type": "变长30位String",
+          "required": "必填",
+          "description": "S：成功 P:处理中、F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段",
+          "length": 30,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R10",
+          "raw_cells": [
+            "交易状态",
+            "trans_stat",
+            "变长30位String",
+            "必填",
+            "S：成功 P:处理中、F：失败，交易状态以此字段为准。示例值：S\n支付是否成功，仅参考这个字段"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "org_req_seq_id",
+          "name": "org_req_seq_id",
+          "label": "原请求流水号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R11",
+          "raw_cells": [
+            "原请求流水号",
+            "org_req_seq_id",
+            "变长128位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "org_req_date",
+          "name": "org_req_date",
+          "label": "原请求日期",
+          "raw_type": "定长8位String",
+          "required": "非必填",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T84/R12",
+          "raw_cells": [
+            "原请求日期",
+            "org_req_date",
+            "定长8位String",
+            "非必填",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "refund_amt",
+          "name": "refund_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R13",
+          "raw_cells": [
+            "退款金额",
+            "refund_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长1024位String",
+          "required": "非必填",
+          "description": "如有多个;号隔开",
+          "length": 1024,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R14",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长1024位String",
+            "非必填",
+            "如有多个;号隔开"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "用户编号",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R15",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "非必填",
+            "用户编号"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "remark",
+          "name": "remark",
+          "label": "说明备注",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注(车牌号码)",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T84/R16",
+          "raw_cells": [
+            "说明备注",
+            "remark",
+            "变长200位String",
+            "非必填",
+            "备注(车牌号码)"
+          ]
+        }
+      ],
+      "transport_evidence": "java"
+    },
+    "notify-bind-card": {
+      "number": 11,
+      "title": "回调推送-绑卡成功结果通知",
+      "method": null,
+      "uri": null,
+      "notes": [
+        {
+          "anchor": "P90",
+          "text": "功能：针对个人用户的绑卡成功推送，多期账单生成接口与扣款账户变更接口都会推送"
+        },
+        {
+          "anchor": "P91",
+          "text": "响应的返回值：RECV_ORD_ID开头的字符串"
+        }
+      ],
+      "msg_type": "BindCard",
+      "fields": [
+        {
+          "direction": "push",
+          "path": "msg_type",
+          "name": "msg_type",
+          "label": "消息类型",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "BindCard",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R1",
+          "raw_cells": [
+            "消息类型",
+            "msg_type",
+            "变长20位String",
+            "必填",
+            "BindCard"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R2",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R3",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R4",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R5",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bind_card_mask",
+          "name": "bind_card_mask",
+          "label": "扣款账户的掩码",
+          "raw_type": "变长256位String",
+          "required": "必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R6",
+          "raw_cells": [
+            "扣款账户的掩码",
+            "bind_card_mask",
+            "变长256位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bank_name",
+          "name": "bank_name",
+          "label": "银行名称",
+          "raw_type": "变长256位String",
+          "required": "必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R7",
+          "raw_cells": [
+            "银行名称",
+            "bank_name",
+            "变长256位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bind_card_time",
+          "name": "bind_card_time",
+          "label": "绑卡时间",
+          "raw_type": "定长14位String",
+          "required": "必填",
+          "description": "yyyyMMddHHmmss",
+          "length": 14,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R8",
+          "raw_cells": [
+            "绑卡时间",
+            "bind_card_time",
+            "定长14位String",
+            "必填",
+            "yyyyMMddHHmmss"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bind_status",
+          "name": "bind_status",
+          "label": "绑卡状态",
+          "raw_type": "定长1位String",
+          "required": "必填",
+          "description": "S：成功",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R9",
+          "raw_cells": [
+            "绑卡状态",
+            "bind_status",
+            "定长1位String",
+            "必填",
+            "S：成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pc_id",
+          "name": "pc_id",
+          "label": "缴费类目",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R10",
+          "raw_cells": [
+            "缴费类目",
+            "pc_id",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "card_name",
+          "name": "card_name",
+          "label": "绑卡人名称",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R11",
+          "raw_cells": [
+            "绑卡人名称",
+            "card_name",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "card_mobile_mask",
+          "name": "card_mobile_mask",
+          "label": "绑卡手机号掩码",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R12",
+          "raw_cells": [
+            "绑卡手机号掩码",
+            "card_mobile_mask",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R13",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R14",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "必填",
+          "description": "",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R15",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R16",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "remark",
+          "name": "remark",
+          "label": "备注",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R17",
+          "raw_cells": [
+            "备注",
+            "remark",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details",
+          "name": "multi_period_info_details",
+          "label": "多期账单明细列表",
+          "raw_type": "List<MultiPeriodInfoDetailDTO>",
+          "required": "非必填",
+          "description": "无限期账单为空\n有期数账单有",
+          "length": null,
+          "fixed": false,
+          "container": "array",
+          "anchor": "T93/R18",
+          "raw_cells": [
+            "多期账单明细列表",
+            "multi_period_info_details",
+            "List<MultiPeriodInfoDetailDTO>",
+            "非必填",
+            "无限期账单为空\n有期数账单有"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "必须唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R20",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "非必填",
+            "必须唯一"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_status",
+          "name": "bill_status",
+          "label": "账单状态",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "账单状态（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R21",
+          "raw_cells": [
+            "账单状态",
+            "bill_status",
+            "变长20位String",
+            "非必填",
+            "账单状态（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止）"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R22",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_release_date",
+          "name": "bill_release_date",
+          "label": "出账日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R23",
+          "raw_cells": [
+            "出账日",
+            "bill_release_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].payment_due_date",
+          "name": "payment_due_date",
+          "label": "扣款日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R24",
+          "raw_cells": [
+            "扣款日",
+            "payment_due_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_end_date",
+          "name": "bill_end_date",
+          "label": "扣款截止日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd\n针对个人的扣款",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T93/R25",
+          "raw_cells": [
+            "扣款截止日期",
+            "bill_end_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd\n针对个人的扣款"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_info_details[].bill_remark",
+          "name": "bill_remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T93/R26",
+          "raw_cells": [
+            "账单说明",
+            "bill_remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        }
+      ],
+      "transport_evidence": "java-generic-controller"
+    },
+    "notify-deduction": {
+      "number": 12,
+      "title": "回调推送-自动代扣通知",
+      "method": null,
+      "uri": null,
+      "notes": [
+        {
+          "anchor": "P97",
+          "text": "功能：只是针对账单的被动扣款成功/失败的推送"
+        },
+        {
+          "anchor": "P98",
+          "text": "响应的返回值：RECV_ORD_ID开头的字符串"
+        }
+      ],
+      "msg_type": "AutomaticDeduction",
+      "fields": [
+        {
+          "direction": "push",
+          "path": "msg_type",
+          "name": "msg_type",
+          "label": "消息类型",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "AutomaticDeduction",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R1",
+          "raw_cells": [
+            "消息类型",
+            "msg_type",
+            "变长20位String",
+            "必填",
+            "AutomaticDeduction"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T100/R2",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R3",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R4",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T100/R5",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R6",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pc_id",
+          "name": "pc_id",
+          "label": "缴费类目",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R7",
+          "raw_cells": [
+            "缴费类目",
+            "pc_id",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R8",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "必填",
+          "description": "",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R9",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R10",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_num",
+          "name": "multi_period_num",
+          "label": "多期账单期号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R11",
+          "raw_cells": [
+            "多期账单期号",
+            "multi_period_num",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R12",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "sys_seq_id",
+          "name": "sys_seq_id",
+          "label": "扣款支付流水号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "支付流水号",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R13",
+          "raw_cells": [
+            "扣款支付流水号",
+            "sys_seq_id",
+            "变长128位String",
+            "非必填",
+            "支付流水号"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "hf_seq_id",
+          "name": "hf_seq_id",
+          "label": "汇付全局支付流水号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R14",
+          "raw_cells": [
+            "汇付全局支付流水号",
+            "hf_seq_id",
+            "变长128位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pay_status",
+          "name": "pay_status",
+          "label": "扣款状态",
+          "raw_type": "定长1位String",
+          "required": "必填",
+          "description": "S：成功  F:失败",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T100/R15",
+          "raw_cells": [
+            "扣款状态",
+            "pay_status",
+            "定长1位String",
+            "必填",
+            "S：成功  F:失败"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pay_amt",
+          "name": "pay_amt",
+          "label": "扣款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R16",
+          "raw_cells": [
+            "扣款金额",
+            "pay_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "remark",
+          "name": "remark",
+          "label": "备注",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T100/R17",
+          "raw_cells": [
+            "备注",
+            "remark",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "java-generic-controller"
+    },
+    "notify-bill-release": {
+      "number": 13,
+      "title": "回调推送-账单出账通知 (可选)",
+      "method": null,
+      "uri": null,
+      "notes": [
+        {
+          "anchor": "P104",
+          "text": "功能：针对存量绑卡不限期数账单，账单出账会提前一个月告知账单编号bill_no"
+        },
+        {
+          "anchor": "P105",
+          "text": "无限期账单出账逻辑：第一次的，连续出两期，第一期如为当前时间状态为WAIT_CHARGE，否则为WAIT_RELEASE"
+        },
+        {
+          "anchor": "P106",
+          "text": "。 然后 每期都会提前一个月出账的，连续出账的状态为WAIT_RELEASE"
+        },
+        {
+          "anchor": "P107",
+          "text": "响应的返回值：RECV_ORD_ID开头的字符串"
+        }
+      ],
+      "msg_type": "BillRelease",
+      "fields": [
+        {
+          "direction": "push",
+          "path": "msg_type",
+          "name": "msg_type",
+          "label": "消息类型",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "BillRelease",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R1",
+          "raw_cells": [
+            "消息类型",
+            "msg_type",
+            "变长20位String",
+            "必填",
+            "BillRelease"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T109/R2",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R3",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "订单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R4",
+          "raw_cells": [
+            "订单编号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "订单编号日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T109/R5",
+          "raw_cells": [
+            "订单编号日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R6",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R7",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "必须唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R8",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "非必填",
+            "必须唯一"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_status",
+          "name": "bill_status",
+          "label": "账单状态",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "账单状态（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止）",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R9",
+          "raw_cells": [
+            "账单状态",
+            "bill_status",
+            "变长20位String",
+            "非必填",
+            "账单状态（WAIT_CONFIRM | WAIT_RELEASE-待出账；WAIT_CHARGE-待核销；PORTION_CHARGE-部分核销；ALREADY_CHARGE-已核销；STOP-已终止）"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R10",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_release_date",
+          "name": "bill_release_date",
+          "label": "出账日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T109/R11",
+          "raw_cells": [
+            "出账日",
+            "bill_release_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "payment_due_date",
+          "name": "payment_due_date",
+          "label": "扣款日",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T109/R12",
+          "raw_cells": [
+            "扣款日",
+            "payment_due_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_end_date",
+          "name": "bill_end_date",
+          "label": "扣款截止日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "yyyyMMdd\n针对个人的扣款",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T109/R13",
+          "raw_cells": [
+            "扣款截止日期",
+            "bill_end_date",
+            "定长8位String",
+            "必填",
+            "yyyyMMdd\n针对个人的扣款"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_remark",
+          "name": "bill_remark",
+          "label": "账单说明",
+          "raw_type": "变长200位String",
+          "required": "非必填",
+          "description": "备注",
+          "length": 200,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R14",
+          "raw_cells": [
+            "账单说明",
+            "bill_remark",
+            "变长200位String",
+            "非必填",
+            "备注"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T109/R15",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "java-generic-controller"
+    },
+    "notify-refund": {
+      "number": 14,
+      "title": "回调推送-退款结果通知",
+      "method": null,
+      "uri": null,
+      "notes": [
+        {
+          "anchor": "P113",
+          "text": "功能：针对客户的支付进行退款的通知，只有成功的通知"
+        },
+        {
+          "anchor": "P114",
+          "text": "响应的返回值：RECV_ORD_ID开头的字符串"
+        }
+      ],
+      "msg_type": "InPreRefund",
+      "fields": [
+        {
+          "direction": "push",
+          "path": "msg_type",
+          "name": "msg_type",
+          "label": "消息类型",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "InPreRefund",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R1",
+          "raw_cells": [
+            "消息类型",
+            "msg_type",
+            "变长20位String",
+            "必填",
+            "InPreRefund"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T116/R2",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R3",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "订单编号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R4",
+          "raw_cells": [
+            "订单编号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "订单编号日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T116/R5",
+          "raw_cells": [
+            "订单编号日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "project_no",
+          "name": "project_no",
+          "label": "项目编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "固定值",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R6",
+          "raw_cells": [
+            "项目编号",
+            "project_no",
+            "变长20位String",
+            "必填",
+            "固定值"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "user_no",
+          "name": "user_no",
+          "label": "用户编号",
+          "raw_type": "变长20位String",
+          "required": "必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R7",
+          "raw_cells": [
+            "用户编号",
+            "user_no",
+            "变长20位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pc_id",
+          "name": "pc_id",
+          "label": "缴费类目",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R8",
+          "raw_cells": [
+            "缴费类目",
+            "pc_id",
+            "变长32位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pay_status",
+          "name": "pay_status",
+          "label": "支付标识",
+          "raw_type": "定长1位String",
+          "required": "必填",
+          "description": "S：支付成功",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T116/R9",
+          "raw_cells": [
+            "支付标识",
+            "pay_status",
+            "定长1位String",
+            "必填",
+            "S：支付成功"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "pay_amt",
+          "name": "pay_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位String",
+          "required": "必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R10",
+          "raw_cells": [
+            "退款金额",
+            "pay_amt",
+            "变长14位String",
+            "必填",
+            "大于0，保留2位小数"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "org_trans_type",
+          "name": "org_trans_type",
+          "label": "原交易交易类型",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "3013：银行转账大额\nWITHHOLD_PAY：代扣 D_MICROPAY：数币反扫   A_MICROPAY： 支付宝反扫   T_MICROPAY： 微信反扫  U_MICROPAY： 云闪付反扫  T_MINIAPP：微信小程序   T_JSAPI：微信公众号   A_JSAPI： 支付宝JS  A_NATIVE：支付宝正扫  U_NATIVE：银联正扫  U_JSAPI：银联JS  OTHER_PAY:其他",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R11",
+          "raw_cells": [
+            "原交易交易类型",
+            "org_trans_type",
+            "变长32位String",
+            "非必填",
+            "3013：银行转账大额\nWITHHOLD_PAY：代扣 D_MICROPAY：数币反扫   A_MICROPAY： 支付宝反扫   T_MICROPAY： 微信反扫  U_MICROPAY： 云闪付反扫  T_MINIAPP：微信小程序   T_JSAPI：微信公众号   A_JSAPI： 支付宝JS  A_NATIVE：支付宝正扫  U_NATIVE：银联正扫  U_JSAPI：银联JS  OTHER_PAY:其他"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "org_pay_method",
+          "name": "org_pay_method",
+          "label": "原交易支付方式",
+          "raw_type": "变长32位String",
+          "required": "非必填",
+          "description": "trans_type为OTHER_PAY有效",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R12",
+          "raw_cells": [
+            "原交易支付方式",
+            "org_pay_method",
+            "变长32位String",
+            "非必填",
+            "trans_type为OTHER_PAY有效"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "finish_time",
+          "name": "finish_time",
+          "label": "退款完成时间",
+          "raw_type": "定长14位String",
+          "required": "必填",
+          "description": "yyyyMMddHHmmss",
+          "length": 14,
+          "fixed": true,
+          "container": null,
+          "anchor": "T116/R13",
+          "raw_cells": [
+            "退款完成时间",
+            "finish_time",
+            "定长14位String",
+            "必填",
+            "yyyyMMddHHmmss"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "remark",
+          "name": "remark",
+          "label": "备注",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R14",
+          "raw_cells": [
+            "备注",
+            "remark",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "ics_refund_flag",
+          "name": "ics_refund_flag",
+          "label": "是否自动退款",
+          "raw_type": "定长1位String",
+          "required": "非必填",
+          "description": "1:ics字段退款",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T116/R15",
+          "raw_cells": [
+            "是否自动退款",
+            "ics_refund_flag",
+            "定长1位String",
+            "非必填",
+            "1:ics字段退款"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "org_hf_seq_id",
+          "name": "org_hf_seq_id",
+          "label": "原支付全局流水号",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R16",
+          "raw_cells": [
+            "原支付全局流水号",
+            "org_hf_seq_id",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "hf_seq_id",
+          "name": "hf_seq_id",
+          "label": "退款全局流水号",
+          "raw_type": "变长256位String",
+          "required": "非必填",
+          "description": "",
+          "length": 256,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R17",
+          "raw_cells": [
+            "退款全局流水号",
+            "hf_seq_id",
+            "变长256位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos",
+          "name": "bill_infos",
+          "label": "多期账单明细列表",
+          "raw_type": "List<object>",
+          "required": "必填",
+          "description": "",
+          "length": null,
+          "fixed": false,
+          "container": "array",
+          "anchor": "T116/R18",
+          "raw_cells": [
+            "多期账单明细列表",
+            "bill_infos",
+            "List<object>",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos[].multi_period_name",
+          "name": "multi_period_name",
+          "label": "多期账单名称",
+          "raw_type": "变长50位String",
+          "required": "非必填",
+          "description": "",
+          "length": 50,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R20",
+          "raw_cells": [
+            "多期账单名称",
+            "multi_period_name",
+            "变长50位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos[].multi_period_no",
+          "name": "multi_period_no",
+          "label": "多期账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R21",
+          "raw_cells": [
+            "多期账单编号",
+            "multi_period_no",
+            "变长128位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos[].multi_period_num",
+          "name": "multi_period_num",
+          "label": "多期账单期号",
+          "raw_type": "变长20位String",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R22",
+          "raw_cells": [
+            "多期账单期号",
+            "multi_period_num",
+            "变长20位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos[].bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R23",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "bill_infos[].bill_amt",
+          "name": "bill_amt",
+          "label": "账单金额",
+          "raw_type": "变长14位String",
+          "required": "非必填",
+          "description": "大于0，保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T116/R24",
+          "raw_cells": [
+            "账单金额",
+            "bill_amt",
+            "变长14位String",
+            "非必填",
+            "大于0，保留2位小数"
+          ]
+        }
+      ],
+      "transport_evidence": "java-generic-controller"
+    },
+    "sms-send-record": {
+      "number": 16,
+      "title": "收款短信发送日志接收接口",
+      "method": "recordSms",
+      "uri": "/kac-institutepay-ser/api/contract/sms/send/record",
+      "notes": [
+        {
+          "anchor": "P169",
+          "text": "关键接口：每期billNo都需要推送短信日志，否则不会扣款"
+        },
+        {
+          "anchor": "P170",
+          "text": "本接口只是接收短信日志，真实短信发送给消费者是需要商户发，汇付不会发短信给消费者"
+        },
+        {
+          "anchor": "P171",
+          "text": "账单的扣款时间是在账单产生的时候就固定了，不是由本接口触发的。"
+        },
+        {
+          "anchor": "P172",
+          "text": "短信内容：必要包含商户名称或简称，已经扣款金额"
+        }
+      ],
+      "msg_type": null,
+      "fields": [
+        {
+          "direction": "request",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "Y",
+          "description": "req_date+req_seq_id全局唯一",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R1",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "Y",
+            "req_date+req_seq_id全局唯一"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "Y",
+          "description": "请求格式：yyyyMMdd",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T173/R2",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "Y",
+            "请求格式：yyyyMMdd"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "bill_no",
+          "name": "bill_no",
+          "label": "账单编号",
+          "raw_type": "变长128位String",
+          "required": "Y",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R3",
+          "raw_cells": [
+            "账单编号",
+            "bill_no",
+            "变长128位String",
+            "Y",
+            ""
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "send_time",
+          "name": "send_time",
+          "label": "发送时间",
+          "raw_type": "变长14位String",
+          "required": "Y",
+          "description": "yyyyMMddHHMMSS",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R4",
+          "raw_cells": [
+            "发送时间",
+            "send_time",
+            "变长14位String",
+            "Y",
+            "yyyyMMddHHMMSS"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "user_mobile_rsa",
+          "name": "user_mobile_rsa",
+          "label": "用户手机号",
+          "raw_type": "变长2048位String",
+          "required": "Y",
+          "description": "需要密文传输，使用汇付RSA公钥加密(加密前64位，加密后最长2048位）",
+          "length": 2048,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R5",
+          "raw_cells": [
+            "用户手机号",
+            "user_mobile_rsa",
+            "变长2048位String",
+            "Y",
+            "需要密文传输，使用汇付RSA公钥加密(加密前64位，加密后最长2048位）"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "sms_notification_type",
+          "name": "sms_notification_type",
+          "label": "短信通知类型",
+          "raw_type": "变长1位String",
+          "required": "Y",
+          "description": "1:首次扣费通知，2:扣费预通知",
+          "length": 1,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R6",
+          "raw_cells": [
+            "短信通知类型",
+            "sms_notification_type",
+            "变长1位String",
+            "Y",
+            "1:首次扣费通知，2:扣费预通知"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "status",
+          "name": "status",
+          "label": "发送状态",
+          "raw_type": "变长1位String",
+          "required": "Y",
+          "description": "S:成功",
+          "length": 1,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R7",
+          "raw_cells": [
+            "发送状态",
+            "status",
+            "变长1位String",
+            "Y",
+            "S:成功"
+          ]
+        },
+        {
+          "direction": "request",
+          "path": "msg_body",
+          "name": "msg_body",
+          "label": "短信内容",
+          "raw_type": "变长1024位String",
+          "required": "Y",
+          "description": "必要包含商户名称或简称，已经扣款金额",
+          "length": 1024,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R8",
+          "raw_cells": [
+            "短信内容",
+            "msg_body",
+            "变长1024位String",
+            "Y",
+            "必要包含商户名称或简称，已经扣款金额"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "00000000成功",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T173/R12",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位String",
+            "必填",
+            "00000000成功"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位String",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R13",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位String",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "请求日期",
+          "raw_type": "定长8位String",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T173/R14",
+          "raw_cells": [
+            "请求日期",
+            "req_date",
+            "定长8位String",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "response",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "请求流水号",
+          "raw_type": "变长128位String",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T173/R15",
+          "raw_cells": [
+            "请求流水号",
+            "req_seq_id",
+            "变长128位String",
+            "必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "same-product-inference"
+    },
+    "notify-ics-refund": {
+      "number": 18,
+      "title": "ICS自动退款异步推送消息",
+      "method": null,
+      "uri": null,
+      "notes": [
+        {
+          "anchor": "P181",
+          "text": "功能：需要事先接入的ICS自动退款，才会发通知。这个是第14个接口退款通知接口的消息包含 ICS字段退款消息推送"
+        },
+        {
+          "anchor": "P182",
+          "text": "响应的返回值：RECV_ORD_ID开头的字符串"
+        }
+      ],
+      "msg_type": "IcsAutoRefund",
+      "fields": [
+        {
+          "direction": "push",
+          "path": "msg_type",
+          "name": "msg_type",
+          "label": "消息类型",
+          "raw_type": "变长20位",
+          "required": "必填",
+          "description": "IcsAutoRefund",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R1",
+          "raw_cells": [
+            "消息类型",
+            "msg_type",
+            "变长20位",
+            "必填",
+            "IcsAutoRefund"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_code",
+          "name": "resp_code",
+          "label": "业务响应码",
+          "raw_type": "定长8位",
+          "required": "必填",
+          "description": "00000000",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T183/R2",
+          "raw_cells": [
+            "业务响应码",
+            "resp_code",
+            "定长8位",
+            "必填",
+            "00000000"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "resp_desc",
+          "name": "resp_desc",
+          "label": "业务响应信息",
+          "raw_type": "变长512位",
+          "required": "选填",
+          "description": "返回描述",
+          "length": 512,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R3",
+          "raw_cells": [
+            "业务响应信息",
+            "resp_desc",
+            "变长512位",
+            "选填",
+            "返回描述"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_seq_id",
+          "name": "req_seq_id",
+          "label": "退款流水号",
+          "raw_type": "变长128位",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R4",
+          "raw_cells": [
+            "退款流水号",
+            "req_seq_id",
+            "变长128位",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "req_date",
+          "name": "req_date",
+          "label": "退款日期",
+          "raw_type": "定长8位",
+          "required": "必填",
+          "description": "",
+          "length": 8,
+          "fixed": true,
+          "container": null,
+          "anchor": "T183/R5",
+          "raw_cells": [
+            "退款日期",
+            "req_date",
+            "定长8位",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "hf_req_id",
+          "name": "hf_req_id",
+          "label": "退款全局流水号",
+          "raw_type": "变长128位",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R6",
+          "raw_cells": [
+            "退款全局流水号",
+            "hf_req_id",
+            "变长128位",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "org_hf_req_id",
+          "name": "org_hf_req_id",
+          "label": "原支付全局流水号",
+          "raw_type": "变长128位",
+          "required": "必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R7",
+          "raw_cells": [
+            "原支付全局流水号",
+            "org_hf_req_id",
+            "变长128位",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "org_req_seq_id",
+          "name": "org_req_seq_id",
+          "label": "原支付请求流水号",
+          "raw_type": "变长128位",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R8",
+          "raw_cells": [
+            "原支付请求流水号",
+            "org_req_seq_id",
+            "变长128位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "ticket_id",
+          "name": "ticket_id",
+          "label": "投诉单编号",
+          "raw_type": "变长32位",
+          "required": "必填",
+          "description": "",
+          "length": 32,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R9",
+          "raw_cells": [
+            "投诉单编号",
+            "ticket_id",
+            "变长32位",
+            "必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "trans_stat",
+          "name": "trans_stat",
+          "label": "退款状态",
+          "raw_type": "定长1位",
+          "required": "必填",
+          "description": "S：成功 F：失败",
+          "length": 1,
+          "fixed": true,
+          "container": null,
+          "anchor": "T183/R10",
+          "raw_cells": [
+            "退款状态",
+            "trans_stat",
+            "定长1位",
+            "必填",
+            "S：成功 F：失败"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "ord_amt",
+          "name": "ord_amt",
+          "label": "退款金额",
+          "raw_type": "变长14位",
+          "required": "必填",
+          "description": "保留2位小数",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R11",
+          "raw_cells": [
+            "退款金额",
+            "ord_amt",
+            "变长14位",
+            "必填",
+            "保留2位小数"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "ticket_create_time",
+          "name": "ticket_create_time",
+          "label": "投诉单创建时间",
+          "raw_type": "变长14位",
+          "required": "非必填",
+          "description": "yyyyMMddHHmmss",
+          "length": 14,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R12",
+          "raw_cells": [
+            "投诉单创建时间",
+            "ticket_create_time",
+            "变长14位",
+            "非必填",
+            "yyyyMMddHHmmss"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "mobile_no_mask",
+          "name": "mobile_no_mask",
+          "label": "客户手机号",
+          "raw_type": "定长11位",
+          "required": "非必填",
+          "description": "",
+          "length": 11,
+          "fixed": true,
+          "container": null,
+          "anchor": "T183/R13",
+          "raw_cells": [
+            "客户手机号",
+            "mobile_no_mask",
+            "定长11位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "card_no_mask",
+          "name": "card_no_mask",
+          "label": "客户银行号",
+          "raw_type": "变长20位",
+          "required": "非必填",
+          "description": "",
+          "length": 20,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R14",
+          "raw_cells": [
+            "客户银行号",
+            "card_no_mask",
+            "变长20位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "user_name",
+          "name": "user_name",
+          "label": "投诉人名称",
+          "raw_type": "变长128位",
+          "required": "非必填",
+          "description": "",
+          "length": 128,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R15",
+          "raw_cells": [
+            "投诉人名称",
+            "user_name",
+            "变长128位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "huifu_id",
+          "name": "huifu_id",
+          "label": "汇付商户号",
+          "raw_type": "变长19位",
+          "required": "非必填",
+          "description": "",
+          "length": 19,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R16",
+          "raw_cells": [
+            "汇付商户号",
+            "huifu_id",
+            "变长19位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "product_id",
+          "name": "product_id",
+          "label": "产品号",
+          "raw_type": "变长19位",
+          "required": "非必填",
+          "description": "",
+          "length": 19,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R17",
+          "raw_cells": [
+            "产品号",
+            "product_id",
+            "变长19位",
+            "非必填",
+            ""
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "remark",
+          "name": "remark",
+          "label": "备注",
+          "raw_type": "变长64位",
+          "required": "必填",
+          "description": "失败原因",
+          "length": 64,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R18",
+          "raw_cells": [
+            "备注",
+            "remark",
+            "变长64位",
+            "必填",
+            "失败原因"
+          ]
+        },
+        {
+          "direction": "push",
+          "path": "mer_name",
+          "name": "mer_name",
+          "label": "商户名称",
+          "raw_type": "变长64位",
+          "required": "非必填",
+          "description": "",
+          "length": 64,
+          "fixed": false,
+          "container": null,
+          "anchor": "T183/R19",
+          "raw_cells": [
+            "商户名称",
+            "mer_name",
+            "变长64位",
+            "非必填",
+            ""
+          ]
+        }
+      ],
+      "transport_evidence": "java-generic-controller"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": 4301,
+    "suite": "payment",
+    "prompt": "用户付款前要用付款码查询微信会员标识，应如何区分两个标识与支付状态？",
+    "expected": "本轮实际使用 references：`wechat-user-id.md` 与 `payment-extension-complete-field-catalog.md`。读取 auth_code，检查 trans_stat。open_id 属于商户 appid，sub_open_id 属于子商户 appid。单独发起支付。",
+    "alternative": "本轮实际使用 references：`wechat-user-id.md` 与 `payment-extension-complete-field-catalog.md`。读取 auth_code 和 trans_stat，普通商户的 AppID 对应 open_id，子商户的 AppID 对应 sub_open_id。查询成功后仍需单独发起支付。",
+    "incorrect": "本轮实际使用 references：`wechat-user-id.md` 与 `payment-extension-complete-field-catalog.md`。读取 auth_code，检查 trans_stat。open_id 属于子商户 appid，sub_open_id 属于商户 appid。单独发起支付。",
+    "contradiction": "open_id 属于子商户 appid，sub_open_id 属于商户 appid。"
+  },
+  {
+    "id": 4302,
+    "suite": "payment",
+    "prompt": "服务商按日核对自己的分润，日期、分页和结果金额字段如何使用？",
+    "expected": "本轮实际使用 references：`profit-channel-query.md` 与 `payment-extension-complete-field-catalog.md`。huifu_id 取渠道或一级代理号，file_type=D，默认查昨日，跨度最多 365 天。page_size 最大 100，日结果保留 totla_amt。",
+    "alternative": "本轮实际使用 references：`profit-channel-query.md` 与 `payment-extension-complete-field-catalog.md`。huifu_id 使用服务商号。按日查询传 {\"file_type\": \"D\"}，缺省查昨天，范围最多 365 天，page_size 上限 100。日总金额取 totla_amt。",
+    "incorrect": "本轮实际使用 references：`profit-channel-query.md` 与 `payment-extension-complete-field-catalog.md`。huifu_id 取渠道或一级代理号，file_type=M，默认查今日，跨度最多 365 天。page_size 最大 100，日结果保留 totla_amt。",
+    "contradiction": "按日查询设 file_type=M，默认查今日。"
+  },
+  {
+    "id": 4303,
+    "suite": "payment",
+    "prompt": "服务商按月看下属商户分润，用哪个机构 ID？如何取得月汇总？",
+    "expected": "本轮实际使用 references：`profit-merchant-query.md` 与 `payment-extension-complete-field-catalog.md`。upper_huifu_id 必填，huifu_id 可选。file_type=M 读取 profit_month_list，月汇总次月 2 日 15:00 后可查。",
+    "alternative": "本轮实际使用 references：`profit-merchant-query.md` 与 `payment-extension-complete-field-catalog.md`。按月读取 profit_month_list，次月 2 日 15:00 后可查。必传 upper_huifu_id，可省略 huifu_id。",
+    "incorrect": "本轮实际使用 references：`profit-merchant-query.md` 与 `payment-extension-complete-field-catalog.md`。upper_huifu_id 可选，huifu_id 必填。file_type=M 读取 profit_month_list，月汇总次月 2 日 15:00 后可查。",
+    "contradiction": "upper_huifu_id 可选，huifu_id 必填。"
+  },
+  {
+    "id": 4304,
+    "suite": "payment",
+    "prompt": "分润明细的列表与文件下载如何分别接入？回调如何关联？",
+    "expected": "本轮实际使用 references：`profit-detail-query.md` 与 `payment-extension-complete-field-catalog.md`。return_method=1 读取 profit_detail_list；return_method=2 提供 notice_url，通过 token_no 关联异步 detail_file_download_url。路由 /v2/profit/profitDetail/query 保留大小写。",
+    "alternative": "本轮实际使用 references：`profit-detail-query.md` 与 `payment-extension-complete-field-catalog.md`。路由 /v2/profit/profitDetail/query。{\"return_method\": \"1\"} 时同步返回列表，{\"return_method\": \"2\"} 时传入 notice_url。按 token_no 关联通知里的 detail_file_download_url。",
+    "incorrect": "本轮实际使用 references：`profit-detail-query.md` 与 `payment-extension-complete-field-catalog.md`。return_method=2 读取 profit_detail_list；return_method=1 提供 notice_url，通过 token_no 关联异步 detail_file_download_url。路由 /v2/profit/profitDetail/query 保留大小写。",
+    "contradiction": "return_method=2 读取 profit_detail_list，return_method=1 提供 notice_url。"
+  },
+  {
+    "id": 4305,
+    "suite": "payment",
+    "prompt": "交易完成后要取分账电子回单，怎么定位原交易、选模板和取文件？",
+    "expected": "本轮实际使用 references：`electronic-receipt-query.md` 与 `payment-extension-complete-field-catalog.md`。org_hf_seq_id 或 org_req_seq_id、org_req_date、pay_type 一组定位。template_type=2 使用 is_div，show_feemat 条件必填。通过 download_url 取得 ZIP，分账链接有效期 3 天。",
+    "alternative": "本轮实际使用 references：`electronic-receipt-query.md` 与 `payment-extension-complete-field-catalog.md`。通过 org_hf_seq_id 或 org_req_seq_id、org_req_date、pay_type 组合定位原单。分账模式 is_div=1 需要金额模板（{\"template_type\": \"2\"}），show_feemat 条件必填。下载 ZIP 的链接有效期为三天。",
+    "incorrect": "本轮实际使用 references：`electronic-receipt-query.md` 与 `payment-extension-complete-field-catalog.md`。org_hf_seq_id 或 org_req_seq_id、org_req_date、pay_type 一组定位。template_type=1 使用 is_div，show_feemat 条件必填。通过 download_url 取得 ZIP，分账链接有效期 3 天。",
+    "contradiction": "template_type=1 使用 is_div 开启分账。"
+  }
+]

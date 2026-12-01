@@ -28,6 +28,17 @@ def additional_bindings(root: Path, spec: dict) -> dict[str, str]:
         if lock[label]["path"] != expected:
             raise ValueError("additional API base binding mismatch: " + label)
         checked(lock[label])
+    if "online_document_review" in lock:
+        audit = lock["online_document_review"]
+        if audit != json.loads(checked(lock["base_refresh_contract"]).read_text())["online_document_review"]:
+            raise ValueError("additional API online review differs from the release contract")
+        checked(audit)
+    if "targeted_document_review" in lock:
+        audit = lock["targeted_document_review"]
+        if audit["path"] != spec["api_review"]:
+            raise ValueError("additional API update differs from the active review")
+        checked(audit)
+        checked(lock["previous_additional_source_lock"])
     catalog = checked(lock["catalog"])
     if not catalog.is_relative_to(root / spec["root"] / "references"):
         raise ValueError("additional catalog crosses Skill boundary")

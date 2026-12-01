@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "task_date": "2026-11-08",
+  "scope": "analysis_and_plan_only",
+  "source_files": [
+    {
+      "path": "docs/official-docs/订阅支付API(9.15).docx",
+      "sha256": "b5a7d8101c381e1af1f94191b6ff4721a892094dda0cb87c44f30c7142841d0f",
+      "document_xml_sha256": "18250964bbbf39127b7e0079538c6d92958ddcbf54b10a54d4b8bb70912e1458"
+    },
+    {
+      "path": "docs/official-docs/java demo.zip",
+      "sha256": "fda174e828104ebe38e7de63524dae921fc99ae45b3e6a1e7a51f0b3f60928c9"
+    }
+  ],
+  "document_sections": [
+    {
+      "number": 1,
+      "title": "开通用户订阅接口",
+      "paragraph": 40,
+      "table": 44,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/subscription/open",
+      "msg_type": null,
+      "has_transaction_async_fields": true
+    },
+    {
+      "number": 2,
+      "title": "用户订阅查询接口",
+      "paragraph": 45,
+      "table": 47,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/subscription/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 3,
+      "title": "多期账单查询接口",
+      "paragraph": 49,
+      "table": 51,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 4,
+      "title": "账单查询接口",
+      "paragraph": 54,
+      "table": 57,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/bill/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 5,
+      "title": "关闭订阅接口(解约\\取消订阅)",
+      "paragraph": 60,
+      "table": 63,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/stop",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 6,
+      "title": "账单终止接口(可选)",
+      "paragraph": 65,
+      "table": 68,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/bill/stop",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 7,
+      "title": "预显示模板账单接口(可选)",
+      "paragraph": 69,
+      "table": 71,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/template/multi/bill/show",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 8,
+      "title": "模板查询接口(可选)",
+      "paragraph": 73,
+      "table": 76,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/queryTemplate",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 9,
+      "title": "退款接口",
+      "paragraph": 78,
+      "table": 80,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/refund",
+      "msg_type": null,
+      "has_transaction_async_fields": true
+    },
+    {
+      "number": 10,
+      "title": "退款查询接口",
+      "paragraph": 81,
+      "table": 84,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/refund/query",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 11,
+      "title": "回调推送-绑卡成功结果通知",
+      "paragraph": 89,
+      "table": 93,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "BindCard",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 12,
+      "title": "回调推送-自动代扣通知",
+      "paragraph": 96,
+      "table": 100,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "AutomaticDeduction",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 13,
+      "title": "回调推送-账单出账通知 (可选)",
+      "paragraph": 103,
+      "table": 109,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "BillRelease",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 14,
+      "title": "回调推送-退款结果通知",
+      "paragraph": 112,
+      "table": 116,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "InPreRefund",
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 15,
+      "title": "存量绑卡用户上送接口",
+      "paragraph": 152,
+      "table": 164,
+      "included": false,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/contract/legacy/card/receive",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 16,
+      "title": "收款短信发送日志接收接口",
+      "paragraph": 167,
+      "table": 173,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/contract/sms/send/record",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 17,
+      "title": "新增多期模板接口(可选，控台亦可)",
+      "paragraph": 175,
+      "table": 177,
+      "included": true,
+      "kind": "outbound",
+      "uri": "/kac-institutepay-ser/api/multiperiod/addTemplate",
+      "msg_type": null,
+      "has_transaction_async_fields": false
+    },
+    {
+      "number": 18,
+      "title": "ICS自动退款异步推送消息",
+      "paragraph": 180,
+      "table": 183,
+      "included": true,
+      "kind": "push",
+      "uri": null,
+      "msg_type": "IcsAutoRefund",
+      "has_transaction_async_fields": false
+    }
+  ],
+  "scope_counts": {
+    "included_outbound": 12,
+    "included_push_types": 5,
+    "transaction_async_contracts": 2,
+    "excluded_sections": [
+      15
+    ],
+    "java_outbound_examples": 7,
+    "missing_java_examples": [
+      6,
+      7,
+      8,
+      16,
+      17
+    ]
+  },
+  "document_images": [
+    {
+      "member": "word/media/image1.png",
+      "sha256": "a12d62c586c36ecb65b8470ef0d8457930042df99ef38ee866619a27e8a60111",
+      "visually_reviewed": true
+    },
+    {
+      "member": "word/media/image2.png",
+      "sha256": "9883037e58b7e747a7cb0482fbf669629359dfb21c5215dd33252e4c9b68fe7b",
+      "visually_reviewed": true
+    },
+    {
+      "member": "word/media/image3.png",
+      "sha256": "c3de4dc4288c30c08c6cbda67875975c514b7cabee26a4d7dcb9af197dcdb964",
+      "visually_reviewed": true
+    }
+  ],
+  "java_source_hashes": [
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/BillQuery.java",
+      "sha256": "0873f7a34bee53bb8f9cee918bd576eeb9791f48167f253ea5ee4e73c4cd3aeb"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/BillRefund.java",
+      "sha256": "624a3492bacaf0f79f2f3b39b61e9e49b1491a4ef965f9d3c38acacf9cfa39a1"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/BillRefundQuery.java",
+      "sha256": "80b940aeaed8200c50c0300449b6848f0d97a90418c1b64ffe16b30143fffc78"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/CommonAsynResultController.java",
+      "sha256": "4464c3263ea72112bb391be02a45b9f6d2eed9e243f803825c7a82b8b012ea8f"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/dto/TrxContractInfoDTO.java",
+      "sha256": "bd516b5a49985327e51404a33a8fbe18abb6066d1209880236e602ff082ee5fb"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/dto/TrxDeviceInfoDTO.java",
+      "sha256": "5a0414445863e5525f890df018bdb36cdaaac4c0070164b8f13356e940b1884a"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/MultiperiodClose.java",
+      "sha256": "78b7475b7d5e8b84fecfe874be79ac74f1c190cf59b2eda902d0a0ce3e0290c4"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/MultiperiodQuery.java",
+      "sha256": "ef47e343a3d449d55ed9cd68b44a60ddc5f0a9411e7d79bd864df46a70192527"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/SubscriptionOpen.java",
+      "sha256": "95e0dc2ae8df148c11bc8594df3c9c3289bb16ab5215ee632d5c2dbde5df999b"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/application/SubscriptionQuery.java",
+      "sha256": "2afb596458f5ffb390a58b8ae001d990b1d6340f278fbf5d6aad1201ccb51d1c"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/util/common/HttpClientUtils.java",
+      "sha256": "4f742ffd12153f0be4f369da3cf2e4086a5051ed436338d581f005fecd62fa68"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/util/common/rsa/RsaSecretKeyConstant.java",
+      "sha256": "34fe75602881162869c4873a8ac008ae5c9e4ad705d1df4c3fb6340b38e104d7"
+    },
+    {
+      "member": "src/main/java/com/huifu/ssproxy/util/common/rsa/RsaUtils.java",
+      "sha256": "87c2e46c5150c282a5c6c6751fcbe3323e6614aad1cb0b86cd4702ec90a2761b"
+    },
+    {
+      "member": "pom.xml",
+      "sha256": "5ff522150d5ea97440fe7f55870d0088a235971dd7c5ef6c2bc523230deff999"
+    },
+    {
+      "member": "readme",
+      "sha256": "5f0065c1397c6c39a1301ea1726da42ee979dd91df045ec7132dcc6e74ccd37c"
+    }
+  ],
+  "java_outbound_examples": [
+    {
+      "class": "SubscriptionQuery",
+      "uri": "/kac-institutepay-ser/api/subscription/query"
+    },
+    {
+      "class": "MultiperiodQuery",
+      "uri": "/kac-institutepay-ser/api/multiperiod/query"
+    },
+    {
+      "class": "BillQuery",
+      "uri": "/kac-institutepay-ser/api/bill/query"
+    },
+    {
+      "class": "BillRefund",
+      "uri": "/kac-institutepay-ser/api/refund"
+    },
+    {
+      "class": "BillRefundQuery",
+      "uri": "/kac-institutepay-ser/api/refund/query"
+    },
+    {
+      "class": "MultiperiodClose",
+      "uri": "/kac-institutepay-ser/api/multiperiod/stop"
+    },
+    {
+      "class": "SubscriptionOpen",
+      "uri": "/kac-institutepay-ser/api/subscription/open"
+    }
+  ],
+  "java_protocol_probe": {
+    "execution": "offline_with_synthetic_inputs_and_ephemeral_keys",
+    "source": ".tmp/subscription-research/ProtocolProbe.java",
+    "source_sha256": "f73de21be09978881c1822cf01619dd5d8e4a9b0832822af6f2cd0b7d444cd1b",
+    "fastjson": {
+      "url": "https://repo.maven.apache.org/maven2/com/alibaba/fastjson/1.2.62/fastjson-1.2.62.jar",
+      "version": "1.2.62",
+      "sha256": "81d2adab80df28ba2a7a1ea32a348a068222ab0d5677bd49ff6b1d17bcf40e9c",
+      "upstream_sha1_checked": true
+    },
+    "hutool_version": "5.8.27",
+    "results": [
+      {
+        "input": "{\"z\": \"中文/路径\", \"a\": \"0.02\", \"n\": null, \"empty\": \"\", \"obj\": {\"z\": 1, \"a\": 2, \"null\": null}, \"list\": [{\"z\": 2, \"a\": 1}, null, {}, []], \"encoded\": \"{\\\"z\\\":1,\\\"a\\\":2}\"}",
+        "canonical": "{\"a\":\"0.02\",\"empty\":\"\",\"encoded\":\"{\\\"z\\\":1,\\\"a\\\":2}\",\"list\":[{\"a\":1,\"z\":2},null,{},[]],\"obj\":{\"a\":2,\"z\":1},\"z\":\"中文/路径\"}"
+      },
+      {
+        "input": "{\"big\": \"9223372036854775808\", \"id\": \"00123\", \"yes\": false, \"no\": 0}",
+        "canonical": "{\"big\":\"9223372036854775808\",\"id\":\"00123\",\"no\":0,\"yes\":false}"
+      },
+      {
+        "input": "{\"line\": \"  \", \"control\": \"\\n\\r\\t\\b\\f\", \"emoji\": \"😀\"}",
+        "canonical": "{\"control\":\"\\n\\r\\t\\b\\f\",\"emoji\":\"😀\",\"line\":\"\\u2028\\u2029\"}"
+      },
+      {
+        "signatureValid": true,
+        "tamperedRejected": true,
+        "encryptFailureReturnsPlaintext": true,
+        "explicitPkcs1Decrypts": true,
+        "javaVersion": "21.0.6",
+        "cipherProvider": "SunJCE"
+      }
+    ]
+  },
+  "dto_probe": {
+    "source": ".tmp/subscription-research/DtoProbe.java",
+    "source_sha256": "e56065053a7779fccb15488578492cff5efc8005c47ea6e9c87730e52431909a",
+    "serialized_samples": [
+      {
+        "trxDeviceIp": "192.0.2.1",
+        "trxDeviceType": "4"
+      },
+      {
+        "merchantName": "TEST",
+        "periodSize": "2"
+      }
+    ]
+  },
+  "environment": {
+    "java_available": true,
+    "php_available": false,
+    "composer_available": false,
+    "php_tests_executed": false,
+    "live_payment_requests_executed": false
+  },
+  "online_references": [
+    {
+      "url": "https://www.php.net/supported-versions.php",
+      "result": "read"
+    },
+    {
+      "url": "https://www.php.net/manual/en/function.json-encode.php",
+      "result": "read"
+    },
+    {
+      "url": "https://www.php.net/manual/en/function.openssl-sign.php",
+      "result": "read"
+    },
+    {
+      "url": "https://www.php.net/manual/en/function.openssl-verify.php",
+      "result": "read"
+    },
+    {
+      "url": "https://www.php.net/manual/en/function.openssl-public-encrypt.php",
+      "result": "read"
+    },
+    {
+      "url": "https://docs.qq.com/doc/DU1JGcmRqbFpXT3FQ",
+      "result": "not_accessible_by_browser_tool"
+    },
+    {
+      "url": "https://docs.qq.com/doc/DT3hkemptUVZMQ01J",
+      "result": "not_accessible_by_browser_tool"
+    }
+  ]
+}

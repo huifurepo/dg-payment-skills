@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "skill": "huifu-pay-integration",
+  "version": "1.7.0",
+  "source_date": "2026-11-26",
+  "verified_at": "2026-11-26T21:55:42-08:00",
+  "base_source_lock": {
+    "path": "maintainer-contracts/payment-source-lock-2026-11-04.json",
+    "sha256": "53e90d794e71ee5d5432a854ecb288337209d5c30edc9669b56b56d5a8225294"
+  },
+  "base_refresh_contract": {
+    "path": "maintainer-contracts/api-refresh-payment-1.7.0-2026-11-22.json",
+    "sha256": "3135fe1a43f3fb69a1eecedd3c002b278a0ededd689fb335acc7aa276c3c28fa"
+  },
+  "sdk_source_lock": {
+    "path": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
+    "sha256": "10e15fe7ec03e58ff2ae18e722204e8356e16b7ffd244e62b2919589f7d1b310"
+  },
+  "sources": [
+    {
+      "key": "delay-confirm",
+      "title": "交易确认",
+      "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqr.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/delay-confirm.md",
+      "sha256": "9fbf6c70cb9be4422fb2b0a724588c7bda363f6a8bb779cba54435a5e86c82fc",
+      "endpoint": "/v2/trade/payment/delaytrans/confirm",
+      "http_method": "POST",
+      "request_class": "V2TradePaymentDelaytransConfirmRequest",
+      "python_module": "v2_trade_payment_delaytrans_confirm_request",
+      "reference": "delay-confirm.md",
+      "fields": 72,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 24,
+        "同步响应 data": 25,
+        "异步信封": 3,
+        "异步 resp_data": 14
+      },
+      "root_tables": 6,
+      "nested_tables": 7,
+      "official_page_update": "2026.09.21",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "delay-confirm-query",
+      "title": "交易确认查询",
+      "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqrcx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/delay-confirm-query.md",
+      "sha256": "da52b2f0ad6afe88d1487ee5235e6dc31e4411f4e1f3aec1b2de4c3387415526",
+      "endpoint": "/v3/trade/payment/delaytrans/confirmquery",
+      "http_method": "POST",
+      "request_class": "V3TradePaymentDelaytransConfirmqueryRequest",
+      "python_module": "v3_trade_payment_delaytrans_confirmquery_request",
+      "reference": "delay-confirm-query.md",
+      "fields": 26,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 3,
+        "同步响应 data": 17
+      },
+      "root_tables": 4,
+      "nested_tables": 2,
+      "official_page_update": "2026.06.10",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "delay-confirm-refund",
+      "title": "交易确认退款",
+      "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqrtk.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/delay-confirm-refund.md",
+      "sha256": "e740c12c8884f7f5ec242f0e1a053530f37ce2cd24418924b3f9f9a819c7f9ad",
+      "endpoint": "/v2/trade/payment/delaytrans/confirmrefund",
+      "http_method": "POST",
+      "request_class": "V2TradePaymentDelaytransConfirmrefundRequest",
+      "python_module": "v2_trade_payment_delaytrans_confirmrefund_request",
+      "reference": "delay-confirm-refund.md",
+      "fields": 45,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 14,
+        "同步响应 data": 25
+      },
+      "root_tables": 4,
+      "nested_tables": 4,
+      "official_page_update": "2025.03.06",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "delay-confirm-refund-query",
+      "title": "交易确认退款查询",
+      "url": "https://paas.huifu.com/navigator/ossApi/api_jyqrtkcq.json",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/delay-confirm-refund-query.json",
+      "sha256": "65fa17cd59e7d18637ddb920e3e74a337d91e49821c4f96ad184538e9f9aae46",
+      "endpoint": "/v2/trade/payment/delaytrans/confirmrefundquery",
+      "http_method": null,
+      "request_class": "V2TradePaymentDelaytransConfirmrefundqueryRequest",
+      "python_module": "v2_trade_payment_delaytrans_confirmrefundquery_request",
+      "reference": "delay-confirm-refund-query.md",
+      "fields": 4,
+      "surfaces": {
+        "正式请求 data": 4
+      },
+      "root_tables": 1,
+      "nested_tables": 0,
+      "official_page_update": null,
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "account-balance-query",
+      "title": "账户余额信息查询",
+      "url": "https://paas.huifu.com/partners/api/doc/jyjs/api_jyjs_yuexxcx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/account-balance-query.md",
+      "sha256": "4684913f1338f44423f025d72a73b7012e477dd48ec82b3a9216340571f6d39e",
+      "endpoint": "/v2/trade/acctpayment/balance/query",
+      "http_method": "POST",
+      "request_class": "V2TradeAcctpaymentBalanceQueryRequest",
+      "python_module": "v2_trade_acctpayment_balance_query_request",
+      "reference": "account-balance-query.md",
+      "fields": 26,
+      "surfaces": {
+        "请求信封": 4,
+        "请求 data": 4,
+        "同步响应信封及 data": 18
+      },
+      "root_tables": 3,
+      "nested_tables": 2,
+      "official_page_update": "2025.08.12",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "account-ledger-query",
+      "title": "账务流水查询",
+      "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctlscx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/account-ledger-query.md",
+      "sha256": "46295c022efcc9464472d396cfe4c2befd74ba634a8c6f02e183fe1f99dd30c2",
+      "endpoint": "/v2/trade/acctpayment/acctlog/query",
+      "http_method": "POST",
+      "request_class": "V2TradeAcctpaymentAcctlogQueryRequest",
+      "python_module": "v2_trade_acctpayment_acctlog_query_request",
+      "reference": "account-ledger-query.md",
+      "fields": 40,
+      "surfaces": {
+        "请求信封": 4,
+        "请求 data": 9,
+        "同步响应信封及 data": 27
+      },
+      "root_tables": 3,
+      "nested_tables": 2,
+      "official_page_update": "2026.08.13",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "account-ledger-summary-query",
+      "title": "账务流水汇总结果查询",
+      "url": "https://paas.huifu.com/partners/api/doc/zhy/api_acct_log_summary.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/account-ledger-summary-query.md",
+      "sha256": "d70d62be96cb1c20ba9be2355a57c8890468e8eab20e8adf2a81933e684e771a",
+      "endpoint": "/v2/trade/acctpayment/acctlog/summary",
+      "http_method": "POST",
+      "request_class": null,
+      "python_module": null,
+      "reference": "account-ledger-summary-query.md",
+      "fields": 25,
+      "surfaces": {
+        "请求信封": 4,
+        "请求 data": 7,
+        "同步响应信封及 data": 14
+      },
+      "root_tables": 3,
+      "nested_tables": 2,
+      "official_page_update": "2026.09.22",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-withdraw",
+      "title": "主动取现",
+      "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_qx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-withdraw.md",
+      "sha256": "6f64a96c90c0ece5dce058ad7ffb5248a27fb1a6f81b7222d6344a936e2da06b",
+      "endpoint": "/v2/trade/settlement/encashment",
+      "http_method": "POST",
+      "request_class": "V2TradeSettlementEncashmentRequest",
+      "python_module": "v2_trade_settlement_encashment_request",
+      "reference": "payout-withdraw.md",
+      "fields": 45,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 11,
+        "同步响应 data": 8,
+        "异步通知": 20
+      },
+      "root_tables": 5,
+      "nested_tables": 1,
+      "official_page_update": "2026.07.09",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-transfer",
+      "title": "资金代发",
+      "url": "https://paas.huifu.com/partners/api/doc/daifa/api_daifa_yhkdf.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-transfer.md",
+      "sha256": "bc249fe82be276210bad46b40deee9842d8e91989c4a7924e653047acd52bae0",
+      "endpoint": "/v2/trade/settlement/surrogate",
+      "http_method": "POST",
+      "request_class": "V2TradeSettlementSurrogateRequest",
+      "python_module": "v2_trade_settlement_surrogate_request",
+      "reference": "payout-transfer.md",
+      "fields": 46,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 18,
+        "同步响应 data": 6,
+        "异步通知": 16
+      },
+      "root_tables": 5,
+      "nested_tables": 1,
+      "official_page_update": "2026.07.09",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-query",
+      "title": "出金交易查询",
+      "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_cjjycx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-query.md",
+      "sha256": "af155863727a56fe26d8603c02257c444bc434429368fe3711cd2ed4df1c6d34",
+      "endpoint": "/v2/trade/settlement/query",
+      "http_method": "POST",
+      "request_class": "V2TradeSettlementQueryRequest",
+      "python_module": "v2_trade_settlement_query_request",
+      "reference": "payout-query.md",
+      "fields": 20,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 4,
+        "同步响应 data": 10
+      },
+      "root_tables": 4,
+      "nested_tables": 0,
+      "official_page_update": "2026.07.20",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-batch-query",
+      "title": "批量出金交易查询",
+      "url": "https://paas.huifu.com/partners/api/doc/api_plcjjycx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-batch-query.md",
+      "sha256": "99f34f8a7787d4a0c5920df14fe35e70fc715a6719f4c0d78b5cee752e85a458",
+      "endpoint": "/v2/trade/batchtranslog/query",
+      "http_method": "POST",
+      "request_class": "V2TradeBatchtranslogQueryRequest",
+      "python_module": "v2_trade_batchtranslog_query_request",
+      "reference": "payout-batch-query.md",
+      "fields": 38,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 7,
+        "同步响应 data": 25
+      },
+      "root_tables": 4,
+      "nested_tables": 1,
+      "official_page_update": "2026.07.20",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-settlement-query",
+      "title": "结算记录查询",
+      "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_jsjlfycx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-settlement-query.md",
+      "sha256": "d04126694730c33755a50bd8600314c387f807d6ddec44bcbb0854c6411fd4c2",
+      "endpoint": "/v2/merchant/basicdata/settlement/query",
+      "http_method": "POST",
+      "request_class": "V2MerchantBasicdataSettlementQueryRequest",
+      "python_module": "v2_merchant_basicdata_settlement_query_request",
+      "reference": "payout-settlement-query.md",
+      "fields": 36,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 9,
+        "同步响应 data": 21
+      },
+      "root_tables": 4,
+      "nested_tables": 1,
+      "official_page_update": "2026.11.04",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "payout-dm-quota-query",
+      "title": "DM取现额度查询",
+      "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_DMqxedcx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-04/payout-dm-quota-query.md",
+      "sha256": "494415e9a7aa7f93249845ba587db28cb178224b2b7452280f715315024a2339",
+      "endpoint": "/v2/trade/settlement/enchashment/dmamt/query",
+      "http_method": "POST",
+      "request_class": "V2TradeSettlementEnchashmentDmamtQueryRequest",
+      "python_module": "v2_trade_settlement_enchashment_dmamt_query_request",
+      "reference": "payout-dm-quota-query.md",
+      "fields": 13,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 2,
+        "同步响应 data": 5
+      },
+      "root_tables": 4,
+      "nested_tables": 0,
+      "official_page_update": "2024.12.24",
+      "snapshot_date": "2026-11-04"
+    },
+    {
+      "key": "wechat-user-id",
+      "title": "微信用户标识查询",
+      "url": "https://paas.huifu.com/partners/api/doc/smzf/api_wxyhbs.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-22/wechat-user-id.md",
+      "sha256": "5e199e5c85c48e2efab4162f1294b1b102eb428aaf15bca30e5ea831592298e9",
+      "endpoint": "/v2/trade/wxusermark/query",
+      "http_method": "POST",
+      "request_class": "V2TradeWxusermarkQueryRequest",
+      "python_module": "v2_trade_wxusermark_query_request",
+      "reference": "wechat-user-id.md",
+      "official_page_update": "2025-03-10",
+      "snapshot_date": "2026-11-22",
+      "fields": 25,
+      "surfaces": {
+        "请求信封": 4,
+        "请求 data": 7,
+        "同步响应信封": 2,
+        "同步响应 data": 12
+      },
+      "root_tables": 4,
+      "nested_tables": 1
+    },
+    {
+      "key": "profit-channel-query",
+      "title": "服务商分润月/日汇总数据查询",
+      "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_fws_cx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-22/profit-channel-query.md",
+      "sha256": "9017c148ebd58d67d77f0a4faca1188c78c3c7e88f03bbe41651d3cae7624de9",
+      "endpoint": "/v2/profit/channel/query",
+      "http_method": "POST",
+      "request_class": null,
+      "python_module": null,
+      "reference": "profit-channel-query.md",
+      "official_page_update": "2026-09-09",
+      "snapshot_date": "2026-11-22",
+      "fields": 57,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 10,
+        "同步响应 data": 41
+      },
+      "root_tables": 4,
+      "nested_tables": 2
+    },
+    {
+      "key": "profit-merchant-query",
+      "title": "商户分润月/日汇总数据查询",
+      "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_sh_cx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-22/profit-merchant-query.md",
+      "sha256": "1bb6a3f95f6ecb405b0e99bf0fc26b3ecb3689b523adfdf47741710bd0f4453b",
+      "endpoint": "/v2/profit/mer/query",
+      "http_method": "POST",
+      "request_class": null,
+      "python_module": null,
+      "reference": "profit-merchant-query.md",
+      "official_page_update": "2026-09-09",
+      "snapshot_date": "2026-11-22",
+      "fields": 63,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 11,
+        "同步响应 data": 46
+      },
+      "root_tables": 4,
+      "nested_tables": 2
+    },
+    {
+      "key": "profit-detail-query",
+      "title": "分润明细查询/下载",
+      "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_mx_cx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-26/profit-detail-query.md",
+      "sha256": "624f546065ee64fbd117e5e2e1788489c13cf3b661dfbe3fec8001d2f19554f8",
+      "endpoint": "/v2/profit/profitDetail/query",
+      "http_method": "POST",
+      "request_class": null,
+      "python_module": null,
+      "reference": "profit-detail-query.md",
+      "official_page_update": "2026-11-27",
+      "snapshot_date": "2026-11-26",
+      "fields": 68,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 10,
+        "同步响应 data": 48,
+        "异步文件结果": 4
+      },
+      "root_tables": 5,
+      "nested_tables": 1
+    },
+    {
+      "key": "electronic-receipt-query",
+      "title": "电子回单查询",
+      "url": "https://paas.huifu.com/partners/api/doc/api_dzhdcx.md",
+      "path": "maintainer-contracts/official-sources/additional-payment/2026-11-22/electronic-receipt-query.md",
+      "sha256": "8f23397a1463f9a2c2fb035d52e316d9884eb2a5687a956096eb4ee41dd11d91",
+      "endpoint": "/v2/trade/payment/getelectronicreceipt",
+      "http_method": "POST",
+      "request_class": "V2TradePaymentGetelectronicreceiptRequest",
+      "python_module": "v2_trade_payment_getelectronicreceipt_request",
+      "reference": "electronic-receipt-query.md",
+      "official_page_update": "2026-11-19",
+      "snapshot_date": "2026-11-22",
+      "fields": 19,
+      "surfaces": {
+        "请求信封": 4,
+        "同步响应信封": 2,
+        "请求 data": 9,
+        "同步响应 data": 4
+      },
+      "root_tables": 4,
+      "nested_tables": 0
+    }
+  ],
+  "totals": {
+    "interfaces": 18,
+    "field_paths": 668
+  },
+  "catalog": {
+    "path": "huifu-pay-integration/references/payment-extension-complete-field-catalog.md",
+    "sha256": "80122aa9bac05fe9ae0373742b28363652ce2a3dd81fcc04954e952102706c96"
+  },
+  "sdk_evidence": {
+    "path": "maintainer-contracts/interface-expansion-sdk-evidence-2026-11-22.json",
+    "sha256": "0a04d00622b5511b600ef96fb443c7efb9e9b5d41155ad2a1ea994149ea53e5c"
+  },
+  "previous_skill_version": "1.7.0",
+  "snapshot_timezone": "America/Los_Angeles",
+  "new_source_keys": [],
+  "previous_additional_source_lock": {
+    "path": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-22.json",
+    "sha256": "adb3c8406d779de948e3840a9dbafdca065967ee38d55f3a3983286030ca0ffe"
+  },
+  "online_document_review": {
+    "path": "maintainer-contracts/official-document-review-2026-11-22.json",
+    "sha256": "c8ac5512697ba68ecc146773a620203c9c240dc6371e5cc9ab91cfaae137c94d"
+  },
+  "updated_source_keys": [
+    "profit-detail-query"
+  ],
+  "targeted_document_review": {
+    "path": "maintainer-contracts/profit-detail-review-2026-11-26.json",
+    "sha256": "ae121961135a2655177bb9645aacc5df6776ec408b0b0299a59bfd7118894567"
+  }
+}

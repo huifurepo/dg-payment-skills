@@ -13,6 +13,10 @@ cd "$REPO_ROOT"
 python3 -B scripts/validate_skill_split.py
 python3 -B scripts/validate_reference_retirements.py
 python3 -B scripts/validate_skills.py
+python3 -B scripts/validate_subscription.py
+python3 -B scripts/test_subscription.py
+python3 -B scripts/test_subscription_python.py --python "${HUIFU_SUBSCRIPTION_PYTHON:-python3}"
+python3 -B scripts/test_subscription_java.py
 python3 -B scripts/validate_regression_reference_ownership.py
 python3 -B scripts/run_real_model_regression.py --validate-rules-only
 python3 -B scripts/validate_aggregation_payload_contract.py

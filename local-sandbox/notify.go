@@ -12,20 +12,23 @@ import (
 	"time"
 )
 
-func (a *App) maybeNotifyPayment(reqSeqID string) {
+func (a *App) maybeNotifyPayment(kind, huifuID, reqDate, reqSeqID string) {
 	a.mu.Lock()
-	payment, ok := a.payments[reqSeqID]
-	if !ok || payment.NotifyURL == "" || payment.Notified || payment.State != "S" {
+	payment := a.lookupPaymentByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if payment == nil || payment.NotifyURL == "" || payment.Notified || payment.State != "S" {
 		a.mu.Unlock()
 		return
 	}
 	payment.Notified = true
-	snapshot := *payment
+	snapshot := clonePaymentSnapshotLocked(payment)
 	target := payment.NotifyURL
 	a.mu.Unlock()
 
 	delivery, err := a.deliverNotification(snapshot, target, false)
 	details := map[string]any{
+		"kind":             snapshot.Kind,
+		"huifu_id":         snapshot.HuifuID,
+		"req_date":         snapshot.ReqDate,
 		"target":           delivery.TargetRedacted,
 		"status":           delivery.Status,
 		"attempts":         len(delivery.Attempts),
@@ -39,40 +42,62 @@ func (a *App) maybeNotifyPayment(reqSeqID string) {
 }
 
 func (a *App) dispatchPaymentNotify(reqSeqID, target string, duplicate bool) (NotificationDelivery, error) {
-	payment, ok := a.paymentSnapshot(reqSeqID)
-	if !ok {
-		return NotificationDelivery{}, usageError("unknown payment " + reqSeqID)
+	a.mu.Lock()
+	payment, err := a.resolvePaymentByAdminLocked(adminDeliveryRequest{ReqSeqID: reqSeqID})
+	if err != nil {
+		a.mu.Unlock()
+		return NotificationDelivery{}, err
 	}
+	snapshot := clonePaymentSnapshotLocked(payment)
+	a.mu.Unlock()
 	if target == "" {
-		target = payment.NotifyURL
+		target = snapshot.NotifyURL
 	}
-	return a.deliverNotification(payment, target, duplicate)
+	return a.deliverNotification(snapshot, target, duplicate)
 }
 
-func (a *App) paymentSnapshot(reqSeqID string) (Payment, bool) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	payment, ok := a.payments[reqSeqID]
-	if !ok {
-		return Payment{}, false
+type notificationOuterEnvelope struct {
+	RespCode string
+	RespDesc string
+}
+
+func (a *App) paymentNotificationOuterEnvelope(payment Payment) notificationOuterEnvelope {
+	if !a.r4BundleCompat && payment.Kind == "aggregation" {
+		return notificationOuterEnvelope{
+			RespCode: "00000000",
+			RespDesc: "处理成功",
+		}
 	}
-	return *payment, true
+	return notificationOuterEnvelope{}
+}
+
+func projectChannelResponseObjects(out map[string]any, keys ...string) {
+	for _, key := range keys {
+		raw, exists := out[key]
+		if !exists {
+			continue
+		}
+		if str, ok := raw.(string); ok && strings.TrimSpace(str) != "" {
+			if obj, err := parseJSONStringObject(str); err == nil {
+				out[key] = obj
+			}
+		}
+	}
 }
 
 func (a *App) deliverNotification(payment Payment, target string, duplicate bool) (NotificationDelivery, error) {
-	return a.deliverNotificationPayload(payment.ReqSeqID, target, notificationRespData(payment), duplicate)
+	return a.deliverNotificationPayloadWithEnvelope(payment.ReqSeqID, target, a.notificationRespData(payment), a.paymentNotificationOuterEnvelope(payment), duplicate)
 }
 
-func (a *App) maybeNotifyRefund(reqSeqID, kind string) {
-	key := operationKey(kind, reqSeqID)
+func (a *App) maybeNotifyRefund(kind, huifuID, reqDate, reqSeqID string) {
 	a.mu.Lock()
-	refund, ok := a.refunds[key]
-	if !ok || refund.NotifyURL == "" || refund.Notified || refund.State != "S" {
+	refund := a.lookupRefundByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if refund == nil || refund.NotifyURL == "" || refund.Notified || refund.State != "S" {
 		a.mu.Unlock()
 		return
 	}
 	refund.Notified = true
-	snapshot := *refund
+	snapshot := cloneRefundSnapshotLocked(refund)
 	target := refund.NotifyURL
 	a.mu.Unlock()
 
@@ -84,6 +109,8 @@ func (a *App) maybeNotifyRefund(reqSeqID, kind string) {
 		"expected_ack":     delivery.ExpectedACK,
 		"resp_data_sha256": delivery.RespDataSHA256,
 		"kind":             kind,
+		"huifu_id":         snapshot.HuifuID,
+		"req_date":         snapshot.ReqDate,
 	}
 	if err != nil {
 		details["error"] = err.Error()
@@ -91,11 +118,10 @@ func (a *App) maybeNotifyRefund(reqSeqID, kind string) {
 	a.record("notify.refund_delivery", "", reqSeqID, details)
 }
 
-func (a *App) maybeNotifyClose(reqSeqID, kind string) {
-	key := operationKey(kind, reqSeqID)
+func (a *App) maybeNotifyClose(kind, huifuID, reqDate, reqSeqID string) {
 	a.mu.Lock()
-	closeOp, ok := a.closes[key]
-	if !ok || closeOp == nil || closeOp.NotifyURL == "" || closeOp.Notified || closeOp.State != "S" {
+	closeOp := a.lookupCloseByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if closeOp == nil || closeOp.NotifyURL == "" || closeOp.Notified || closeOp.State != "S" {
 		a.mu.Unlock()
 		return
 	}
@@ -112,6 +138,8 @@ func (a *App) maybeNotifyClose(reqSeqID, kind string) {
 		"expected_ack":     delivery.ExpectedACK,
 		"resp_data_sha256": delivery.RespDataSHA256,
 		"kind":             kind,
+		"huifu_id":         snapshot.HuifuID,
+		"req_date":         snapshot.ReqDate,
 	}
 	if delivery.Diagnosis != "" {
 		details["diagnosis"] = delivery.Diagnosis
@@ -123,6 +151,10 @@ func (a *App) maybeNotifyClose(reqSeqID, kind string) {
 }
 
 func (a *App) deliverNotificationPayload(entityReqSeqID, target string, respData map[string]any, duplicate bool) (NotificationDelivery, error) {
+	return a.deliverNotificationPayloadWithEnvelope(entityReqSeqID, target, respData, notificationOuterEnvelope{}, duplicate)
+}
+
+func (a *App) deliverNotificationPayloadWithEnvelope(entityReqSeqID, target string, respData map[string]any, envelope notificationOuterEnvelope, duplicate bool) (NotificationDelivery, error) {
 	respRaw, err := json.Marshal(respData)
 	if err != nil {
 		return NotificationDelivery{}, err
@@ -160,7 +192,7 @@ func (a *App) deliverNotificationPayload(entityReqSeqID, target string, respData
 		maxAttempt = 1
 	}
 	for attemptNo := 1; attemptNo <= maxAttempt; attemptNo++ {
-		attempt := a.postNotificationAttempt(pinned, signature, respString, delivery.ExpectedACK, attemptNo)
+		attempt := a.postNotificationAttempt(pinned, signature, respString, envelope, delivery.ExpectedACK, attemptNo)
 		delivery.Attempts = append(delivery.Attempts, attempt)
 		delivery.AckBody = attempt.AckBody
 		delivery.Error = attempt.Error
@@ -188,13 +220,17 @@ func (a *App) deliverNotificationPayload(entityReqSeqID, target string, respData
 	return delivery, nil
 }
 
-func (a *App) postNotificationAttempt(target *PinnedTarget, signature, respData, expectedACK string, attemptNo int) NotificationAttempt {
+func (a *App) postNotificationAttempt(target *PinnedTarget, signature, respData string, envelope notificationOuterEnvelope, expectedACK string, attemptNo int) NotificationAttempt {
 	attempt := NotificationAttempt{
 		Attempt: attemptNo,
 		Time:    time.Now().UTC().Format(time.RFC3339Nano),
 		Status:  "pending",
 	}
 	form := url.Values{}
+	if envelope.RespCode != "" {
+		form.Set("resp_code", envelope.RespCode)
+		form.Set("resp_desc", envelope.RespDesc)
+	}
 	form.Set("sign", signature)
 	form.Set("resp_data", respData)
 	req, err := http.NewRequest(http.MethodPost, target.String(), strings.NewReader(form.Encode()))
@@ -280,7 +316,7 @@ func (a *App) storeNotification(delivery NotificationDelivery) {
 	a.notifications = append(a.notifications, delivery)
 }
 
-func notificationRespData(payment Payment) map[string]any {
+func (a *App) notificationRespData(payment Payment) map[string]any {
 	base := map[string]any{
 		"resp_code":  "00000000",
 		"resp_desc":  "success",
@@ -296,15 +332,90 @@ func notificationRespData(payment Payment) map[string]any {
 		base["org_req_date"] = payment.ReqDate
 		base["org_req_seq_id"] = payment.ReqSeqID
 		base["pre_order_id"] = payment.PreOrderID
-		base["out_trans_id"] = "OUT-" + payment.ReqSeqID
+		base["out_trans_id"] = paymentOutTransID(payment)
 		base["party_order_id"] = hostingPartyOrderID(payment)
 		base["goods_desc"] = payment.GoodsDesc
-		return addPaymentExtensions(base, payment)
+		if !a.r4BundleCompat {
+			if hasEffectiveHostingSplit(payment) {
+				base["is_div"] = "1"
+			} else {
+				base["is_div"] = "0"
+			}
+			if effectiveDelayAcctFlag(payment) == "Y" {
+				base["is_delay_acct"] = "1"
+			} else {
+				base["is_delay_acct"] = "0"
+			}
+			base["fee_flag"] = hostingQueryFeeFlag(payment, false)
+			if isDeclaredWechatSplitpayPayment(&payment) {
+				sysID := payment.SysID
+				if sysID == "" && a.creds != nil {
+					sysID = a.creds.SysID
+				}
+				if sysID != "" {
+					base["sys_id"] = sysID
+				}
+			}
+			if payment.Remark != "" {
+				base["remark"] = payment.Remark
+			}
+		}
+		if payment.MergePayFlag == "Y" && len(payment.MergeSubOrders) > 0 {
+			base["sub_orders_response"] = hostingMergeNotifySubOrdersJSON(payment)
+		}
+		out := addPaymentExtensionsWithCompat(base, payment, a.r4BundleCompat)
+		if !a.r4BundleCompat && strings.TrimSpace(payment.PreOrderType) == "1" {
+			projectChannelResponseObjects(out, "wx_response", "alipay_response", "unionpay_response")
+		}
+		return out
 	}
 	base["out_ord_id"] = aggregationOutOrdID(payment)
 	base["party_order_id"] = aggregationPartyOrderID(payment)
 	base["goods_desc"] = payment.GoodsDesc
-	return addPaymentExtensions(base, payment)
+	if a.r4BundleCompat {
+		return addPaymentExtensionsWithCompat(base, payment, true)
+	}
+	if payment.BusinessVariant != "" {
+		base["business_variant"] = payment.BusinessVariant
+	}
+	if loc := projectedTerminalLocationObject(payment.TxMetadata["terminal_device_data"]); len(loc) > 0 {
+		base["mer_dev_location"] = loc
+	}
+	if split, ok := payment.TxMetadata["acct_split_bunch"]; ok {
+		base["acct_split_bunch"] = deepCopyJSONValue(split)
+		base["is_div"] = "1"
+	} else {
+		base["is_div"] = "0"
+	}
+	if effectiveDelayAcctFlag(payment) == "Y" {
+		base["is_delay_acct"] = "1"
+		base["fund_freeze_stat"] = "FREEZE"
+	} else {
+		base["is_delay_acct"] = "0"
+	}
+	if payment.Remark != "" {
+		base["remark"] = payment.Remark
+	}
+	if allowance := projectedTransFeeAllowanceInfo(payment, true, false); len(allowance) > 0 {
+		base["trans_fee_allowance_info"] = allowance
+	}
+	_, hasCombinedData := payment.TxMetadata["combinedpay_data"]
+	_, hasCombinedFee := payment.TxMetadata["combinedpay_data_fee_info"]
+	if hasCombinedData || hasCombinedFee {
+		combinedCtx := buildCombinedPayEntityContext(payment)
+		if combined := projectedCombinedPayDataWithContext(payment, combinedCtx); combined != nil {
+			base["combinedpay_data"] = compactJSONString(combined)
+		}
+		if combinedFee := projectedCombinedPayDataFeeInfoWithContext(payment, combinedCtx); len(combinedFee) > 0 {
+			base["combinedpay_data_fee_info"] = compactJSONString(combinedFee)
+		}
+	}
+	copyChannelExtensions(base, payment.ChannelResponse)
+	if strings.HasPrefix(strings.ToUpper(strings.TrimSpace(payment.TradeType)), "T_") {
+		base["wx_response"] = aggregationWechatChannelObject(payment)
+	}
+	projectChannelResponseObjects(base, "alipay_response", "unionpay_response", "wx_response")
+	return base
 }
 
 func paymentNotifyTransType(payment Payment) string {
@@ -316,7 +427,7 @@ func paymentNotifyTransType(payment Payment) string {
 
 func (a *App) refundNotificationRespData(refund RefundOperation) map[string]any {
 	amounts := a.refundNotificationAmounts(refund)
-	return addOperationExtensions(map[string]any{
+	out := map[string]any{
 		"resp_code":         "00000000",
 		"resp_desc":         "success",
 		"product_id":        refund.ProductID,
@@ -328,29 +439,67 @@ func (a *App) refundNotificationRespData(refund RefundOperation) map[string]any 
 		"org_req_seq_id":    refund.PaymentReqSeqID,
 		"org_hf_seq_id":     refund.PaymentHFSeqID,
 		"org_ord_amt":       amounts.orgOrdAmt,
-		"org_fee_amt":       "0.00",
+		"org_fee_amt":       amounts.orgFeeAmt,
 		"ord_amt":           refund.OrdAmt,
-		"actual_ref_amt":    refund.OrdAmt,
 		"total_ref_amt":     amounts.totalRefAmt,
-		"total_ref_fee_amt": "0.00",
+		"total_ref_fee_amt": amounts.totalRefFeeAmt,
 		"ref_cut":           amounts.refCut,
 		"trans_date":        refund.ReqDate,
 		"trans_time":        "120000",
-		"trans_finish_time": refund.ReqDate + "120000",
 		"trans_type":        "TRANS_REFUND",
 		"trade_type":        "TRANS_REFUND",
 		"trans_stat":        refund.State,
 		"party_order_id":    refundPartyOrderID(refund),
 		"bank_code":         refundNotifyBankCode(refund.State),
 		"bank_message":      refundNotifyBankMessage(refund.State),
-		"pay_channel":       refundPayChannel(refund.BusinessVariant),
-	}, refund.BusinessVariant, refund.ChannelResponse)
+	}
+	if a.r4BundleCompat {
+		out["actual_ref_amt"] = refund.OrdAmt
+		out["trans_finish_time"] = refund.ReqDate + "120000"
+		out["pay_channel"] = refundPayChannel(refund.BusinessVariant)
+	} else {
+		if refund.State == "S" {
+			out["actual_ref_amt"] = refund.OrdAmt
+			out["trans_finish_time"] = refundFinishTime(refund, a.currentDateTime())
+		}
+		if ch := refundPayChannelForOperation(refund, false); ch != "" {
+			out["pay_channel"] = ch
+		}
+	}
+	if refund.Remark != "" && (!a.r4BundleCompat || refund.Kind == "aggregation") {
+		out["remark"] = refund.Remark
+	}
+	if refund.Kind == "aggregation" {
+		bunch := map[string]any{}
+		if len(refund.AcctSplitBunch) > 0 {
+			bunch = deepCopyJSONMap(refund.AcctSplitBunch)
+		}
+		bunch["fee_amt"] = aggregationRefundFeeString(refund)
+		out["acct_split_bunch"] = bunch
+	} else if refund.Kind == "hosting" && !a.r4BundleCompat {
+		feeAmt := hostingRefundFeeAmountWithCompat(refund, false)
+		out["fee_amt"] = feeAmt
+		bunch := map[string]any{
+			"acct_infos": []any{},
+		}
+		if len(refund.AcctSplitBunch) > 0 {
+			bunch = deepCopyJSONMap(refund.AcctSplitBunch)
+		}
+		bunch["fee_amt"] = feeAmt
+		out["acct_split_bunch"] = compactJSONString(bunch)
+	}
+	if len(refund.MergeRefundSubs) > 0 {
+		out["sub_orders_response"] = hostingMergeRefundSubOrdersJSONWithCompat(refund, a.r4BundleCompat)
+	}
+	return addOperationExtensions(out, refund.BusinessVariant, refundEffectiveChannelResponse(refund, a.r4BundleCompat))
 }
 
 type refundNotificationAmounts struct {
-	orgOrdAmt   string
-	totalRefAmt string
-	refCut      string
+	orgOrdAmt      string
+	orgFeeAmt      string
+	totalRefAmt    string
+	totalRefFeeAmt string
+	refCut         string
 }
 
 func (a *App) refundNotificationAmounts(refund RefundOperation) refundNotificationAmounts {
@@ -358,36 +507,116 @@ func (a *App) refundNotificationAmounts(refund RefundOperation) refundNotificati
 	defer a.mu.Unlock()
 
 	orgFen := refund.OrdAmtFen
-	if payment := a.payments[refund.PaymentReqSeqID]; payment != nil && payment.TransAmtFen > 0 {
-		orgFen = payment.TransAmtFen
+	payment := a.lookupPaymentByTupleLocked(refund.Kind, refund.HuifuID, refund.PaymentReqDate, refund.PaymentReqSeqID)
+	declaredSplit := isDeclaredSplitpayPayment(payment)
+	var child *SplitpayChild
+	if refund.SplitChildHFSeqID != "" && (payment == nil || declaredSplit || a.r4BundleCompat) {
+		child = findSplitChildByHFLocked(payment, refund.SplitChildHFSeqID)
+		if refund.SplitChildTransAmtFen > 0 {
+			orgFen = refund.SplitChildTransAmtFen
+		} else if child != nil && child.TransAmtFen > 0 {
+			orgFen = child.TransAmtFen
+		}
+	} else if payment != nil {
+		if totalFen := paymentTotalFenLocked(payment); totalFen > 0 {
+			orgFen = totalFen
+		}
+	}
+
+	orgFeeFen := int64(0)
+	if refund.Kind == "aggregation" {
+		orgFeeFen = refund.PaymentFeeFen
+		if orgFeeFen == 0 {
+			orgFeeFen = queryFeeFenFromFen(orgFen)
+		}
+	} else if refund.Kind == "hosting" && !a.r4BundleCompat {
+		if refund.SplitChildHFSeqID != "" && payment != nil && !declaredSplit {
+			// Ordinary hosting order located via compatibility demo child alias:
+			// original fee belongs to the actual parent payment (zero fee must not fall back to demo child fee).
+			orgFeeFen = hostingQueryFeeFen(*payment)
+		} else {
+			orgFeeFen = refund.PaymentFeeFen
+			if orgFeeFen == 0 {
+				if child != nil {
+					orgFeeFen = hostingSplitChildFeeFen(*child)
+				} else if payment != nil {
+					orgFeeFen = hostingQueryFeeFen(*payment)
+				}
+			}
+		}
+	}
+
+	if refund.Settled && refund.SettledRefCut > 0 && refund.State == "S" {
+		totalFeeFen := int64(0)
+		if refund.Kind == "aggregation" || !a.r4BundleCompat {
+			totalFeeFen = refund.SettledTotalRefFeeFen
+			if totalFeeFen > orgFeeFen {
+				totalFeeFen = orgFeeFen
+			}
+			if totalFeeFen < 0 {
+				totalFeeFen = 0
+			}
+		}
+		return refundNotificationAmounts{
+			orgOrdAmt:      formatFen(orgFen),
+			orgFeeAmt:      formatFen(orgFeeFen),
+			totalRefAmt:    formatFen(refund.SettledTotalRefAmtFen),
+			totalRefFeeAmt: formatFen(totalFeeFen),
+			refCut:         fmt.Sprintf("%d", refund.SettledRefCut),
+		}
 	}
 
 	totalFen := int64(0)
+	totalFeeFen := int64(0)
 	refCut := 0
 	currentIncluded := false
-	for _, stored := range a.refunds {
-		if stored == nil || stored.Kind != refund.Kind || stored.PaymentReqSeqID != refund.PaymentReqSeqID || stored.State != "S" {
+	for _, stored := range a.allRefundsLocked() {
+		if stored == nil || stored.Kind != refund.Kind || stored.HuifuID != refund.HuifuID || stored.PaymentReqDate != refund.PaymentReqDate || stored.PaymentReqSeqID != refund.PaymentReqSeqID || stored.State != "S" {
+			continue
+		}
+		if stored.SplitChildHFSeqID != refund.SplitChildHFSeqID {
 			continue
 		}
 		totalFen += stored.OrdAmtFen
+		if refund.Kind == "aggregation" || !a.r4BundleCompat {
+			totalFeeFen += stored.FeeAmtFen
+		}
 		refCut++
-		if stored.ReqSeqID == refund.ReqSeqID {
+		if stored.ReqDate == refund.ReqDate && stored.ReqSeqID == refund.ReqSeqID {
 			currentIncluded = true
 		}
 	}
 	if refund.State == "S" && !currentIncluded {
 		totalFen += refund.OrdAmtFen
+		if refund.Kind == "aggregation" || !a.r4BundleCompat {
+			totalFeeFen += refund.FeeAmtFen
+		}
 		refCut++
 	}
 	if refCut == 0 && refund.State == "S" {
 		refCut = 1
 		totalFen = refund.OrdAmtFen
+		if refund.Kind == "aggregation" || !a.r4BundleCompat {
+			totalFeeFen = refund.FeeAmtFen
+		}
+	}
+	if refund.Kind == "hosting" && a.r4BundleCompat {
+		totalFeeFen = 0
+	} else {
+		if totalFeeFen > orgFeeFen {
+			totalFeeFen = orgFeeFen
+		}
+		if totalFeeFen < 0 {
+			totalFeeFen = 0
+		}
 	}
 
 	return refundNotificationAmounts{
-		orgOrdAmt:   formatFen(orgFen),
-		totalRefAmt: formatFen(totalFen),
-		refCut:      fmt.Sprintf("%d", refCut),
+		orgOrdAmt:      formatFen(orgFen),
+		orgFeeAmt:      formatFen(orgFeeFen),
+		totalRefAmt:    formatFen(totalFen),
+		totalRefFeeAmt: formatFen(totalFeeFen),
+		refCut:         fmt.Sprintf("%d", refCut),
 	}
 }
 
@@ -415,6 +644,9 @@ func expectedNotifyACK(reqSeqID string) string {
 }
 
 func refundPartyOrderID(refund RefundOperation) string {
+	if refund.PaymentPartyOrderID != "" {
+		return refund.PaymentPartyOrderID
+	}
 	if refund.Kind == "hosting" {
 		return hostingPartyOrderID(Payment{ReqSeqID: refund.PaymentReqSeqID})
 	}

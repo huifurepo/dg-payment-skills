@@ -59,7 +59,9 @@
         "settle_type",
         "sub_resp_code",
         "sub_resp_desc",
-        "token_no"
+        "token_no",
+        "ord_id",
+        "short_name"
       ],
       "forbidden_implementation_literals": [
         "/v2/merchant/basicdata/ent",
@@ -143,11 +145,20 @@
         "V2TradeCheckFilequeryRequest",
         "V2TradeHostingPayment"
       ]
+    },
+    "huifu-subscription-pay": {
+      "allowed_merchant_field_identifiers": [],
+      "forbidden_implementation_literals": [
+        "/v2/trade/",
+        "/v3/trade/",
+        "/v2/merchant/",
+        "/contract/legacy/card/receive"
+      ]
     }
   },
   "reviewed_payment_overlap": {
-    "source_date": "2026-11-04",
-    "source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-04.json",
-    "reason": "Exact formally declared payout/settlement response fields and bound-card token; merchant configuration routes remain forbidden."
+    "source_date": "2026-11-22",
+    "source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-22.json",
+    "reason": "Previously reviewed payout fields plus merchant profit summary short_name and profit detail ord_id. They are formally declared response fields."
   }
 }

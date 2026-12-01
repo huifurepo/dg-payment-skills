@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "refresh_id": "subscription-bill-query2-response-mapping-2026-11-26",
+  "version_state": {
+    "huifu-subscription-pay": "1.0.0"
+  },
+  "source_locks": {
+    "subscription": {
+      "path": "maintainer-contracts/subscription-source-lock.json",
+      "sha256": "a0c5dd409d53c2be602c718043dfc39502a2cf032b4dbfc0405c1520cb6595c4"
+    }
+  },
+  "project_policy": {
+    "date": "2026-11-12",
+    "default_request_header": {
+      "jpt-x-skill-source": "hfss/1.0.0"
+    },
+    "origin": "explicit user request",
+    "default_enabled": true,
+    "languages": [
+      "Java",
+      "PHP",
+      "Python"
+    ],
+    "derived_request_headers": {
+      "jpt-x-skill-huifu_id": {
+        "source": "envelope.sys_id",
+        "required": true,
+        "independently_overridable": false
+      }
+    }
+  },
+  "java_demo": {
+    "version": "1.0.0",
+    "spec": "maintainer-contracts/subscription-java-demo-spec.md",
+    "jdk_baseline": 8,
+    "validation_majors": [
+      8,
+      11,
+      17,
+      21
+    ],
+    "environment": "existing installations; no extra JDK environments"
+  },
+  "open_subscription_policy": {
+    "origin": "explicit user request on 2026-11-12",
+    "document_fields_only": true,
+    "removed_fields": [
+      "trx_device_info_str",
+      "trx_contract_info_str"
+    ],
+    "extensions_entrypoint": false
+  },
+  "response_decimal_policy": {
+    "date": "2026-11-13",
+    "origin": "explicit user request after live integration issue report",
+    "scope": "synchronous responses only",
+    "binary_floats": false,
+    "plain_decimal_max_bytes": 128,
+    "signature_bypass": false,
+    "live_signature_confirmed": false,
+    "amount_conversion": false
+  },
+  "response_policy": {
+    "date": "2026-11-15",
+    "schema_validation": false,
+    "identity_matching": false,
+    "signature_verification": true
+  },
+  "bill_query_update": {
+    "date": "2026-11-24",
+    "origin": "explicit user request",
+    "uri": "/kac-institutepay-ser/api/bill/query2",
+    "wait_charge_amt_type": "string",
+    "wait_charge_amt_description": "读取本次验签通过的响应 data.wait_charge_amt，原样保留金额字符串。缺失或 null 表示金额未知。"
+  },
+  "excluded_sections": [
+    7,
+    8,
+    15,
+    17
+  ],
+  "notification_policy": {
+    "date": "2026-11-15",
+    "origin": "explicit user confirmation",
+    "push_schema_validation": false,
+    "transaction_async_schema_validation": false,
+    "signature_verification": true,
+    "ledger_identity_amount_and_idempotency": true
+  },
+  "readability_policy": {
+    "date": "2026-11-15",
+    "spec": "maintainer-contracts/subscription-demo-readability-spec-2026-11-15.md",
+    "one_file_per_api": true,
+    "api_scenarios_per_language": 23,
+    "notification_scenarios_per_language": 12,
+    "live_requires_explicit_request": true,
+    "version_unchanged": true
+  }
+}

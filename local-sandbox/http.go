@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,8 +14,10 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 type Envelope struct {
@@ -73,7 +76,7 @@ func (a *App) controlHandler() http.Handler {
 		}
 	})
 	mux.HandleFunc("/__health/ready", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]any{
+		payload := map[string]any{
 			"ok":                 true,
 			"version":            appVersion,
 			"contract_bundle":    contractBundle,
@@ -83,13 +86,22 @@ func (a *App) controlHandler() http.Handler {
 			"signature_model":    firstNonEmpty(a.creds.SignatureModel, "synthetic-dual-key"),
 			"control_url":        a.controlBaseURL,
 			"gateway_url":        a.gatewayBaseURL,
-		})
+		}
+		if a.gatewayTLSBaseURL != "" {
+			payload["gateway_tls_url"] = a.gatewayTLSBaseURL
+		}
+		if a.gatewayCACertPath != "" {
+			payload["gateway_ca_cert"] = a.gatewayCACertPath
+		}
+		writeJSON(w, http.StatusOK, payload)
 	})
 	mux.HandleFunc("/__merchant/hosting/callback", a.handleHostingCallback)
 	mux.HandleFunc("/__merchant/hosting/confirm", a.handleHostingConfirm)
+	mux.HandleFunc(hostingAlipayJumpPath, a.handleHostingAlipayJump)
 	mux.HandleFunc("/__merchant/checkout/callback", a.handleHostingCallback)
 	mux.HandleFunc("/__merchant/checkout/confirm", a.handleHostingConfirm)
 	mux.HandleFunc("/__download/reconciliation/", a.handleReconciliationDownload)
+	a.registerSubscriptionControlRoutes(mux)
 	mux.HandleFunc("/__admin/state", func(w http.ResponseWriter, r *http.Request) {
 		if !a.authorized(r) {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
@@ -188,6 +200,7 @@ func (a *App) controlHandler() http.Handler {
 	})
 	mux.HandleFunc("/__admin/deliver", a.handleAdminDeliver)
 	mux.HandleFunc("/__admin/hosting/success", a.handleAdminHostingSuccess)
+	mux.HandleFunc("/__admin/clock/advance", a.handleAdminClockAdvance)
 	mux.HandleFunc("/__admin/shutdown", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -224,6 +237,7 @@ func (a *App) gatewayHandler() http.Handler {
 	mux.HandleFunc("/v2/trade/hosting/payment/close", a.handleHostingClose)
 	mux.HandleFunc("/v2/trade/hosting/payment/splitpay/query", a.handleHostingSplitpayQuery)
 	mux.HandleFunc("/v2/trade/check/filequery", a.handleReconciliationFileQuery)
+	a.registerSubscriptionGatewayRoutes(mux)
 	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Huifu-Sandbox", "true")
 		w.Header().Set("X-Huifu-Sandbox-Version", appVersion)
@@ -330,13 +344,18 @@ func (a *App) recordGatewayRequestLog(r *http.Request, rawRequest []byte, httpSt
 	if err := json.Unmarshal(rawRequest, &env); err == nil {
 		log.SysID = env.SysID
 		log.ProductID = env.ProductID
-		log.RequestEnvelope = requestEnvelopeSummary(env, rawRequest)
+		log.RequestEnvelope = requestEnvelopeSummary(env, rawRequest, !isKACPath(path))
 		if env.Sign == "" || env.Data == nil {
 			log.SignatureStatus = "invalid_envelope"
 			log.RequestDataStatus = "omitted_invalid_envelope"
 		} else if requestVerified {
-			log.HuifuID = stringValue(env.Data["huifu_id"])
-			log.ReqSeqID = firstNonEmpty(stringValue(env.Data["req_seq_id"]), stringValue(env.Data["org_req_seq_id"]))
+			log.HuifuID = firstNonEmpty(stringValue(env.Data["huifu_id"]), func() string {
+				if isKACPath(path) {
+					return env.SysID
+				}
+				return ""
+			}())
+			log.ReqSeqID = firstNonEmpty(stringValue(env.Data["req_seq_id"]), stringValue(env.Data["org_req_seq_id"]), stringValue(env.Data["refund_seq_id"]))
 			log.RequestData = sanitizeGatewayLogMap(env.Data)
 			log.RequestDataStatus = "captured_verified"
 		} else {
@@ -355,10 +374,10 @@ func (a *App) recordGatewayRequestLog(r *http.Request, rawRequest []byte, httpSt
 		log.RespCode = stringValue(signed.Data["resp_code"])
 		log.RespDesc = stringValue(signed.Data["resp_desc"])
 		if requestVerified && log.ReqSeqID == "" {
-			log.ReqSeqID = firstNonEmpty(stringValue(signed.Data["req_seq_id"]), stringValue(signed.Data["org_req_seq_id"]))
+			log.ReqSeqID = firstNonEmpty(stringValue(signed.Data["req_seq_id"]), stringValue(signed.Data["org_req_seq_id"]), stringValue(signed.Data["refund_seq_id"]))
 		}
 		if requestVerified && log.HuifuID == "" {
-			log.HuifuID = stringValue(signed.Data["huifu_id"])
+			log.HuifuID = firstNonEmpty(stringValue(signed.Data["huifu_id"]), stringValue(signed.Data["sys_id"]))
 		}
 		if log.SignatureStatus == "" {
 			log.SignatureStatus = gatewaySignatureStatus(log.RespCode)
@@ -386,7 +405,7 @@ func (a *App) recordGatewayRequestLog(r *http.Request, rawRequest []byte, httpSt
 	a.mu.Unlock()
 }
 
-func requestEnvelopeSummary(env Envelope, raw []byte) map[string]any {
+func requestEnvelopeSummary(env Envelope, raw []byte, requireProductID bool) map[string]any {
 	summary := map[string]any{
 		"status":          "parsed",
 		"body_sha256":     bodyDigest(raw),
@@ -400,7 +419,7 @@ func requestEnvelopeSummary(env Envelope, raw []byte) map[string]any {
 	}
 	if env.ProductID != "" {
 		summary["product_id"] = env.ProductID
-	} else {
+	} else if requireProductID {
 		missing = append(missing, "product_id")
 	}
 	if env.Sign != "" {
@@ -499,6 +518,24 @@ func gatewayLogSignatureStatus(r *http.Request) string {
 
 func gatewayLogKind(path string) string {
 	switch {
+	case strings.Contains(path, "/kac-institutepay-ser/api/subscription/open"):
+		return "订阅开通"
+	case strings.Contains(path, "/kac-institutepay-ser/api/subscription/query"):
+		return "订阅单笔查询"
+	case strings.Contains(path, "/kac-institutepay-ser/api/multiperiod/query"):
+		return "订阅计划查询"
+	case strings.Contains(path, "/kac-institutepay-ser/api/bill/query"):
+		return "订阅账单查询"
+	case strings.Contains(path, "/kac-institutepay-ser/api/multiperiod/stop"):
+		return "订阅停止"
+	case strings.Contains(path, "/kac-institutepay-ser/api/bill/stop"):
+		return "账单停止"
+	case strings.Contains(path, "/kac-institutepay-ser/api/refund/query"):
+		return "订阅退款查询"
+	case strings.Contains(path, "/kac-institutepay-ser/api/refund"):
+		return "订阅退款"
+	case strings.Contains(path, "/kac-institutepay-ser/api/contract/sms/send/record"):
+		return "订阅短信日志"
 	case strings.Contains(path, "splitpay/query"):
 		return "拆单查询"
 	case strings.Contains(path, "refundquery") || strings.Contains(path, "queryRefundInfo"):
@@ -597,7 +634,9 @@ func sensitiveLogKey(key string) bool {
 		strings.Contains(lower, "card_no") ||
 		strings.Contains(lower, "bank_card") ||
 		strings.Contains(lower, "cert") ||
-		strings.Contains(lower, "id_card")
+		strings.Contains(lower, "id_card") ||
+		lower == "auth_token" ||
+		strings.Contains(lower, "card_name")
 }
 
 func limitedMapKeys(in map[string]any, limit int) []string {
@@ -764,12 +803,25 @@ func (a *App) handleAggregationCreate(w http.ResponseWriter, r *http.Request) {
 		a.writeGatewayData(w, localError("LS000002", "missing required data: "+strings.Join(missing, ",")))
 		return
 	}
+	var transAmtStr string
+	var transAmtFen int64
+	var amtErr error
+	if !a.r4BundleCompat {
+		transAmtStr, transAmtFen, amtErr = parseStrictDecimalAmountField("trans_amt", env.Data["trans_amt"], 14)
+	} else {
+		transAmtStr = stringValue(env.Data["trans_amt"])
+		transAmtFen, amtErr = parseAmountFen(transAmtStr)
+	}
+	if amtErr != nil {
+		a.writeGatewayData(w, localError("LS000005", "invalid trans_amt: "+amtErr.Error()))
+		return
+	}
 	reqDate := stringValue(env.Data["req_date"])
 	if reqDate == "" {
 		reqDate = nowDate()
 	}
 	reqSeqID := stringValue(env.Data["req_seq_id"])
-	businessVariant, txMetadata, channelResponse, err := aggregationBusinessFields(env.Data)
+	businessVariant, txMetadata, channelResponse, err := aggregationBusinessFields(env.Data, a.r4BundleCompat)
 	if err != nil {
 		var bizErr businessValidationError
 		if errors.As(err, &bizErr) {
@@ -779,53 +831,102 @@ func (a *App) handleAggregationCreate(w http.ResponseWriter, r *http.Request) {
 		a.writeGatewayData(w, localError("LS000005", err.Error()))
 		return
 	}
+	delayAcctFlag, err := parseAggregationDelayAcctFlag(env.Data, a.r4BundleCompat)
+	if err != nil {
+		a.writeGatewayData(w, localError("LS200008", err.Error()))
+		return
+	}
+	remark, err := parseOptionalStringField(env.Data, "remark", a.r4BundleCompat)
+	if err != nil {
+		a.writeGatewayData(w, localError("LS200008", err.Error()))
+		return
+	}
 	digest, err := dataDigest(env.Data)
 	if err != nil {
 		a.writeGatewayData(w, localError("LS000005", "request digest failed"))
 		return
 	}
-	if a.handleAggregationIdempotency(w, r, reqSeqID, digest) {
+	huifuID := stringValue(env.Data["huifu_id"])
+	tradeType := stringValue(env.Data["trade_type"])
+	initialState := aggregationInitialState(tradeType)
+
+	a.mu.Lock()
+	if existing := a.lookupPaymentByTupleLocked("aggregation", huifuID, reqDate, reqSeqID); existing != nil {
+		pc := clonePaymentSnapshotLocked(existing)
+		if pc.ProductID != "" && pc.ProductID != env.ProductID {
+			a.recordLocked("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
+				"kind":            "aggregation",
+				"want_product_id": pc.ProductID,
+				"got_product_id":  env.ProductID,
+			})
+			a.mu.Unlock()
+			a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id used with different product_id"))
+			return
+		}
+		if pc.RequestDigest != digest {
+			a.recordLocked("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
+				"kind": "aggregation",
+				"want": pc.RequestDigest,
+				"got":  digest,
+			})
+			a.mu.Unlock()
+			a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id with different payload"))
+			return
+		}
+		a.recordLocked("payment.idempotent_replay", r.URL.Path, reqSeqID, map[string]any{"kind": "aggregation", "state": pc.State})
+		a.mu.Unlock()
+		a.writeGatewayData(w, aggregationReplayResponse(pc, a.r4BundleCompat))
 		return
 	}
-	transAmtFen, err := parseAmountFen(stringValue(env.Data["trans_amt"]))
-	if err != nil {
-		a.writeGatewayData(w, localError("LS000005", "invalid trans_amt: "+err.Error()))
-		return
+	createdAt := a.currentTimeLocked().UTC()
+	hfSeqID := a.nextUniqueHFSeqIDLocked()
+	outOrdID := a.nextUniqueOutOrdIDLocked()
+	partyOrderID := a.nextUniquePartyOrderIDLocked()
+	outTransID := a.nextUniqueOutTransIDLocked()
+	if strings.ToUpper(strings.TrimSpace(tradeType)) == "U_MICROPAY" {
+		if channelResponse == nil {
+			channelResponse = map[string]any{}
+		}
+		channelResponse["unionpay_response"] = compactJSONString(aggregationChannelPayloadWithParty("U_MICROPAY", partyOrderID))
 	}
-	hfSeqID := nextID("HF")
-	initialState := aggregationInitialState(stringValue(env.Data["trade_type"]))
 	payment := &Payment{
-		Kind: "aggregation", HuifuID: stringValue(env.Data["huifu_id"]), ReqDate: reqDate,
-		ReqSeqID: reqSeqID, HFSeqID: hfSeqID, TradeType: stringValue(env.Data["trade_type"]),
-		TransAmt: stringValue(env.Data["trans_amt"]), TransAmtFen: transAmtFen, GoodsDesc: stringValue(env.Data["goods_desc"]),
-		NotifyURL: stringValue(env.Data["notify_url"]), RequestDigest: digest, State: initialState,
+		Kind: "aggregation", SysID: env.SysID, ProductID: env.ProductID, HuifuID: huifuID, ReqDate: reqDate,
+		ReqSeqID: reqSeqID, HFSeqID: hfSeqID, OutOrdID: outOrdID, OutTransID: outTransID, PartyOrderID: partyOrderID,
+		TradeType: tradeType,
+		TransAmt:  transAmtStr, TransAmtFen: transAmtFen, GoodsDesc: stringValue(env.Data["goods_desc"]),
+		Remark: remark, DelayAcctFlag: delayAcctFlag,
+		NotifyURL: stringValue(env.Data["notify_url"]), RequestDigest: digest, State: initialState, CreatedAt: createdAt,
 		RefundedAmt: "0.00", RefundedFen: 0, RefundableAmt: formatFen(transAmtFen), RefundableFen: transAmtFen,
 		BusinessVariant: businessVariant, TxMetadata: txMetadata, ChannelResponse: channelResponse,
 	}
-	a.mu.Lock()
-	a.payments[reqSeqID] = payment
-	a.hfIndex[hfSeqID] = reqSeqID
-	pc := *payment
-	a.mu.Unlock()
-	a.record("payment.accepted", r.URL.Path, reqSeqID, map[string]any{"kind": "aggregation", "state": initialState, "business_variant": businessVariant})
-	if businessVariant != "" && businessVariant != "aggregation.generic" {
-		a.record("business.variant", r.URL.Path, reqSeqID, map[string]any{"variant": businessVariant})
+	if !a.r4BundleCompat && strings.HasPrefix(strings.ToUpper(strings.TrimSpace(tradeType)), "T_") {
+		if payment.ChannelResponse == nil {
+			payment.ChannelResponse = map[string]any{}
+		}
+		payment.ChannelResponse["wx_response"] = compactJSONString(aggregationWechatChannelObject(*payment))
 	}
+	a.storePaymentLocked(payment)
+	pc := clonePaymentSnapshotLocked(payment)
+	a.recordLocked("payment.accepted", r.URL.Path, reqSeqID, map[string]any{"kind": "aggregation", "state": initialState, "business_variant": businessVariant})
+	if businessVariant != "" && businessVariant != "aggregation.generic" {
+		a.recordLocked("business.variant", r.URL.Path, reqSeqID, map[string]any{"variant": businessVariant})
+	}
+	a.mu.Unlock()
 	respCode, respDesc := aggregationCreateResp(pc.TradeType)
-	a.writeGatewayData(w, addPaymentCreateExtensions(map[string]any{
+	a.writeGatewayData(w, addPaymentCreateExtensionsWithCompat(map[string]any{
 		"resp_code":      respCode,
 		"resp_desc":      respDesc,
 		"req_date":       reqDate,
 		"req_seq_id":     reqSeqID,
 		"huifu_id":       pc.HuifuID,
-		"hf_seq_id":      hfSeqID,
+		"hf_seq_id":      pc.HFSeqID,
 		"out_ord_id":     aggregationOutOrdID(pc),
 		"party_order_id": aggregationPartyOrderID(pc),
 		"trade_type":     pc.TradeType,
 		"trans_amt":      pc.TransAmt,
 		"trans_stat":     initialState,
-		"qr_code":        "https://local-sandbox.invalid/pay/" + reqSeqID,
-	}, pc))
+		"qr_code":        aggregationQRCode(pc, a.r4BundleCompat),
+	}, pc, a.r4BundleCompat))
 }
 
 func (a *App) handleAggregationQuery(w http.ResponseWriter, r *http.Request) {
@@ -843,20 +944,27 @@ func (a *App) handleAggregationQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.mu.Lock()
+	if payment.ProductID != "" && payment.ProductID != env.ProductID {
+		a.mu.Unlock()
+		a.writeGatewayData(w, localError("LS000008", "product_id does not match original payment"))
+		return
+	}
 	payment.QueryCount++
-	if payment.QueryCount >= 2 {
+	activeClose := a.lookupCloseForPaymentLocked(payment)
+	hasActiveOrSettledClose := activeClose != nil && (activeClose.State == "P" || activeClose.State == "S")
+	if payment.State == "P" && !hasActiveOrSettledClose && payment.QueryCount >= 2 {
 		payment.State = "S"
 	}
-	pc := *payment
+	pc := clonePaymentSnapshotLocked(payment)
 	a.mu.Unlock()
 	state := pc.State
 	count := pc.QueryCount
-	a.record("payment.query", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "aggregation", "state": state, "query_count": count})
+	a.record("payment.query", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "aggregation", "huifu_id": pc.HuifuID, "req_date": pc.ReqDate, "state": state, "query_count": count})
 	if state == "S" {
-		a.maybeNotifyPayment(pc.ReqSeqID)
-		a.maybeWebhookPayment(pc.ReqSeqID)
+		a.maybeNotifyPayment(pc.Kind, pc.HuifuID, pc.ReqDate, pc.ReqSeqID)
+		a.maybeWebhookPayment(pc.Kind, pc.HuifuID, pc.ReqDate, pc.ReqSeqID)
 	}
-	a.writeGatewayData(w, addAggregationQueryExtensions(map[string]any{
+	a.writeGatewayData(w, addAggregationQueryExtensionsWithCompat(map[string]any{
 		"resp_code":      "00000000",
 		"resp_desc":      "查询成功",
 		"huifu_id":       pc.HuifuID,
@@ -869,7 +977,7 @@ func (a *App) handleAggregationQuery(w http.ResponseWriter, r *http.Request) {
 		"trans_amt":      pc.TransAmt,
 		"goods_desc":     pc.GoodsDesc,
 		"trans_stat":     state,
-	}, pc))
+	}, pc, a.r4BundleCompat))
 }
 
 func (a *App) handleHostingPreorder(w http.ResponseWriter, r *http.Request) {
@@ -882,29 +990,89 @@ func (a *App) handleHostingPreorder(w http.ResponseWriter, r *http.Request) {
 		a.writeGatewayData(w, localError("LS000002", "missing required data: "+strings.Join(missing, ",")))
 		return
 	}
-	preOrderType := stringValue(env.Data["pre_order_type"])
-	hostingDataRaw := stringValue(env.Data["hosting_data"])
-	if hostingDataRaw == "" {
-		if preOrderType != "4" {
-			a.writeGatewayData(w, localError("LS000002", "missing required data: hosting_data"))
+	var transAmtStr string
+	var transAmtFen int64
+	var amtErr error
+	if !a.r4BundleCompat {
+		transAmtStr, transAmtFen, amtErr = parseStrictDecimalAmountField("trans_amt", env.Data["trans_amt"], 14)
+	} else {
+		transAmtStr = stringValue(env.Data["trans_amt"])
+		transAmtFen, amtErr = parseAmountFen(transAmtStr)
+	}
+	if amtErr != nil {
+		a.writeGatewayData(w, localError("LS000005", "invalid trans_amt: "+amtErr.Error()))
+		return
+	}
+	preOrderType := strings.TrimSpace(stringValue(env.Data["pre_order_type"]))
+	var hostingData map[string]any
+	var appData map[string]any
+	var miniappData map[string]any
+	var parsedContainers map[string]map[string]any
+	if !a.r4BundleCompat {
+		var err error
+		parsedContainers, err = parseAndValidateHostingContainers(env.Data, preOrderType, false)
+		if err != nil {
+			var bizErr businessValidationError
+			if errors.As(err, &bizErr) {
+				a.writeGatewayData(w, localError(bizErr.code, bizErr.msg))
+				return
+			}
+			a.writeGatewayData(w, localError("LS000005", err.Error()))
 			return
+		}
+		hostingData = parsedContainers["hosting_data"]
+		appData = parsedContainers["app_data"]
+		miniappData = parsedContainers["miniapp_data"]
+		if preOrderType == "1" && hostingData != nil {
+			if missing := missingFields(hostingData, []string{"project_title", "project_id"}); len(missing) > 0 {
+				a.writeGatewayData(w, localError("LS000002", "missing hosting_data: "+strings.Join(missing, ",")))
+				return
+			}
 		}
 	} else {
-		hostingData, err := parseJSONStringObject(hostingDataRaw)
-		if err != nil {
-			a.writeGatewayData(w, localError("LS000005", "hosting_data must be a JSON object string"))
-			return
+		rawHostingData := env.Data["hosting_data"]
+		hostingDataRaw := stringValue(rawHostingData)
+		if hostingDataRaw == "" {
+			if preOrderType == "1" {
+				a.writeGatewayData(w, localError("LS000002", "missing required data: hosting_data"))
+				return
+			}
+		} else {
+			var err error
+			hostingData, err = parseJSONStringObject(hostingDataRaw)
+			if err != nil {
+				a.writeGatewayData(w, localError("LS000005", "hosting_data must be a JSON object string"))
+				return
+			}
+			if preOrderType == "1" {
+				if missing := missingFields(hostingData, []string{"project_title", "project_id"}); len(missing) > 0 {
+					a.writeGatewayData(w, localError("LS000002", "missing hosting_data: "+strings.Join(missing, ",")))
+					return
+				}
+				if stringValue(env.Data["trans_type"]) != "" && stringValue(hostingData["request_type"]) == "" {
+					a.writeGatewayData(w, localError("LS000002", "missing hosting_data: request_type"))
+					return
+				}
+			}
 		}
-		if missing := missingFields(hostingData, []string{"project_title", "project_id"}); len(missing) > 0 {
-			a.writeGatewayData(w, localError("LS000002", "missing hosting_data: "+strings.Join(missing, ",")))
-			return
+		if appDataRaw := stringValue(env.Data["app_data"]); appDataRaw != "" {
+			parsedApp, err := parseJSONStringObject(appDataRaw)
+			if err != nil {
+				a.writeGatewayData(w, localError("LS200009", "app_data must be a JSON object string"))
+				return
+			}
+			appData = parsedApp
 		}
-		if stringValue(env.Data["trans_type"]) != "" && stringValue(hostingData["request_type"]) == "" {
-			a.writeGatewayData(w, localError("LS000002", "missing hosting_data: request_type"))
-			return
+		if miniappDataRaw := stringValue(env.Data["miniapp_data"]); miniappDataRaw != "" {
+			parsedMini, err := parseJSONStringObject(miniappDataRaw)
+			if err != nil {
+				a.writeGatewayData(w, localError("LS200009", "miniapp_data must be a JSON object string"))
+				return
+			}
+			miniappData = parsedMini
 		}
 	}
-	businessVariant, channelResponse, err := hostingBusinessFields(env.Data)
+	businessVariant, channelResponse, chanMeta, err := hostingBusinessFieldsWithContainers(env.Data, parsedContainers, a.r4BundleCompat)
 	if err != nil {
 		var bizErr businessValidationError
 		if errors.As(err, &bizErr) {
@@ -914,38 +1082,160 @@ func (a *App) handleHostingPreorder(w http.ResponseWriter, r *http.Request) {
 		a.writeGatewayData(w, localError("LS000005", err.Error()))
 		return
 	}
+	delayAcctFlag, err := parseAggregationDelayAcctFlag(env.Data, a.r4BundleCompat)
+	if err != nil {
+		a.writeGatewayData(w, localError("LS200009", err.Error()))
+		return
+	}
+	feeFlag, err := parseHostingFeeFlag(env.Data, a.r4BundleCompat)
+	if err != nil {
+		a.writeGatewayData(w, localError("LS200009", err.Error()))
+		return
+	}
+	var remark string
+	if !a.r4BundleCompat {
+		var nestedPrivateInfo string
+		var nestedContainer map[string]any
+		var nestedPath string
+		switch preOrderType {
+		case "1":
+			nestedContainer = hostingData
+			nestedPath = "hosting_data.private_info"
+		case "2":
+			nestedContainer = appData
+			nestedPath = "app_data.private_info"
+		case "3":
+			nestedContainer = miniappData
+			nestedPath = "miniapp_data.private_info"
+		}
+		if nestedContainer != nil {
+			pi, present, err := validateOptionalStringSubfield(nestedContainer, "private_info", nestedPath)
+			if err != nil {
+				a.writeGatewayData(w, localError("LS200009", err.Error()))
+				return
+			}
+			if present && utf8.RuneCountInString(pi) > 255 {
+				a.writeGatewayData(w, localError("LS200009", nestedPath+" exceeds maximum length 255"))
+				return
+			}
+			nestedPrivateInfo = pi
+		}
+		topRemark, err := parseOptionalStringField(env.Data, "remark", false)
+		if err != nil {
+			a.writeGatewayData(w, localError("LS200009", err.Error()))
+			return
+		}
+		if nestedPrivateInfo != "" {
+			remark = nestedPrivateInfo
+		} else {
+			remark = topRemark
+		}
+	}
 	digest, err := dataDigest(env.Data)
 	if err != nil {
 		a.writeGatewayData(w, localError("LS000005", "request digest failed"))
 		return
 	}
-	if a.handleHostingIdempotency(w, r, stringValue(env.Data["req_seq_id"]), digest, preOrderType) {
-		return
+	huifuID := stringValue(env.Data["huifu_id"])
+	reqDate := stringValue(env.Data["req_date"])
+	reqSeqID := stringValue(env.Data["req_seq_id"])
+	splitPayFlag := strings.ToUpper(strings.TrimSpace(stringValue(env.Data["split_pay_flag"])))
+	var hostingSelectedTransType string
+	var hostingAllowedTransTypes []string
+	var transTypeErr error
+	if preOrderType == "1" && !a.r4BundleCompat {
+		hostingAllowedTransTypes, hostingSelectedTransType, transTypeErr = parseHostingTransTypesForSceneWire(env.Data, hostingData)
 	}
-	transAmtFen, err := parseAmountFen(stringValue(env.Data["trans_amt"]))
-	if err != nil {
-		a.writeGatewayData(w, localError("LS000005", "invalid trans_amt: "+err.Error()))
-		return
-	}
-	preOrderID := nextID("PO")
-	payment := &Payment{
-		Kind: "hosting", HuifuID: stringValue(env.Data["huifu_id"]), ReqDate: stringValue(env.Data["req_date"]),
-		ReqSeqID: stringValue(env.Data["req_seq_id"]), HFSeqID: nextID("HF"), PreOrderID: preOrderID, TransAmt: stringValue(env.Data["trans_amt"]), TransAmtFen: transAmtFen,
-		GoodsDesc: stringValue(env.Data["goods_desc"]), NotifyURL: stringValue(env.Data["notify_url"]), RequestDigest: digest, State: "P",
-		RefundedAmt: "0.00", RefundedFen: 0, RefundableAmt: formatFen(transAmtFen), RefundableFen: transAmtFen,
-		PreOrderType: preOrderType, BusinessVariant: businessVariant, ChannelResponse: channelResponse,
-	}
+
 	a.mu.Lock()
-	a.payments[payment.ReqSeqID] = payment
-	a.hfIndex[payment.HFSeqID] = payment.ReqSeqID
-	a.preIndex[preOrderID] = payment.ReqSeqID
-	pc := *payment
-	a.mu.Unlock()
-	a.record("payment.accepted", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "hosting", "state": "P", "pre_order_id": preOrderID, "business_variant": businessVariant})
-	if businessVariant != "" && businessVariant != "hosting.h5pc" {
-		a.record("business.variant", r.URL.Path, pc.ReqSeqID, map[string]any{"variant": businessVariant})
+	if existing := a.lookupPaymentByTupleLocked("hosting", huifuID, reqDate, reqSeqID); existing != nil {
+		pc := clonePaymentSnapshotLocked(existing)
+		if pc.ProductID != "" && pc.ProductID != env.ProductID {
+			a.recordLocked("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
+				"kind":            "hosting",
+				"want_product_id": pc.ProductID,
+				"got_product_id":  env.ProductID,
+			})
+			a.mu.Unlock()
+			a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id used with different product_id"))
+			return
+		}
+		if pc.RequestDigest != digest {
+			a.recordLocked("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
+				"kind": "hosting",
+				"want": pc.RequestDigest,
+				"got":  digest,
+			})
+			a.mu.Unlock()
+			a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id with different payload"))
+			return
+		}
+		jumpURL := a.hostingPreorderJumpURL(pc)
+		currentTime := a.currentTimeLocked().Local().Format("20060102150405")
+		a.recordLocked("payment.idempotent_replay", r.URL.Path, reqSeqID, map[string]any{"kind": "hosting", "state": pc.State})
+		a.mu.Unlock()
+		a.writeGatewayData(w, hostingPreorderReplayResponse(pc, env.ProductID, preOrderType, jumpURL, currentTime, a.r4BundleCompat))
+		return
 	}
-	a.writeGatewayData(w, addPaymentExtensions(map[string]any{
+	if transTypeErr != nil {
+		a.mu.Unlock()
+		var bizErr businessValidationError
+		if errors.As(transTypeErr, &bizErr) {
+			a.writeGatewayData(w, localError(bizErr.code, bizErr.msg))
+			return
+		}
+		a.writeGatewayData(w, localError("LS200009", transTypeErr.Error()))
+		return
+	}
+	mergePayFlag, mergeSubs, err := parseAndValidateMergePreorder(env.Data, preOrderType, transAmtFen)
+	if err != nil {
+		a.mu.Unlock()
+		var bizErr businessValidationError
+		if errors.As(err, &bizErr) {
+			a.writeGatewayData(w, localError(bizErr.code, bizErr.msg))
+			return
+		}
+		a.writeGatewayData(w, localError("LS000005", err.Error()))
+		return
+	}
+	createdAtLocal := a.currentTimeLocked().Local()
+	createdAt := createdAtLocal.UTC()
+	timeExpire := strings.TrimSpace(stringValue(env.Data["time_expire"]))
+	if timeExpire == "" {
+		timeExpire = createdAtLocal.Add(10 * time.Minute).Format("20060102150405")
+	}
+	preOrderID := a.nextUniquePreOrderIDLocked()
+	hfSeqID := a.nextUniqueHFSeqIDLocked()
+	partyOrderID := a.nextUniquePartyOrderIDLocked()
+	outTransID := a.nextUniqueOutTransIDLocked()
+	payment := &Payment{
+		Kind: "hosting", SysID: env.SysID, ProductID: env.ProductID, HuifuID: huifuID, ReqDate: reqDate,
+		ReqSeqID: reqSeqID, HFSeqID: hfSeqID, PreOrderID: preOrderID, OutTransID: outTransID, PartyOrderID: partyOrderID,
+		TradeType: hostingSelectedTransType, HostingTransTypes: hostingAllowedTransTypes,
+		TransAmt:  transAmtStr, TransAmtFen: transAmtFen,
+		GoodsDesc: stringValue(env.Data["goods_desc"]), Remark: remark, DelayAcctFlag: delayAcctFlag, FeeFlag: feeFlag,
+		NotifyURL: stringValue(env.Data["notify_url"]), RequestDigest: digest, State: "P", CreatedAt: createdAt,
+		RefundedAmt: "0.00", RefundedFen: 0, RefundableAmt: formatFen(transAmtFen), RefundableFen: transAmtFen,
+		PreOrderType: preOrderType, BusinessVariant: businessVariant, DouyinBusiScene: chanMeta.BusiScene, DouyinSubAppID: chanMeta.SubAppID, ChannelResponse: channelResponse,
+		SplitPayFlag: splitPayFlag,
+		TimeExpire:   timeExpire, MergePayFlag: mergePayFlag, MergeSubOrders: mergeSubs,
+	}
+	populateHostingChannelResponses(payment, chanMeta, a.r4BundleCompat)
+	if err := a.reserveMergeSubOrdersLocked(payment); err != nil {
+		a.mu.Unlock()
+		a.writeGatewayData(w, localError("LS000006", err.Error()))
+		return
+	}
+	a.storePaymentLocked(payment)
+	pc := clonePaymentSnapshotLocked(payment)
+	jumpURL := a.hostingPreorderJumpURL(pc)
+	currentTime := createdAtLocal.Format("20060102150405")
+	a.recordLocked("payment.accepted", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "hosting", "state": "P", "pre_order_id": preOrderID, "business_variant": businessVariant})
+	if businessVariant != "" && businessVariant != "hosting.h5pc" {
+		a.recordLocked("business.variant", r.URL.Path, pc.ReqSeqID, map[string]any{"variant": businessVariant})
+	}
+	a.mu.Unlock()
+	a.writeGatewayData(w, addPaymentExtensionsWithCompat(map[string]any{
 		"resp_code":      "00000000",
 		"resp_desc":      "操作成功",
 		"product_id":     env.ProductID,
@@ -955,12 +1245,13 @@ func (a *App) handleHostingPreorder(w http.ResponseWriter, r *http.Request) {
 		"pre_order_type": preOrderType,
 		"pre_order_id":   preOrderID,
 		"trans_amt":      pc.TransAmt,
-		"current_time":   nowDateTime(),
+		"current_time":   currentTime,
+		"time_expire":    pc.TimeExpire,
 		"goods_desc":     pc.GoodsDesc,
-		"jump_url":       a.hostingPreorderJumpURL(preOrderID, preOrderType, pc.ChannelResponse),
+		"jump_url":       jumpURL,
 		"order_stat":     hostingOrderStat(pc),
 		"trans_stat":     "P",
-	}, pc))
+	}, pc, a.r4BundleCompat))
 }
 
 func (a *App) handleHostingQuery(w http.ResponseWriter, r *http.Request) {
@@ -978,25 +1269,35 @@ func (a *App) handleHostingQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.mu.Lock()
+	if payment.ProductID != "" && payment.ProductID != env.ProductID {
+		a.mu.Unlock()
+		a.writeGatewayData(w, localError("LS000008", "product_id does not match original payment"))
+		return
+	}
 	payment.QueryCount++
-	closeStat := a.advanceHostingCloseLocked(payment.ReqSeqID)
+	closeStat := a.advanceHostingCloseLocked(payment)
 	if closeStat == "S" {
 		payment.State = "F"
-	} else if payment.HostingConfirmed {
+	} else if payment.State == "P" && payment.HostingConfirmed {
 		payment.State = "S"
 	}
-	pc := *payment
+	refAmtFen := a.availableRefundFenLocked(payment)
+	pc := clonePaymentSnapshotLocked(payment)
 	a.mu.Unlock()
 	state := pc.State
 	confirmed := pc.HostingConfirmed
-	a.record("payment.query", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "hosting", "state": state, "hosting_confirmed": confirmed, "close_stat": closeStat})
+	a.record("payment.query", r.URL.Path, pc.ReqSeqID, map[string]any{"kind": "hosting", "huifu_id": pc.HuifuID, "req_date": pc.ReqDate, "state": state, "hosting_confirmed": confirmed, "close_stat": closeStat})
 	if state == "S" {
 		a.record("hosting.final_state", r.URL.Path, pc.ReqSeqID, map[string]any{"state": state})
-		a.maybeNotifyPayment(pc.ReqSeqID)
-		a.maybeWebhookPayment(pc.ReqSeqID)
+		a.maybeNotifyPayment(pc.Kind, pc.HuifuID, pc.ReqDate, pc.ReqSeqID)
+		a.maybeWebhookPayment(pc.Kind, pc.HuifuID, pc.ReqDate, pc.ReqSeqID)
 	}
 	if closeStat == "S" {
-		a.maybeWebhookCloseByPayment("hosting", pc.ReqSeqID)
+		a.maybeWebhookCloseByPayment(pc)
+	}
+	isDelayAcct := effectiveDelayAcctFlag(pc)
+	if a.r4BundleCompat {
+		isDelayAcct = "N"
 	}
 	resp := map[string]any{
 		"resp_code":      "00000000",
@@ -1011,27 +1312,33 @@ func (a *App) handleHostingQuery(w http.ResponseWriter, r *http.Request) {
 		"trans_date":     pc.ReqDate,
 		"order_stat":     hostingOrderStat(pc),
 		"org_hf_seq_id":  pc.HFSeqID,
-		"out_trans_id":   "OUT-" + pc.ReqSeqID,
+		"out_trans_id":   paymentOutTransID(pc),
 		"party_order_id": hostingPartyOrderID(pc),
 		"trans_stat":     state,
 		"close_stat":     closeStat,
 		"pay_type":       hostingQueryPayType(pc),
 		"trans_amt":      pc.TransAmt,
-		"fee_flag":       2,
+		"fee_flag":       hostingQueryFeeFlag(pc, a.r4BundleCompat),
 		"trans_time":     pc.ReqDate + "120000",
 		"fee_amt":        hostingQueryFeeAmount(pc),
-		"ref_amt":        "0.00",
-		"bank_code":      hostingQueryBankCode(pc),
-		"bank_desc":      hostingQueryBankDesc(pc),
-		"is_div":         hostingQueryDivFlag(pc),
-		"is_delay_acct":  "N",
+		"ref_amt":        formatFen(refAmtFen),
+		"bank_code":      hostingQueryBankCodeWithCompat(pc, a.r4BundleCompat),
+		"bank_desc":      hostingQueryBankDescWithCompat(pc, a.r4BundleCompat),
+		"is_div":         hostingQueryDivFlagWithCompat(pc, a.r4BundleCompat),
+		"is_delay_acct":  isDelayAcct,
 		"large_pay_data": compactJSONString(map[string]any{"in_acct_flag": ""}),
 		"goods_desc":     pc.GoodsDesc,
+	}
+	if !a.r4BundleCompat && pc.Remark != "" {
+		resp["remark"] = pc.Remark
+	}
+	if pc.MergePayFlag == "Y" && len(pc.MergeSubOrders) > 0 {
+		resp["sub_orders_response"] = hostingMergeQuerySubOrdersJSON(pc)
 	}
 	if closeStat != "" {
 		resp["org_trans_stat"] = state
 	}
-	a.writeGatewayData(w, addPaymentExtensions(resp, pc))
+	a.writeGatewayData(w, addPaymentExtensionsWithCompat(resp, pc, a.r4BundleCompat))
 }
 
 func (a *App) handleHostingCallback(w http.ResponseWriter, r *http.Request) {
@@ -1041,29 +1348,85 @@ func (a *App) handleHostingCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	preOrderID := r.URL.Query().Get("pre_order_id")
 	reqSeqID := r.URL.Query().Get("req_seq_id")
-	payment, ok := a.findHostingCallbackPayment(preOrderID, reqSeqID)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown hosting order"})
+	huifuID := r.URL.Query().Get("huifu_id")
+	reqDate := r.URL.Query().Get("req_date")
+	a.mu.Lock()
+	stored, err := a.findHostingCallbackPaymentLocked(preOrderID, reqSeqID, huifuID, reqDate)
+	if err != nil {
+		a.mu.Unlock()
+		status := http.StatusNotFound
+		if errors.Is(err, errAmbiguousOrder) {
+			status = http.StatusConflict
+		}
+		writeJSON(w, status, map[string]any{"error": err.Error()})
 		return
 	}
-	a.mu.Lock()
-	if stored := a.payments[payment.ReqSeqID]; stored != nil {
-		stored.HostingCallbackSeen = true
-		payment = *stored
-	}
+	stored.HostingCallbackSeen = true
+	payment := *stored
 	a.mu.Unlock()
 	a.record("hosting.callback", r.URL.Path, payment.ReqSeqID, map[string]any{
+		"huifu_id":                 payment.HuifuID,
+		"req_date":                 payment.ReqDate,
 		"pre_order_id":             payment.PreOrderID,
 		"state":                    payment.State,
 		"terminal_state_unchanged": true,
 	})
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":                       true,
+		"huifu_id":                 payment.HuifuID,
+		"req_date":                 payment.ReqDate,
 		"req_seq_id":               payment.ReqSeqID,
 		"pre_order_id":             payment.PreOrderID,
 		"state":                    payment.State,
 		"terminal_state_unchanged": true,
 	})
+}
+
+func (a *App) handleHostingAlipayJump(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if a.r4BundleCompat {
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "alipay jump short link is disabled in legacy r4 compat mode"})
+		return
+	}
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid query string"})
+		return
+	}
+	for key := range query {
+		if key != "pre_order_id" {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "unsupported query parameter: " + key})
+			return
+		}
+	}
+	preOrderIDs := query["pre_order_id"]
+	if len(preOrderIDs) != 1 || strings.TrimSpace(preOrderIDs[0]) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "pre_order_id is required"})
+		return
+	}
+	preOrderID := strings.TrimSpace(preOrderIDs[0])
+	a.mu.Lock()
+	stored := a.prePayment[preOrderID]
+	if stored == nil || stored.Kind != "hosting" || stored.PreOrderType != "2" {
+		a.mu.Unlock()
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown hosting alipay preorder"})
+		return
+	}
+	storedPreOrderID := stored.PreOrderID
+	appDataRaw := stringValue(stored.ChannelResponse["app_data"])
+	a.mu.Unlock()
+	appSchema, ok := parseHostingAlipayAppSchema(appDataRaw)
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "hosting alipay preorder has no app_schema"})
+		return
+	}
+	target := hostingAlipayLegacyDirectURL(storedPreOrderID, appSchema)
+	w.Header().Set("Location", target)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusFound)
 }
 
 func (a *App) handleHostingConfirm(w http.ResponseWriter, r *http.Request) {
@@ -1075,30 +1438,42 @@ func (a *App) handleHostingConfirm(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": "csrf_required"})
 		return
 	}
-	preOrderID, reqSeqID, err := readHostingConfirmIDs(r)
+	preOrderID, reqSeqID, huifuID, reqDate, err := readHostingConfirmIDs(r)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
 	}
-	payment, ok := a.findHostingCallbackPayment(preOrderID, reqSeqID)
-	if !ok {
-		writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown hosting order"})
+	a.mu.Lock()
+	stored, err := a.findHostingCallbackPaymentLocked(preOrderID, reqSeqID, huifuID, reqDate)
+	if err != nil {
+		a.mu.Unlock()
+		status := http.StatusNotFound
+		if errors.Is(err, errAmbiguousOrder) {
+			status = http.StatusConflict
+		}
+		writeJSON(w, status, map[string]any{"error": err.Error()})
 		return
 	}
-	a.mu.Lock()
-	if stored := a.payments[payment.ReqSeqID]; stored != nil {
-		stored.HostingConfirmed = true
-		stored.ConfirmCount++
-		payment = *stored
+	if stored.State == "F" {
+		a.mu.Unlock()
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "hosting order is already closed or failed"})
+		return
 	}
+	stored.HostingConfirmed = true
+	stored.ConfirmCount++
+	payment := *stored
 	a.mu.Unlock()
 	a.record("hosting.confirm", r.URL.Path, payment.ReqSeqID, map[string]any{
+		"huifu_id":     payment.HuifuID,
+		"req_date":     payment.ReqDate,
 		"pre_order_id": payment.PreOrderID,
 		"state":        payment.State,
 		"next":         "queryorderinfo",
 	})
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":           true,
+		"huifu_id":     payment.HuifuID,
+		"req_date":     payment.ReqDate,
 		"req_seq_id":   payment.ReqSeqID,
 		"pre_order_id": payment.PreOrderID,
 		"state":        payment.State,
@@ -1263,7 +1638,10 @@ func (a *App) applyGatewayFault(w http.ResponseWriter, r *http.Request, env Enve
 		a.writeGatewayData(w, localError("LS200001", "injected business failure"))
 		return true
 	default:
-		if strings.HasPrefix(scenario, "RECON_") {
+		if strings.HasPrefix(scenario, "RECON_") && endpoint == "/v2/trade/check/filequery" {
+			return false
+		}
+		if scenario == "CLOSE-WITHIN-ONE-MINUTE" && endpoint == "/v2/trade/payment/scanpay/close" {
 			return false
 		}
 		a.writeGatewayData(w, localError("LS000007", "unknown sandbox scenario "+scenario))
@@ -1280,95 +1658,221 @@ func (a *App) writeGatewayData(w http.ResponseWriter, data map[string]any) {
 	writeJSON(w, http.StatusOK, SignedResponse{Sign: signature, Data: data})
 }
 
-func (a *App) handleAggregationIdempotency(w http.ResponseWriter, r *http.Request, reqSeqID, digest string) bool {
-	a.mu.Lock()
-	existing := a.payments[reqSeqID]
-	if existing == nil {
-		a.mu.Unlock()
-		return false
-	}
-	copy := *existing
-	a.mu.Unlock()
-	if copy.RequestDigest != digest {
-		a.record("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
-			"kind": "aggregation",
-			"want": copy.RequestDigest,
-			"got":  digest,
-		})
-		a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id with different payload"))
-		return true
-	}
-	a.record("payment.idempotent_replay", r.URL.Path, reqSeqID, map[string]any{"kind": "aggregation", "state": copy.State})
-	a.writeGatewayData(w, addPaymentExtensions(map[string]any{
-		"resp_code":  "00000000",
-		"resp_desc":  "idempotent replay",
-		"req_date":   copy.ReqDate,
-		"req_seq_id": copy.ReqSeqID,
-		"huifu_id":   copy.HuifuID,
-		"hf_seq_id":  copy.HFSeqID,
-		"trans_stat": copy.State,
-		"qr_code":    "https://local-sandbox.invalid/pay/" + copy.ReqSeqID,
-	}, copy))
-	return true
+func paymentTupleKey(kind, huifuID, reqDate, reqSeqID string) string {
+	return kind + "|" + huifuID + "|" + reqDate + "|" + reqSeqID
 }
 
-func (a *App) handleHostingIdempotency(w http.ResponseWriter, r *http.Request, reqSeqID, digest, preOrderType string) bool {
-	a.mu.Lock()
-	existing := a.payments[reqSeqID]
-	if existing == nil {
-		a.mu.Unlock()
-		return false
+func (a *App) storePaymentLocked(payment *Payment) {
+	if payment == nil {
+		return
 	}
-	copy := *existing
-	a.mu.Unlock()
-	if copy.RequestDigest != digest {
-		a.record("idempotency.conflict", r.URL.Path, reqSeqID, map[string]any{
-			"kind": "hosting",
-			"want": copy.RequestDigest,
-			"got":  digest,
-		})
-		a.writeGatewayData(w, localError("LS000006", "idempotency conflict: same req_seq_id with different payload"))
-		return true
+	if a.paymentByTuple == nil {
+		a.paymentByTuple = map[string]*Payment{}
 	}
-	a.record("payment.idempotent_replay", r.URL.Path, reqSeqID, map[string]any{"kind": "hosting", "state": copy.State})
-	a.writeGatewayData(w, addPaymentExtensions(map[string]any{
+	if a.hfPayment == nil {
+		a.hfPayment = map[string]*Payment{}
+	}
+	if a.prePayment == nil {
+		a.prePayment = map[string]*Payment{}
+	}
+	if a.outOrdPayment == nil {
+		a.outOrdPayment = map[string]*Payment{}
+	}
+	if a.outTransPayment == nil {
+		a.outTransPayment = map[string]*Payment{}
+	}
+	if a.partyPayment == nil {
+		a.partyPayment = map[string]*Payment{}
+	}
+	a.paymentByTuple[paymentTupleKey(payment.Kind, payment.HuifuID, payment.ReqDate, payment.ReqSeqID)] = payment
+	if payment.HFSeqID != "" {
+		a.hfPayment[payment.HFSeqID] = payment
+	}
+	if payment.PreOrderID != "" {
+		a.prePayment[payment.PreOrderID] = payment
+	}
+	if payment.OutOrdID != "" {
+		a.outOrdPayment[payment.OutOrdID] = payment
+	}
+	if payment.OutTransID != "" {
+		a.outTransPayment[payment.OutTransID] = payment
+	}
+	if payment.PartyOrderID != "" {
+		a.partyPayment[payment.PartyOrderID] = payment
+	}
+	if payment.Kind == "hosting" && !strings.EqualFold(payment.MergePayFlag, "Y") && (strings.EqualFold(payment.SplitPayFlag, "Y") || len(payment.SplitChildren) > 0) {
+		a.ensureHostingSplitChildrenLocked(payment)
+	}
+}
+
+func (a *App) nextUniqueHFSeqIDLocked() string {
+	for {
+		id := nextID("HF")
+		if a.hfPayment == nil || a.hfPayment[id] == nil {
+			return id
+		}
+	}
+}
+
+func (a *App) nextUniquePreOrderIDLocked() string {
+	for {
+		id := nextID("PO")
+		if a.prePayment == nil || a.prePayment[id] == nil {
+			return id
+		}
+	}
+}
+
+func (a *App) nextUniqueOutOrdIDLocked() string {
+	for {
+		id := nextID("OUT")
+		if (a.outOrdPayment == nil || a.outOrdPayment[id] == nil) && (a.outTransPayment == nil || a.outTransPayment[id] == nil) {
+			return id
+		}
+	}
+}
+
+func (a *App) nextUniqueOutTransIDLocked() string {
+	for {
+		id := nextID("OTXN")
+		if (a.outTransPayment == nil || a.outTransPayment[id] == nil) && (a.outOrdPayment == nil || a.outOrdPayment[id] == nil) {
+			return id
+		}
+	}
+}
+
+func (a *App) nextUniquePartyOrderIDLocked() string {
+	for {
+		id := nextID("PTY")
+		if a.partyPayment == nil || a.partyPayment[id] == nil {
+			return id
+		}
+	}
+}
+
+func (a *App) lookupPaymentByTupleLocked(kind, huifuID, reqDate, reqSeqID string) *Payment {
+	if reqSeqID == "" || reqDate == "" || huifuID == "" || a.paymentByTuple == nil {
+		return nil
+	}
+	return a.paymentByTuple[paymentTupleKey(kind, huifuID, reqDate, reqSeqID)]
+}
+
+func (a *App) lookupPaymentByHFLocked(kind, hfSeqID string) *Payment {
+	if hfSeqID == "" || a.hfPayment == nil {
+		return nil
+	}
+	if p := a.hfPayment[hfSeqID]; p != nil && p.Kind == kind {
+		return p
+	}
+	return nil
+}
+
+func (a *App) handleAdminClockAdvance(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if !a.authorized(r) {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+		return
+	}
+	if !a.validCSRF(r) {
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "csrf_required"})
+		return
+	}
+	var payload struct {
+		Seconds int64 `json:"seconds"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil || payload.Seconds <= 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "positive seconds is required"})
+		return
+	}
+	now := a.advanceClock(time.Duration(payload.Seconds) * time.Second)
+	a.record("admin.clock_advance", r.URL.Path, "", map[string]any{"seconds": payload.Seconds, "now": now.UTC().Format(time.RFC3339)})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "seconds": payload.Seconds, "now": now.UTC().Format(time.RFC3339)})
+}
+
+func aggregationReplayResponse(copy Payment, r4Compat bool) map[string]any {
+	return addPaymentCreateExtensionsWithCompat(map[string]any{
 		"resp_code":      "00000000",
 		"resp_desc":      "idempotent replay",
 		"req_date":       copy.ReqDate,
 		"req_seq_id":     copy.ReqSeqID,
 		"huifu_id":       copy.HuifuID,
+		"hf_seq_id":      copy.HFSeqID,
+		"out_ord_id":     aggregationOutOrdID(copy),
+		"party_order_id": aggregationPartyOrderID(copy),
+		"trade_type":     copy.TradeType,
+		"trans_amt":      copy.TransAmt,
+		"trans_stat":     copy.State,
+		"qr_code":        aggregationQRCode(copy, r4Compat),
+	}, copy, r4Compat)
+}
+
+func hostingPreorderReplayResponse(copy Payment, productID, preOrderType, jumpURL, currentTime string, r4Compat bool) map[string]any {
+	return addPaymentExtensionsWithCompat(map[string]any{
+		"resp_code":      "00000000",
+		"resp_desc":      "idempotent replay",
+		"product_id":     productID,
+		"req_date":       copy.ReqDate,
+		"req_seq_id":     copy.ReqSeqID,
+		"huifu_id":       copy.HuifuID,
 		"pre_order_type": preOrderType,
 		"pre_order_id":   copy.PreOrderID,
-		"jump_url":       a.hostingPreorderJumpURL(copy.PreOrderID, preOrderType, copy.ChannelResponse),
+		"trans_amt":      copy.TransAmt,
+		"current_time":   currentTime,
+		"time_expire":    copy.TimeExpire,
+		"goods_desc":     copy.GoodsDesc,
+		"jump_url":       jumpURL,
+		"order_stat":     hostingOrderStat(copy),
 		"trans_stat":     copy.State,
-	}, copy))
-	return true
+	}, copy, r4Compat)
 }
 
 func (a *App) findAggregationPayment(data map[string]any) (*Payment, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	huifuID := stringValue(data["huifu_id"])
+	reqDate := stringValue(data["req_date"])
 	if hfSeqID := stringValue(data["hf_seq_id"]); hfSeqID != "" {
-		if reqSeqID, ok := a.hfIndex[hfSeqID]; ok {
-			return a.payments[reqSeqID], nil
+		payment := a.lookupPaymentByHFLocked("aggregation", hfSeqID)
+		if payment == nil || payment.HuifuID != huifuID || (reqDate != "" && payment.ReqDate != reqDate) {
+			return nil, errors.New("unknown hf_seq_id")
 		}
-		return nil, errors.New("unknown hf_seq_id")
+		if outOrdID := stringValue(data["out_ord_id"]); outOrdID != "" && aggregationOutOrdID(*payment) != outOrdID {
+			return nil, errors.New("conflicting hf_seq_id and out_ord_id")
+		}
+		if reqSeqID := stringValue(data["req_seq_id"]); reqSeqID != "" && payment.ReqSeqID != reqSeqID {
+			return nil, errors.New("conflicting hf_seq_id and req_seq_id")
+		}
+		return payment, nil
 	}
 	if outOrdID := stringValue(data["out_ord_id"]); outOrdID != "" {
-		for _, payment := range a.payments {
-			if payment != nil && payment.Kind == "aggregation" && aggregationOutOrdID(*payment) == outOrdID {
-				return payment, nil
+		var matched *Payment
+		matches := 0
+		for _, payment := range a.allPaymentsLocked() {
+			if payment != nil && payment.Kind == "aggregation" && payment.HuifuID == huifuID && aggregationOutOrdID(*payment) == outOrdID && (reqDate == "" || payment.ReqDate == reqDate) {
+				matched = payment
+				matches++
 			}
+		}
+		if matches > 1 {
+			return nil, errors.New("ambiguous out_ord_id across dates; specify req_date")
+		}
+		if matched != nil {
+			if reqSeqID := stringValue(data["req_seq_id"]); reqSeqID != "" && matched.ReqSeqID != reqSeqID {
+				return nil, errors.New("conflicting out_ord_id and req_seq_id")
+			}
+			return matched, nil
 		}
 		return nil, errors.New("unknown out_ord_id")
 	}
 	reqSeqID := stringValue(data["req_seq_id"])
-	reqDate := stringValue(data["req_date"])
 	if reqSeqID == "" || reqDate == "" {
 		return nil, errors.New("query requires out_ord_id, hf_seq_id, or req_date + req_seq_id")
 	}
-	payment, ok := a.payments[reqSeqID]
-	if !ok || payment.ReqDate != reqDate {
+	payment := a.lookupPaymentByTupleLocked("aggregation", huifuID, reqDate, reqSeqID)
+	if payment == nil {
 		return nil, errors.New("unknown req_date + req_seq_id")
 	}
 	return payment, nil
@@ -1377,24 +1881,52 @@ func (a *App) findAggregationPayment(data map[string]any) (*Payment, error) {
 func (a *App) findHostingPayment(data map[string]any) (*Payment, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	huifuID := stringValue(data["huifu_id"])
 	if partyOrderID := stringValue(data["party_order_id"]); partyOrderID != "" {
-		reqSeqID, err := a.findHostingPaymentByPartyOrderIDLocked(partyOrderID)
+		reqDate := stringValue(data["org_req_date"])
+		payment, err := a.findPaymentObjByPartyOrderIDLocked("hosting", huifuID, reqDate, partyOrderID)
 		if err != nil {
 			return nil, err
 		}
-		return a.payments[reqSeqID], nil
+		if orgReqSeqID := stringValue(data["org_req_seq_id"]); orgReqSeqID != "" && payment.ReqSeqID != orgReqSeqID {
+			return nil, errors.New("conflicting party_order_id and org_req_seq_id")
+		}
+		return payment, nil
 	}
 	reqSeqID := stringValue(data["org_req_seq_id"])
 	reqDate := stringValue(data["org_req_date"])
-	huifuID := stringValue(data["huifu_id"])
 	if reqSeqID == "" || reqDate == "" || huifuID == "" {
 		return nil, errors.New("query requires party_order_id or huifu_id + org_req_date + org_req_seq_id")
 	}
-	payment, ok := a.payments[reqSeqID]
-	if !ok || payment.ReqDate != reqDate || payment.HuifuID != huifuID {
+	payment := a.lookupPaymentByTupleLocked("hosting", huifuID, reqDate, reqSeqID)
+	if payment == nil {
 		return nil, errors.New("unknown org_req_date + org_req_seq_id")
 	}
 	return payment, nil
+}
+
+func (a *App) allPaymentsLocked() []*Payment {
+	out := make([]*Payment, 0, len(a.paymentByTuple))
+	for _, p := range a.paymentByTuple {
+		if p != nil {
+			out = append(out, p)
+		}
+	}
+	sortPayments(out)
+	return out
+}
+
+func sortPayments(items []*Payment) {
+	for i := 1; i < len(items); i++ {
+		for j := i; j > 0; j-- {
+			aKey := paymentTupleKey(items[j-1].Kind, items[j-1].HuifuID, items[j-1].ReqDate, items[j-1].ReqSeqID)
+			bKey := paymentTupleKey(items[j].Kind, items[j].HuifuID, items[j].ReqDate, items[j].ReqSeqID)
+			if aKey <= bKey {
+				break
+			}
+			items[j-1], items[j] = items[j], items[j-1]
+		}
+	}
 }
 
 func startHTTPServer(ctx context.Context, host string, port int, handler http.Handler) (*http.Server, net.Listener, error) {
@@ -1459,27 +1991,120 @@ func (a *App) hostingJumpURL(preOrderID string) string {
 	return strings.TrimRight(base, "/") + "/__merchant/hosting/callback?pre_order_id=" + url.QueryEscape(preOrderID)
 }
 
-func (a *App) hostingPreorderJumpURL(preOrderID, preOrderType string, channelResponse map[string]any) string {
-	switch preOrderType {
+func hostingDouyinAppJumpURL(payment Payment) string {
+	prepayID := "dy" + payment.PreOrderID
+	createdAt := payment.CreatedAt
+	if createdAt.IsZero() {
+		createdAt = time.Now().UTC()
+	}
+	ts := strconv.FormatInt(createdAt.Unix(), 10)
+	nonceSum := sha256.Sum256([]byte("dy-nonce|" + payment.PreOrderID + "|" + payment.HuifuID + "|" + payment.ReqSeqID))
+	nonceStr := hex.EncodeToString(nonceSum[:8])
+	signSum := sha256.Sum256([]byte("dy-sign|" + payment.PreOrderID + "|" + payment.DouyinSubAppID + "|" + payment.HuifuID + "|" + nonceStr + "|" + ts))
+	signStr := base64.StdEncoding.EncodeToString(signSum[:12])
+	payload := map[string]string{
+		"package":   "Sign=DYPay",
+		"appid":     payment.DouyinSubAppID,
+		"partnerid": payment.HuifuID,
+		"prepayid":  prepayID,
+		"noncestr":  nonceStr,
+		"timestamp": ts,
+		"sign":      signStr,
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(payload)
+	return strings.TrimSuffix(buf.String(), "\n")
+}
+
+const (
+	hostingAlipayJumpPath       = "/__merchant/hosting/alipay/jump"
+	hostingAlipayJumpMaxChars   = 256
+	hostingAlipayDefaultAppID   = "ALIAPP-LOCAL-SANDBOX"
+	hostingAlipayLegacyFallback = "https://example.invalid/alipay-mini/callback"
+)
+
+func parseHostingAlipayAppSchema(appDataRaw string) (string, bool) {
+	appData, err := parseJSONStringObject(appDataRaw)
+	if err != nil {
+		return "", false
+	}
+	raw, exists := appData["app_schema"]
+	if !exists || raw == nil {
+		return "", false
+	}
+	schema, ok := raw.(string)
+	if !ok || strings.TrimSpace(schema) == "" {
+		return "", false
+	}
+	return schema, true
+}
+
+func hostingAlipayLegacyDirectURL(preOrderID, appSchema string) string {
+	page := "pages/cashier/cashier?p=" + preOrderID + "&s=app"
+	return "alipays://platformapi/startapp?appId=" + hostingAlipayDefaultAppID +
+		"&thirdPartSchema=" + url.QueryEscape(appSchema) +
+		"&page=" + url.QueryEscape(page) +
+		"&bank_switch=Y"
+}
+
+func hostingAlipayCompactDirectURL(preOrderID, appSchema string) string {
+	return "alipays://platformapi/startapp?appId=" + hostingAlipayDefaultAppID +
+		"&thirdPartSchema=" + url.QueryEscape(appSchema) +
+		"&page=pages/cashier/cashier?p=" + url.QueryEscape(preOrderID) + "%26s=app"
+}
+
+func (a *App) hostingAlipayShortJumpURL(preOrderID string) string {
+	base := a.controlBaseURL
+	if base == "" {
+		base = "http://127.0.0.1"
+	}
+	return strings.TrimRight(base, "/") + hostingAlipayJumpPath + "?pre_order_id=" + url.QueryEscape(preOrderID)
+}
+
+func (a *App) hostingPreorderJumpURL(payment Payment) string {
+	switch payment.PreOrderType {
 	case "2":
-		appSchema := "https://example.invalid/alipay-mini/callback"
-		if appData, err := parseJSONStringObject(stringValue(channelResponse["app_data"])); err == nil {
-			if value := stringValue(appData["app_schema"]); value != "" {
-				appSchema = value
-			}
+		appSchema, ok := parseHostingAlipayAppSchema(stringValue(payment.ChannelResponse["app_data"]))
+		if !ok {
+			appSchema = hostingAlipayLegacyFallback
 		}
-		page := "pages/cashier/cashier?p=" + preOrderID + "&s=app"
-		return "alipays://platformapi/startapp?appId=ALIAPP-LOCAL-SANDBOX&thirdPartSchema=" + url.QueryEscape(appSchema) + "&page=" + url.QueryEscape(page) + "&bank_switch=Y"
+		legacyDirect := hostingAlipayLegacyDirectURL(payment.PreOrderID, appSchema)
+		if a.r4BundleCompat || len(legacyDirect) <= hostingAlipayJumpMaxChars {
+			return legacyDirect
+		}
+		compactDirect := hostingAlipayCompactDirectURL(payment.PreOrderID, appSchema)
+		if len(compactDirect) <= hostingAlipayJumpMaxChars {
+			return compactDirect
+		}
+		return a.hostingAlipayShortJumpURL(payment.PreOrderID)
 	case "3":
 		return "&bank_switch=Y"
 	case "4":
-		return "https://cashier.ulpay.com/bytepay-cashdesk/bytepay-invoke?prepay_id=DY-PREPAY-" + url.QueryEscape(preOrderID)
+		if !a.r4BundleCompat && payment.DouyinBusiScene == "APP" {
+			return hostingDouyinAppJumpURL(payment)
+		}
+		return "https://cashier.ulpay.com/bytepay-cashdesk/bytepay-invoke?prepay_id=DY-PREPAY-" + url.QueryEscape(payment.PreOrderID)
 	default:
-		return a.hostingJumpURL(preOrderID)
+		return a.hostingJumpURL(payment.PreOrderID)
 	}
 }
 
 func hostingQueryPayType(payment Payment) string {
+	if payment.PreOrderType == "1" {
+		if single := parseHostingSingleTransType(payment.TradeType); single != "" {
+			return single
+		}
+	}
+	if payment.PreOrderType == "4" {
+		switch payment.DouyinBusiScene {
+		case "H5":
+			return "Y_H5"
+		case "APP":
+			return "Y_APP"
+		}
+	}
 	switch {
 	case payment.BusinessVariant == "hosting.wechat-mini":
 		return "T_MINIAPP"
@@ -1497,8 +2122,15 @@ func hostingQueryPayType(payment Payment) string {
 }
 
 func hostingQueryBankCode(payment Payment) string {
+	return hostingQueryBankCodeWithCompat(payment, false)
+}
+
+func hostingQueryBankCodeWithCompat(payment Payment, r4Compat bool) string {
 	if payment.State == "F" {
 		return "CLOSED"
+	}
+	if !r4Compat && payment.State != "S" {
+		return "PROCESSING"
 	}
 	switch {
 	case strings.HasPrefix(hostingQueryPayType(payment), "A_"):
@@ -1511,8 +2143,15 @@ func hostingQueryBankCode(payment Payment) string {
 }
 
 func hostingQueryBankDesc(payment Payment) string {
+	return hostingQueryBankDescWithCompat(payment, false)
+}
+
+func hostingQueryBankDescWithCompat(payment Payment, r4Compat bool) string {
 	if payment.State == "F" {
 		return "交易已关单"
+	}
+	if !r4Compat && payment.State != "S" {
+		return "交易处理中"
 	}
 	switch {
 	case strings.HasPrefix(hostingQueryPayType(payment), "A_"):
@@ -1524,41 +2163,97 @@ func hostingQueryBankDesc(payment Payment) string {
 	}
 }
 
-func hostingQueryFeeAmount(payment Payment) string {
+func hostingQueryFeeFen(payment Payment) int64 {
 	if strings.HasPrefix(hostingQueryPayType(payment), "A_") {
-		return "0.04"
+		return 4
 	}
 	if strings.HasPrefix(hostingQueryPayType(payment), "T_") {
-		return "0.03"
+		return 3
 	}
-	return "0.00"
+	return 0
+}
+
+func hostingQueryFeeAmount(payment Payment) string {
+	return formatFen(hostingQueryFeeFen(payment))
+}
+
+func parseHostingFeeFlag(data map[string]any, r4Compat bool) (int, error) {
+	if r4Compat {
+		return 2, nil
+	}
+	raw, exists := data["fee_flag"]
+	if !exists || raw == nil {
+		return 2, nil
+	}
+	str, ok := raw.(string)
+	if !ok {
+		return 0, errors.New(`fee_flag must be a string ("1" or "2")`)
+	}
+	if str == "" {
+		return 2, nil
+	}
+	switch str {
+	case "1":
+		return 1, nil
+	case "2":
+		return 2, nil
+	default:
+		return 0, errors.New(`fee_flag must be "1" or "2"`)
+	}
+}
+
+func hostingQueryFeeFlag(payment Payment, r4Compat bool) int {
+	if !r4Compat && (payment.FeeFlag == 1 || payment.FeeFlag == 2) {
+		return payment.FeeFlag
+	}
+	return 2
 }
 
 func hostingQueryDivFlag(payment Payment) string {
-	if stringValue(payment.ChannelResponse["acct_split_bunch"]) != "" {
+	return hostingQueryDivFlagWithCompat(payment, false)
+}
+
+func hostingQueryDivFlagWithCompat(payment Payment, r4Compat bool) string {
+	if r4Compat {
+		if stringValue(payment.ChannelResponse["acct_split_bunch"]) != "" {
+			return "Y"
+		}
+		return "N"
+	}
+	if hasEffectiveHostingSplit(payment) {
 		return "Y"
 	}
 	return "N"
 }
 
-func readHostingConfirmIDs(r *http.Request) (string, string, error) {
+var errAmbiguousOrder = errors.New("ambiguous order")
+
+func readHostingConfirmIDs(r *http.Request) (string, string, string, string, error) {
 	preOrderID := r.URL.Query().Get("pre_order_id")
 	reqSeqID := r.URL.Query().Get("req_seq_id")
+	huifuID := r.URL.Query().Get("huifu_id")
+	reqDate := r.URL.Query().Get("req_date")
 	if strings.Contains(strings.ToLower(r.Header.Get("Content-Type")), "application/json") {
 		body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 		if err != nil {
-			return "", "", err
+			return "", "", "", "", err
 		}
 		if len(strings.TrimSpace(string(body))) > 0 {
 			var data map[string]any
 			if err := json.Unmarshal(body, &data); err != nil {
-				return "", "", err
+				return "", "", "", "", err
 			}
 			if preOrderID == "" {
 				preOrderID = stringValue(data["pre_order_id"])
 			}
 			if reqSeqID == "" {
 				reqSeqID = stringValue(data["req_seq_id"])
+			}
+			if huifuID == "" {
+				huifuID = stringValue(data["huifu_id"])
+			}
+			if reqDate == "" {
+				reqDate = stringValue(data["req_date"])
 			}
 		}
 	} else if err := r.ParseForm(); err == nil {
@@ -1568,31 +2263,67 @@ func readHostingConfirmIDs(r *http.Request) (string, string, error) {
 		if reqSeqID == "" {
 			reqSeqID = r.Form.Get("req_seq_id")
 		}
+		if huifuID == "" {
+			huifuID = r.Form.Get("huifu_id")
+		}
+		if reqDate == "" {
+			reqDate = r.Form.Get("req_date")
+		}
 	}
 	if preOrderID == "" && reqSeqID == "" {
-		return "", "", errors.New("pre_order_id or req_seq_id is required")
+		return "", "", "", "", errors.New("pre_order_id or req_seq_id is required")
 	}
-	return preOrderID, reqSeqID, nil
+	return preOrderID, reqSeqID, huifuID, reqDate, nil
 }
 
-func (a *App) findHostingCallbackPayment(preOrderID, reqSeqID string) (Payment, bool) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
+func (a *App) findHostingCallbackPaymentLocked(preOrderID, reqSeqID, huifuID, reqDate string) (*Payment, error) {
 	if preOrderID != "" {
-		if indexedReqSeqID, ok := a.preIndex[preOrderID]; ok {
-			payment, ok := a.payments[indexedReqSeqID]
-			if ok {
-				return *payment, true
-			}
+		p := a.prePayment[preOrderID]
+		if p == nil || p.Kind != "hosting" {
+			return nil, errors.New("unknown hosting order")
 		}
+		if reqSeqID != "" && p.ReqSeqID != reqSeqID {
+			return nil, errors.New("pre_order_id does not match req_seq_id")
+		}
+		if huifuID != "" && p.HuifuID != huifuID {
+			return nil, errors.New("pre_order_id does not match huifu_id")
+		}
+		if reqDate != "" && p.ReqDate != reqDate {
+			return nil, errors.New("pre_order_id does not match req_date")
+		}
+		return p, nil
+	}
+	if reqSeqID != "" && huifuID != "" && reqDate != "" {
+		p := a.lookupPaymentByTupleLocked("hosting", huifuID, reqDate, reqSeqID)
+		if p == nil {
+			return nil, errors.New("unknown hosting order")
+		}
+		return p, nil
 	}
 	if reqSeqID != "" {
-		payment, ok := a.payments[reqSeqID]
-		if ok {
-			return *payment, true
+		var matched *Payment
+		matches := 0
+		for _, p := range a.allPaymentsLocked() {
+			if p == nil || p.Kind != "hosting" || p.ReqSeqID != reqSeqID {
+				continue
+			}
+			if huifuID != "" && p.HuifuID != huifuID {
+				continue
+			}
+			if reqDate != "" && p.ReqDate != reqDate {
+				continue
+			}
+			matched = p
+			matches++
+		}
+		if matches > 1 {
+			return nil, fmt.Errorf("%w: ambiguous hosting req_seq_id %s; specify pre_order_id or huifu_id + req_date", errAmbiguousOrder, reqSeqID)
+		}
+		if matched != nil {
+			return matched, nil
 		}
 	}
-	return Payment{}, false
+	return nil, errors.New("unknown hosting order")
 }
 
 func stringValue(value any) string {

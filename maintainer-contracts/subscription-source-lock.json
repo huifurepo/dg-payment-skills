@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "source_label": "副本-订阅支付API(9.15)（2026-11-15上传版）",
+  "verified_at": "2026-11-15",
+  "original_sources": [
+    {
+      "path": "docs/official-docs/副本-订阅支付API(9.15).docx",
+      "sha256": "e23ab9847af504b9627d6bb8c632b25c0c2c36af4857b53818581c0de36e4773",
+      "document_xml_sha256": "38a71c5ff106f5a91509ee25890dc2f071468ee6ee2c42ca0cfb61c7801837b1"
+    },
+    {
+      "path": "docs/official-docs/java demo.zip",
+      "sha256": "fda174e828104ebe38e7de63524dae921fc99ae45b3e6a1e7a51f0b3f60928c9"
+    }
+  ],
+  "files": {
+    "maintainer-contracts/official-sources/subscription/2026-11-08/RsaUtils.java": "87c2e46c5150c282a5c6c6751fcbe3323e6614aad1cb0b86cd4702ec90a2761b",
+    "maintainer-contracts/official-sources/subscription/2026-11-08/HttpClientUtils.java": "4f742ffd12153f0be4f369da3cf2e4086a5051ed436338d581f005fecd62fa68",
+    "maintainer-contracts/official-sources/subscription/2026-11-15/document.xml": "38a71c5ff106f5a91509ee25890dc2f071468ee6ee2c42ca0cfb61c7801837b1",
+    "maintainer-contracts/official-sources/subscription/2026-11-15/numbering.xml": "6553bf60afe2f622b9f291df759325393b27c99b35555d44095da98575ad0899",
+    "maintainer-contracts/official-sources/subscription/2026-11-15/image1.png": "a12d62c586c36ecb65b8470ef0d8457930042df99ef38ee866619a27e8a60111",
+    "maintainer-contracts/official-sources/subscription/2026-11-15/image2.png": "9883037e58b7e747a7cb0482fbf669629359dfb21c5215dd33252e4c9b68fe7b",
+    "maintainer-contracts/official-sources/subscription/2026-11-15/image3.png": "c3de4dc4288c30c08c6cbda67875975c514b7cabee26a4d7dcb9af197dcdb964"
+  },
+  "previous_document_xml": "maintainer-contracts/official-sources/subscription/2026-11-08/document.xml",
+  "document_xml": "maintainer-contracts/official-sources/subscription/2026-11-15/document.xml"
+}

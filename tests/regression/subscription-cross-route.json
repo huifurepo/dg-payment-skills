@@ -1,0 +1,36 @@
+[
+  {
+    "id": "SUB-X01",
+    "prompt": "只接KAC用户订阅、每期短信日志与自动代扣",
+    "primary": "huifu-subscription-pay",
+    "skills": [
+      "huifu-subscription-pay"
+    ]
+  },
+  {
+    "id": "SUB-X02",
+    "prompt": "企业开户之后再接KAC订阅",
+    "primary": "both",
+    "skills": [
+      "huifu-merchant-onboarding",
+      "huifu-subscription-pay"
+    ]
+  },
+  {
+    "id": "SUB-X03",
+    "prompt": "只接斗拱微信JSAPI聚合支付",
+    "primary": "huifu-pay-integration",
+    "skills": [
+      "huifu-pay-integration"
+    ]
+  },
+  {
+    "id": "SUB-X04",
+    "prompt": "同系统同时接斗拱聚合支付和KAC订阅",
+    "primary": "both",
+    "skills": [
+      "huifu-pay-integration",
+      "huifu-subscription-pay"
+    ]
+  }
+]

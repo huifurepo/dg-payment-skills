@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "requested_at": "2026-11-22",
+  "retrieved_at": "2026-11-22T21:28:35.405039-08:00",
+  "api_source_date": "2026-11-04",
+  "sdk_reviewed_at": "2026-10-08",
+  "sdk_versions": {
+    "java": "3.0.41",
+    "lightning": "1.0.6",
+    "php": "2.0.31",
+    "python": "2.0.28"
+  },
+  "python_sdk": {
+    "target_version": "2.0.28",
+    "verified_source_version": "2.0.28",
+    "target_source_verified": true
+  },
+  "version_state": {
+    "huifu-pay-integration": "1.7.0",
+    "huifu-merchant-onboarding": "1.2.0",
+    "reason": "Five payment query APIs added. Existing sources are byte-identical."
+  },
+  "scope": "Payment 1.7.0. Base API source contract unchanged. Five additions and the full online review are bound separately.",
+  "field_delta": {
+    "field_paths_added": 0,
+    "field_paths_removed": 0,
+    "field_paths_changed": 0,
+    "catalog_total": 3096,
+    "new_api_fields": 0,
+    "existing_api_fields_added": 0,
+    "migrated_paths": 0
+  },
+  "source_locks": {
+    "payment_current": {
+      "path": "maintainer-contracts/payment-source-lock-2026-11-04.json",
+      "sha256": "53e90d794e71ee5d5432a854ecb288337209d5c30edc9669b56b56d5a8225294"
+    },
+    "local_sdk_current": {
+      "path": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
+      "sha256": "10e15fe7ec03e58ff2ae18e722204e8356e16b7ffd244e62b2919589f7d1b310"
+    }
+  },
+  "catalogs": {
+    "payment": {
+      "path": "huifu-pay-integration/references/payment-complete-field-catalog.md",
+      "sha256": "88f1dc5318eac72b4782549651a8e9aaa9cc2369eb4503b7ee112f931673f545",
+      "field_paths": 3096,
+      "generator": "scripts/generate_payment_field_catalog.py",
+      "independent_validator": "scripts/validate_payment_field_catalog.py"
+    }
+  },
+  "field_review": {
+    "path": "maintainer-contracts/api-review-2026-11-04.json",
+    "sha256": "0e3598fb3e14972336b3c6c0daa688d73c6dc0a4350873c1a2b58a084a10d06f"
+  },
+  "preserved_boundaries": [
+    "Historical snapshots and SDK baseline preserved",
+    "Local SDK verification only"
+  ],
+  "release_rule": "Independent source, field, SDK, regression and packaging gates must pass before publication.",
+  "previous_refresh": {
+    "path": "maintainer-contracts/api-refresh-payment-1.6.0-2026-11-04.json",
+    "sha256": "47afcc25193d72ab43806cc1a52abb55808eafd450b9b066ab5d063e09fac09d",
+    "refresh_id": "api-refresh-payment-1.6.0-2026-11-04"
+  },
+  "refresh_id": "api-refresh-payment-1.7.0-2026-11-22",
+  "source_review_id": "api-refresh-payment-catalog-review-2026-11-22",
+  "source_review": {
+    "path": "maintainer-contracts/api-refresh-payment-catalog-review-2026-11-22.json",
+    "sha256": "f64fa0cdb3a48567717def84f4754a7a6f56238f9ebaa5d3bbfe58b742da94e2",
+    "refresh_id": "api-refresh-payment-catalog-review-2026-11-22"
+  },
+  "online_document_review": {
+    "path": "maintainer-contracts/official-document-review-2026-11-22.json",
+    "sha256": "c8ac5512697ba68ecc146773a620203c9c240dc6371e5cc9ab91cfaae137c94d"
+  }
+}

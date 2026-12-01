@@ -73,6 +73,12 @@ func runServe(args []string) error {
 	disableAdmin := fs.Bool("disable-admin", false, "")
 	unsafeExposeGateway := fs.Bool("unsafe-expose-gateway", false, "")
 	updateIndexURL := fs.String("update-index-url", defaultUpdateIndexURL, "")
+	gatewayTLS := fs.Bool("gateway-tls", false, "serve primary gateway over HTTPS using local sandbox CA")
+	gatewayTLSPort := fs.Int("gateway-tls-port", -1, "optional secondary HTTPS gateway port alongside HTTP")
+	gatewayTLSCert := fs.String("gateway-tls-cert", "", "optional custom gateway TLS certificate PEM")
+	gatewayTLSKey := fs.String("gateway-tls-key", "", "optional custom gateway TLS key PEM")
+	enforceCloseMinAge := fs.Bool("enforce-close-min-age", true, "reject aggregation close within 1 minute of creation")
+	legacyR4Compat := fs.Bool("legacy-r4-compat", false, "enable explicit 1.3.0-r4 legacy close compatibility (bypasses 1.6.0 close rules)")
 	_ = fs.String("scenario", "", "")
 	_ = fs.String("log-format", "text", "")
 	_ = fs.String("log-level", "info", "")
@@ -81,6 +87,8 @@ func runServe(args []string) error {
 	fs.Var(&notifyAllows, "notify-allow", "exact URL allowlist")
 	var webhookTargets repeatedFlag
 	fs.Var(&webhookTargets, "webhook-target", "local webhook target URL")
+	var subNotifyTargets repeatedFlag
+	fs.Var(&subNotifyTargets, "subscription-notify-target", "local subscription KAC notification receiver URL")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -108,13 +116,15 @@ func runServe(args []string) error {
 		fmt.Fprintln(os.Stderr, "[security] WARNING: gateway bound to non-loopback host", *gatewayHost, "- network-reachable; ensure only trusted clients can reach it")
 	}
 	app, err := NewAppWithOptions(AppOptions{
-		DataDir:           *dataDir,
-		ReportDir:         *reportDir,
-		Ephemeral:         *ephemeral,
-		CredentialProfile: *credentialProfile,
-		Mode:              *mode,
-		OfficialGateway:   *officialGatewayURL,
-		UpdateIndexURL:    *updateIndexURL,
+		DataDir:            *dataDir,
+		ReportDir:          *reportDir,
+		Ephemeral:          *ephemeral,
+		CredentialProfile:  *credentialProfile,
+		Mode:               *mode,
+		OfficialGateway:    *officialGatewayURL,
+		UpdateIndexURL:     *updateIndexURL,
+		EnforceCloseMinAge: *enforceCloseMinAge,
+		LegacyR4Compat:     *legacyR4Compat,
 	})
 	if err != nil {
 		return err
@@ -134,6 +144,11 @@ func runServe(args []string) error {
 			return err
 		}
 	}
+	for _, raw := range subNotifyTargets {
+		if err := app.addSubscriptionNotifyTarget(raw); err != nil {
+			return err
+		}
+	}
 	if *disableAdmin {
 		app.adminDisabled = true
 		app.adminToken = ""
@@ -146,13 +161,45 @@ func runServe(args []string) error {
 	if err != nil {
 		return err
 	}
-	_, gatewayListener, err := startHTTPServer(ctx, *gatewayHost, *gatewayPort, app.gatewayHandler())
-	if err != nil {
-		cancel()
-		return err
+	var tlsBundle *LocalTLSBundle
+	if *gatewayTLS || *gatewayTLSPort >= 0 {
+		tlsBundle, err = prepareGatewayTLS(app.dataDir, *ephemeral, *gatewayHost, *gatewayTLSCert, *gatewayTLSKey)
+		if err != nil {
+			cancel()
+			return err
+		}
+		if tlsBundle.TempDir != "" {
+			app.tlsTempDir = tlsBundle.TempDir
+			defer os.RemoveAll(app.tlsTempDir)
+		}
+		app.gatewayCACertPath = tlsBundle.CACertPath
+	}
+	var gatewayURL string
+	if *gatewayTLS {
+		_, gatewayListener, err := startHTTPSServer(ctx, *gatewayHost, *gatewayPort, tlsBundle.Config, app.gatewayHandler())
+		if err != nil {
+			cancel()
+			return err
+		}
+		gatewayURL = "https://" + gatewayListener.Addr().String()
+		app.gatewayTLSBaseURL = gatewayURL
+	} else {
+		_, gatewayListener, err := startHTTPServer(ctx, *gatewayHost, *gatewayPort, app.gatewayHandler())
+		if err != nil {
+			cancel()
+			return err
+		}
+		gatewayURL = "http://" + gatewayListener.Addr().String()
+		if *gatewayTLSPort >= 0 {
+			_, tlsListener, err := startHTTPSServer(ctx, *gatewayHost, *gatewayTLSPort, tlsBundle.Config, app.gatewayHandler())
+			if err != nil {
+				cancel()
+				return err
+			}
+			app.gatewayTLSBaseURL = "https://" + tlsListener.Addr().String()
+		}
 	}
 	controlURL := "http://" + controlListener.Addr().String()
-	gatewayURL := "http://" + gatewayListener.Addr().String()
 	app.controlBaseURL = controlURL
 	app.gatewayBaseURL = gatewayURL
 	if *printJSON {
@@ -178,9 +225,21 @@ func runServe(args []string) error {
 			"webhook_endpoint_key": app.webhookEndpointKeySnapshot(),
 			"update_index_url":     app.updateIndexURL,
 		}
+		if app.gatewayTLSBaseURL != "" {
+			ready["gateway_tls_url"] = app.gatewayTLSBaseURL
+		}
+		if app.gatewayCACertPath != "" {
+			ready["gateway_ca_cert"] = app.gatewayCACertPath
+		}
 		_ = json.NewEncoder(os.Stdout).Encode(ready)
 	} else {
 		fmt.Fprintf(os.Stderr, "%s %s ready\nControl: %s\nGateway: %s\n", appName, appVersion, controlURL, gatewayURL)
+		if app.gatewayTLSBaseURL != "" {
+			fmt.Fprintf(os.Stderr, "Gateway HTTPS: %s\n", app.gatewayTLSBaseURL)
+		}
+		if app.gatewayCACertPath != "" {
+			fmt.Fprintf(os.Stderr, "Local CA cert (SSL_CERT_FILE): %s\n", app.gatewayCACertPath)
+		}
 		if app.adminDisabled {
 			fmt.Fprintln(os.Stderr, "Admin: disabled")
 		} else {
@@ -562,11 +621,14 @@ func runPurge(args []string) error {
 func runReplay(args []string) error {
 	fs := flag.NewFlagSet("replay", flag.ContinueOnError)
 	kind := fs.String("kind", "notify", "")
+	msgType := fs.String("msg-type", subNotifyMsgBindCard, "")
 	target := fs.String("target", "", "")
 	eventType := fs.String("event-type", webhookEventPayment, "")
 	webhookEndpointKey := fs.String("webhook-endpoint-key", "", "")
+	credentialProfile := fs.String("credential-profile", "", "")
 	dataDir := fs.String("data-dir", "", "")
 	reportDir := fs.String("report-dir", "", "")
+	ephemeral := fs.Bool("ephemeral", false, "")
 	printJSON := fs.Bool("print-json", false, "")
 	attempts := fs.Int("attempts", 4, "")
 	retryMS := fs.Int("retry-ms", 0, "")
@@ -578,7 +640,14 @@ func runReplay(args []string) error {
 	if *target == "" {
 		return usageError("--target is required")
 	}
-	app, err := NewApp(*dataDir, *reportDir, true)
+	app, err := NewAppWithOptions(AppOptions{
+		DataDir:            *dataDir,
+		ReportDir:          *reportDir,
+		Ephemeral:          *ephemeral,
+		NoImplicitReport:   true,
+		CredentialProfile:  *credentialProfile,
+		EnforceCloseMinAge: true,
+	})
 	if err != nil {
 		return err
 	}
@@ -594,17 +663,26 @@ func runReplay(args []string) error {
 	}
 	app.notifyMaxAttempt = *attempts
 	app.notifyRetryDelay = time.Duration(*retryMS) * time.Millisecond
+	reqDate := app.currentTime().UTC().Format("20060102")
 	payment := Payment{
-		Kind:       "aggregation",
-		HuifuID:    "6666000100000001",
-		ReqDate:    nowDate(),
-		ReqSeqID:   nextID("REPLAY"),
-		HFSeqID:    nextID("HF"),
-		TransAmt:   "0.01",
-		GoodsDesc:  "local sandbox replay",
-		NotifyURL:  *target,
-		State:      "S",
-		QueryCount: 1,
+		Kind:            "aggregation",
+		HuifuID:         "6666000100000001",
+		ReqDate:         reqDate,
+		ReqSeqID:        nextID("REPLAY"),
+		HFSeqID:         nextID("HF"),
+		OutOrdID:        nextID("OUT"),
+		PartyOrderID:    nextID("PTY"),
+		TradeType:       "A_NATIVE",
+		BusinessVariant: "aggregation.alipay",
+		TransAmt:        "0.01",
+		TransAmtFen:     1,
+		GoodsDesc:       "local sandbox replay",
+		NotifyURL:       *target,
+		State:           "S",
+		QueryCount:      1,
+	}
+	payment.ChannelResponse = map[string]any{
+		"alipay_response": compactJSONString(alipayChannelMethodExpandWithCompat(payment, false)),
 	}
 	var delivery any
 	var deliveryErr error
@@ -615,8 +693,14 @@ func runReplay(args []string) error {
 		payload := paymentWebhookPayload(payment)
 		payload["event_type"] = *eventType
 		delivery, deliveryErr = app.deliverWebhook(*target, *eventType, payment.ReqSeqID, payload)
+	case "subscription-notify":
+		payload, entityID, err := app.replaySubscriptionNotifyPayload(*msgType)
+		if err != nil {
+			return err
+		}
+		delivery, deliveryErr = app.deliverKACNotification(entityID, *target, payload, false)
 	default:
-		return usageError("--kind must be notify or webhook")
+		return usageError("--kind must be notify, webhook, or subscription-notify")
 	}
 	reportErr := app.WriteReport()
 	if *printJSON {

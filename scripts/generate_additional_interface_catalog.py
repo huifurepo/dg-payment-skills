@@ -9,6 +9,7 @@ import re
 import generate_merchant_onboarding_field_catalog as base
 import generate_payment_field_catalog as payment
 from interface_expansion_config import ROOT, PAYMENT, ONBOARDING, VERSIONS, CATALOGS, LOCKS, INTERFACES
+from payment_catalog_examples import redact_identifier_example
 from validation_runtime import require_assertions_enabled
 
 require_assertions_enabled()
@@ -42,7 +43,9 @@ def render(item, raw):
             assert path not in seen, (item.key, path)
             seen.add(path)
             wire, decoded = payment.transport_paths(path, all_flat, set(), item.key, prefix)
-            cells = [path, wire, decoded, field.label, field.field_type, field.length, field.required, payment.confirmation_status(field), field.description]
+            description = payment.reviewed_description(item.key, path, field.description) if item.skill == PAYMENT else field.description
+            field_label = redact_identifier_example(path, field.label) if item.skill == PAYMENT else field.label
+            cells = [path, wire, decoded, field_label, field.field_type, field.length, field.required, payment.confirmation_status(field), description]
             lines.append("| " + " | ".join("`" + base.escape_table(c) + "`" if index in (0, 1, 2, 4, 5, 6) else base.escape_table(c) for index, c in enumerate(cells)) + " |")
         lines.append("")
     assert not (set(nested) - used), item.key

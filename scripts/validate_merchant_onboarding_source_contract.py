@@ -227,7 +227,7 @@ def normalize(value: str) -> str:
         url = match.group(0)
         if any(
             key in url
-            for key in ("Signature=", "Expires=", "OSSAccessKeyId=")
+            for key in ("Signature=", "Expires=", "OSSAccessKeyId=", "ereceiptId=", "msg_digest=")
         ):
             return "[官网临时签名 URL 示例已省略]"
         return url

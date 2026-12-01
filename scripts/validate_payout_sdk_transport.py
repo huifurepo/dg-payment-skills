@@ -35,14 +35,14 @@ def validate(root):
     public = pair.public_key().export_key().decode()
     DGClient.mer_config = MerConfig(private_key=private, public_key=public,
                                   sys_id='offline-system', product_id='offline-product',
-                                  sign_type='RSA', jpt_x_skill_source='hfps/1.6.0')
+                                  sign_type='RSA', jpt_x_skill_source='hfps/1.7.0')
     captured = []
 
     def final_body(files=None):
         assert files is None
         headers, body = ApiRequest._build_request_info(ApiRequest.request_url, ApiRequest.request_params, None)
         assert isinstance(body['data'], dict), 'SDK envelope data must remain an object'
-        assert headers['jpt-x-skill-source'] == 'hfps/1.6.0'
+        assert headers['jpt-x-skill-source'] == 'hfps/1.7.0'
         assert headers['jpt-x-skill-huifu_id'] == body['data'].get('huifu_id', '')
         assert headers['Content-Type'] == 'application/json;charset=utf-8'
         assert headers['signType'] == 'RSA' and headers['jpt-sdk_version'] == 'python_2.0.28'
@@ -83,6 +83,35 @@ def validate(root):
             query.post({})
             data = captured[-1][2]['data']
             assert data == {'huifu_id': 'offline-actor', 'org_req_date': '20261104', locator: 'offline-original-locator'}
+        from dg_sdk import DGTools
+        from dg_sdk.request.v2_trade_wxusermark_query_request import V2TradeWxusermarkQueryRequest
+        from dg_sdk.request.v2_trade_payment_getelectronicreceipt_request import V2TradePaymentGetelectronicreceiptRequest
+
+        identity = V2TradeWxusermarkQueryRequest()
+        identity.huifu_id, identity.auth_code = 'offline-shop', 'offline-code'
+        identity.req_date, identity.req_seq_id = '20261122', 'offline-wx'
+        identity.post({})
+        url, _, body = captured[-1]
+        assert url.endswith('/v2/trade/wxusermark/query') and body['data']['auth_code'] == 'offline-code'
+        receipt = V2TradePaymentGetelectronicreceiptRequest()
+        receipt.huifu_id, receipt.org_hf_seq_id, receipt.show_feemat = 'offline-shop', 'offline-original', '0'
+        receipt.post({})
+        url, _, body = captured[-1]
+        assert url.endswith('/v2/trade/payment/getelectronicreceipt') and body['data']['org_hf_seq_id'] == 'offline-original'
+
+        for route, fields in (
+            ('/v2/profit/channel/query', {'huifu_id': 'offline-channel', 'file_type': 'D'}),
+            ('/v2/profit/mer/query', {'upper_huifu_id': 'offline-parent', 'file_type': 'D'}),
+            ('/v2/profit/mer/query', {'upper_huifu_id': 'offline-parent', 'huifu_id': 'offline-shop', 'file_type': 'D'}),
+            ('/v2/profit/profitDetail/query', {'channel_id': 'offline-channel', 'return_method': '1'}),
+            ('/v2/profit/profitDetail/query', {'channel_id': 'offline-channel', 'return_method': '2',
+                                               'notice_url': 'https://example.invalid/profit', 'console_pay_types': ['04', '26']}),
+        ):
+            payload = {**fields, 'req_seq_id': 'offline-original', 'req_date': '20261122'}
+            DGTools.request_post(route, payload.copy())
+            url, headers, body = captured[-1]
+            assert url.endswith(route) and body['data'] == payload
+            assert headers['jpt-x-skill-huifu_id'] == fields.get('huifu_id', '')
         batch_module = importlib.import_module('dg_sdk.request.v2_trade_batchtranslog_query_request')
         regular = batch_module.V2TradeBatchtranslogQueryRequest()
         regular.huifu_id = 'offline-actor'
@@ -105,7 +134,8 @@ def validate(root):
         pass
     else:
         raise AssertionError('encryption error string accepted as ciphertext')
-    print('Payout SDK offline transport passed: six real Python chains, final object data, RSA signature/headers, empty pruning, preserved IDs, six declared-key collision probes, two original locators, TS batch omission, encryption error control; network calls=0')
+    print('SDK offline transport passed: six payout chains, WeChat identity and receipt imports, '
+          'three profit query routes including optional merchant filtering, signed bodies and headers; network calls=0')
 
 
 def main():

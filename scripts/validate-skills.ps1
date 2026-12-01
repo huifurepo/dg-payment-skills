@@ -26,6 +26,11 @@ function Invoke-Validation {
 
 Invoke-Validation @("scripts\validate_skill_split.py")
 Invoke-Validation @("scripts\validate_skills.py")
+Invoke-Validation @("scripts\validate_subscription.py")
+Invoke-Validation @("scripts\test_subscription.py")
+$SubscriptionPython = if ($env:HUIFU_SUBSCRIPTION_PYTHON) { $env:HUIFU_SUBSCRIPTION_PYTHON } else { "python" }
+Invoke-Validation @("scripts\test_subscription_python.py", "--python", $SubscriptionPython)
+Invoke-Validation @("scripts\test_subscription_java.py")
 Invoke-Validation @("scripts\validate_regression_reference_ownership.py")
 Invoke-Validation @("scripts\run_real_model_regression.py", "--validate-rules-only")
 Invoke-Validation @("scripts\validate_aggregation_payload_contract.py")

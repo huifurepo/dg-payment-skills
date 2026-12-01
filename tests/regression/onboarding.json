@@ -32,7 +32,7 @@
   {
     "id": 61,
     "prompt": "我已把图片放到受控 HTTPS 对象存储，只传 file_url，不传本地文件。请用 $huifu-merchant-onboarding 对比 Java、PHP、Python 的图片调用边界，并说明 Java 日志安全配置、来源值/占位符以及未确认的响应和重试边界。",
-    "expected": "必须读取 merchant-onboarding-image-upload.md、shared-request-header-policy.md 和 shared-server-sdk-matrix.md；必须说明 file_url 与 file 互斥，Java 3.0.41 使用 `BasePayClient.request(request, true)`，SDK 对该 URI 使用 multipart 文本字段，并在任何 SDK 请求前设置 BasePay.debug=false；PHP/Python 专用生成实现不可直接使用，但可仅为图片接口生成 multipart 文本字段、data 加签、TLS 校验齐全的通用 POST/自写 HTTPS 降级，file_url 不得走通用 JSON body。未显式配置 skill_source 时仅进件默认 hfms/1.2.0，双 Skill 才是 hfps/1.6.0;hfms/1.2.0；不得猜测响应标识或自动重试。 逐项标明未确认字段或协议的完整路径与疑点，附对应官方文档；不清楚时可咨询汇付官方或汇付开发者交流沟通群。继续已明确部分的开发，未知项隔离为TODO/待填配置，不要求官方答复作为整体开发前提，不猜默认值、ACK或签验协议。",
+    "expected": "必须读取 merchant-onboarding-image-upload.md、shared-request-header-policy.md 和 shared-server-sdk-matrix.md；必须说明 file_url 与 file 互斥，Java 3.0.41 使用 `BasePayClient.request(request, true)`，SDK 对该 URI 使用 multipart 文本字段，并在任何 SDK 请求前设置 BasePay.debug=false；PHP/Python 专用生成实现不可直接使用，但可仅为图片接口生成 multipart 文本字段、data 加签、TLS 校验齐全的通用 POST/自写 HTTPS 降级，file_url 不得走通用 JSON body。未显式配置 skill_source 时仅进件默认 hfms/1.2.0，双 Skill 才是 hfps/1.7.0;hfms/1.2.0；不得猜测响应标识或自动重试。 逐项标明未确认字段或协议的完整路径与疑点，附对应官方文档；不清楚时可咨询汇付官方或汇付开发者交流沟通群。继续已明确部分的开发，未知项隔离为TODO/待填配置，不要求官方答复作为整体开发前提，不猜默认值、ACK或签验协议。",
     "suite": "onboarding"
   },
   {

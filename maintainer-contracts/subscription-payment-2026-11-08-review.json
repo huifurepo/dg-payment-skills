@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "task_date": "2026-11-08",
+  "review_mode": "primary_agent_self_review_after_draft",
+  "independent_multi_agent_review": false,
+  "decision": "ready_for_implementation_with_explicit_live_integration_gaps",
+  "plan": {
+    "path": "maintainer-contracts/subscription-payment-2026-11-08-plan.md",
+    "sha256": "a872d329777a82e5fe1925c9ff6d25e7d7c10cccab5aa04b82c4b9db72fef7a7"
+  },
+  "research": {
+    "path": "maintainer-contracts/subscription-payment-2026-11-08-research.json",
+    "sha256": "a5f6b41ada19b50a6e5d7f5c5196f60535a728a6cd3896a7ae95584a1e77c8b2"
+  },
+  "findings": [
+    {
+      "id": "R01",
+      "area": "scope",
+      "finding": "第15项排除不能连带删掉第13和16项；正文还有17、18项，总览不是完整接口表。",
+      "disposition": "covered",
+      "evidence": [
+        "DOCX T23,P103,T109,P167,T173,P175,T177,P180,T183",
+        "plan section 2"
+      ],
+      "resolution": "按正文确认12主动+5推送，另含2交易异步；新增5个Java缺失接口。"
+    },
+    {
+      "id": "R02",
+      "area": "notification_protocol",
+      "finding": "custom_notify_url交易异步和后台五类推送的信封/ACK证据不等价。",
+      "disposition": "covered_with_live_gap",
+      "evidence": [
+        "DOCX T44/R15,T80",
+        "CommonAsynResultController.java:29-38",
+        "plan D05"
+      ],
+      "resolution": "分别建路由和合同；交易异步未知传输隔离，查询补偿；未确认前不称live handler可用。"
+    },
+    {
+      "id": "R03",
+      "area": "crypto",
+      "finding": "仅顶层ksort不能复现Java；必须区分对象null与数组null、内嵌JSON字符串和原文推送验签。",
+      "disposition": "covered_with_executed_probe",
+      "evidence": [
+        "RsaUtils.java:176-185",
+        "research java_protocol_probe"
+      ],
+      "resolution": "已跑指定Fastjson1.2.62和原RSA工具；要求PHP阶段逐字节及跨语言对照。"
+    },
+    {
+      "id": "R04",
+      "area": "java_defects",
+      "finding": "Java加密失败返回明文，通知验签失败仍ACK，开通流水33位超过32位。",
+      "disposition": "covered",
+      "evidence": [
+        "RsaUtils.java:137-150",
+        "CommonAsynResultController.java:34-38",
+        "SubscriptionOpen.java:27",
+        "DOCX T44/R1"
+      ],
+      "resolution": "PHP失败关闭；成功持久化才ACK；流水校验并保留调用方值。"
+    },
+    {
+      "id": "R05",
+      "area": "extension_contract",
+      "finding": "复审发现Java扩展DTO是camelCase，第15项表内是snake_case，且期数/日期注释也不同，不能移植后声称开通正式合同。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "TrxContractInfoDTO.java",
+        "TrxDeviceInfoDTO.java",
+        "DOCX T44,T164",
+        "research dto_probe",
+        "plan D01"
+      ],
+      "resolution": "补充命名及注释冲突；扩展默认不发，保持独立来源和待确认schema。"
+    },
+    {
+      "id": "R06",
+      "area": "status",
+      "finding": "统一兼容S/Y可能错误接受接口外状态；退款与关闭也不能一概处理成永久终态。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "DOCX T47/R18,T51/R18,T68,T80,T116,T183",
+        "plan D03,section 7"
+      ],
+      "resolution": "改为分接口成功值，原值保留，未知值不当成功；分状态域与退款流水幂等。"
+    },
+    {
+      "id": "R07",
+      "area": "reproducibility",
+      "finding": "仅锁定被gitignore的DOCX/ZIP哈希不足以实现仓库可复现验证，整个ZIP还带凭据资源。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        ".gitignore",
+        "java ZIP resource key names only",
+        "plan section 6"
+      ],
+      "resolution": "增加原XML/流程图、无凭据RSA工具、源码哈希和脱敏片段的冻结策略；记录原始/脱敏双哈希。"
+    },
+    {
+      "id": "R08",
+      "area": "test_design",
+      "finding": "原文恰好等于排序JSON时，换验签方式未必失败；测试断言需指定有差异的输入。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "plan section 8"
+      ],
+      "resolution": "明确使用顺序/空白与规范化不同的签名向量。"
+    },
+    {
+      "id": "R09",
+      "area": "template",
+      "finding": "创建模板要求输入template_id却不在输出返回，查询中文标签也有误。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "DOCX T177/R3,T177/R21-30,T76/R3",
+        "plan D13"
+      ],
+      "resolution": "补充保存调用方ID、按英文wire key定位，避免自动生成/读取不存在的输出字段。"
+    },
+    {
+      "id": "R10",
+      "area": "repository",
+      "finding": "现有验证及发布证据仍有payment/onboarding固定列表，新Skill不能只加目录。",
+      "disposition": "covered",
+      "evidence": [
+        "scripts/validate_skills.py",
+        "scripts/validate_skill_packages.py:17-22",
+        "scripts/package_skill.py:94-119",
+        "plan section 6"
+      ],
+      "resolution": "计划纳入manifest、profile、suite和文件政策适配；不强绑斗拱SDK锁。"
+    },
+    {
+      "id": "R11",
+      "area": "verification_limits",
+      "finding": "本机无PHP/Composer，Java探针不能当跨语言测试；最低版本承诺也需要验证。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "research environment",
+        "plan sections 7,9"
+      ],
+      "resolution": "明确未执行PHP/联调；补充8.3最低兼容与8.4/8.5核心测试。"
+    },
+    {
+      "id": "R12",
+      "area": "ics_prerequisite",
+      "finding": "文档中的ICS配置计划日期不证明当前项目已开通。",
+      "disposition": "revised_and_rechecked",
+      "evidence": [
+        "DOCX P12,P181",
+        "plan D14"
+      ],
+      "resolution": "保留配置前提，仅确认通知合同，不代替商户同意或配置。"
+    }
+  ],
+  "unresolved_plan_blockers": [],
+  "official_confirmation_gaps": [
+    "开通两个trx扩展域及子字段schema",
+    "两类交易异步的传输、验签、ACK及重试",
+    "测试API环境和项目/模板/银行配置",
+    "首次强扣与短信日志时序、时间格式/时区和短信文案",
+    "分接口bind_status、BillRelease对新订阅适用性",
+    "ICS配置及14/18/交易异步交叉投递与查询定位",
+    "正文缺失的支付结果推送"
+  ],
+  "work_completed": [
+    "完整DOCX正文表格和三张图分析",
+    "Java调用/传输/加密/通知分析",
+    "原Java RSA工具及DTO离线探针",
+    "方案起草、回读、修订及来源范围复核"
+  ],
+  "work_not_performed": [
+    "正式Skill和PHP Demo实现",
+    "PHP运行测试和跨语言互验",
+    "真实模型Skill回归",
+    "真实网关/资金/短信操作",
+    "提交、推送或发布"
+  ]
+}

@@ -5,7 +5,7 @@
     "huifu-pay-integration": {
       "root": "huifu-pay-integration",
       "domain": "payment",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "agents_file": "agents/openai.yaml",
       "reference_manifest": "maintainer-contracts/payment-references.json",
       "max_reference_mentions": 105,
@@ -16,10 +16,10 @@
       ],
       "package_profile": "payment",
       "source_lock": "maintainer-contracts/payment-source-lock-2026-11-04.json",
-      "refresh_contract": "maintainer-contracts/api-refresh-payment-1.6.0-2026-11-04.json",
+      "refresh_contract": "maintainer-contracts/api-refresh-payment-1.7.0-2026-11-22.json",
       "sdk_source_lock": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
-      "api_review": "maintainer-contracts/api-review-2026-11-04.json",
-      "additional_source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-04.json"
+      "api_review": "maintainer-contracts/profit-detail-review-2026-11-26-r2.json",
+      "additional_source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-26-r2.json"
     },
     "huifu-merchant-onboarding": {
       "root": "huifu-merchant-onboarding",
@@ -40,6 +40,23 @@
       "sdk_source_lock": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
       "additional_source_lock": "maintainer-contracts/huifu-merchant-onboarding-additional-source-lock-2026-11-09.json",
       "api_review": "maintainer-contracts/api-review-onboarding-2026-11-09.json"
+    },
+    "huifu-subscription-pay": {
+      "root": "huifu-subscription-pay",
+      "domain": "subscription",
+      "version": "1.0.0",
+      "skill_source_prefix": "hfss",
+      "agents_file": "agents/openai.yaml",
+      "reference_manifest": "maintainer-contracts/subscription-references.json",
+      "max_reference_mentions": 40,
+      "canonical_regression_count": 0,
+      "regression_suites": [
+        "subscription",
+        "subscription-cross-route"
+      ],
+      "package_profile": "subscription",
+      "source_lock": "maintainer-contracts/subscription-source-lock.json",
+      "refresh_contract": "maintainer-contracts/subscription-refresh.json"
     }
   },
   "frozen_assets": [

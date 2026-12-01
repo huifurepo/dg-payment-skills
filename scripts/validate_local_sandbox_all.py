@@ -43,6 +43,7 @@ def main() -> int:
     steps.append(run_step("go-test", ["go", "test", "./...", "-count=1"], sandbox_dir))
     steps.append(run_step("go-vet", ["go", "vet", "./..."], sandbox_dir))
     steps.append(run_step("go-build", ["go", "build", "-o", str(binary), "."], sandbox_dir))
+    steps.append(run_step("subscription-local-https", [sys.executable, "scripts/verify_subscription_local_sandbox.py", "--sandbox-bin", str(binary)], repo_root))
     steps.append(run_step("validate-contract", ["go", "run", ".", "validate", "contract"], sandbox_dir))
     steps.append(run_step("validate-samples", [sys.executable, "scripts/validate_local_sandbox_samples.py", "--require-samples"], repo_root))
     steps.append(run_step("import-samples-dry-run", [sys.executable, "scripts/import_local_sandbox_samples.py"], repo_root))

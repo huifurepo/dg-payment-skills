@@ -14,7 +14,7 @@ from skill_validation_config import (
     EXPECTED_SKILL_FILE,
     INLINE_CODE_PATTERN,
     LONG_REFERENCE_TOC_LINE_LIMIT,
-    MAX_SHORT_DESCRIPTION_LENGTH,
+    MAX_DESCRIPTION_LENGTH,
     MAX_SKILL_REFERENCE_MENTIONS,
     MD_LINK_PATTERN,
     MIN_SHORT_DESCRIPTION_LENGTH,
@@ -34,7 +34,7 @@ from skill_validation_utils import (
     validate_skill_top_level,
 )
 
-DESCRIPTION_REQUIRED_TERMS = {
+BODY_ROUTING_TERMS = {
     "huifu-pay-integration": (
         "聚合支付",
         "托管支付",
@@ -279,19 +279,8 @@ def validate_description(description: object, skill_file: Path, state: Validatio
     if not isinstance(description, str) or not description.strip():
         state.error(f"{skill_file} missing required description")
         return
-    if len(description) > 300:
-        state.error(f"{skill_file} description exceeds 300 chars")
-        return
-    missing_terms = [
-        term
-        for term in DESCRIPTION_REQUIRED_TERMS.get(skill_file.parent.name, ())
-        if term not in description
-    ]
-    if missing_terms:
-        state.error(
-            f"{skill_file} description is missing routing terms: "
-            + ", ".join(missing_terms)
-        )
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        state.error(f"{skill_file} description exceeds {MAX_DESCRIPTION_LENGTH} chars")
         return
     state.ok(f"{skill_file} description OK")
 
@@ -299,6 +288,17 @@ def validate_description(description: object, skill_file: Path, state: Validatio
 def validate_body(body: str, skill_file: Path, state: ValidationState) -> None:
     if not body:
         state.error(f"{skill_file} missing Markdown body")
+        return
+    missing_terms = [
+        term
+        for term in BODY_ROUTING_TERMS.get(skill_file.parent.name, ())
+        if term not in body
+    ]
+    if missing_terms:
+        state.error(
+            f"{skill_file} body is missing routing terms: "
+            + ", ".join(missing_terms)
+        )
         return
     line_count = len(skill_file.read_text(encoding="utf-8").splitlines())
     if line_count > 500:
@@ -324,7 +324,7 @@ def validate_agents_files(state: ValidationState) -> None:
             quoted,
             "short_description",
             MIN_SHORT_DESCRIPTION_LENGTH,
-            MAX_SHORT_DESCRIPTION_LENGTH,
+            MAX_DESCRIPTION_LENGTH,
             state,
         )
         validate_default_prompt(interface, quoted, openai_file, spec.skill_id, state)
@@ -423,6 +423,14 @@ def validate_interface_consistency(
     state: ValidationState,
 ) -> None:
     text = skill_file.read_text(encoding="utf-8")
+    frontmatter, _ = split_frontmatter(text, skill_file, state)
+    if frontmatter is None:
+        return
+    fields = parse_frontmatter(frontmatter, skill_file, state)
+    if fields is None:
+        return
+    if interface.get("short_description") != fields.get("description"):
+        state.error(f"{openai_file} interface.short_description must match SKILL.md description")
     heading = extract_skill_heading(text)
     if heading is None:
         state.error(f"{skill_file} missing H1 heading for interface consistency check")
@@ -622,8 +630,13 @@ def validate_regression_metadata(state: ValidationState) -> None:
     else:
         state.ok("README.md regression claims avoid stale fixed totals")
 
+    query_cases = json.loads((REPO_ROOT / "tests/regression/query-expansion.json").read_text(encoding="utf-8"))
+    query_ids = {row["id"] for row in query_cases}
+    if (len(query_cases) != 5 or query_ids != set(range(4301, 4306))
+            or not query_ids.issubset(rule_ids) or any(row["suite"] != "payment" for row in query_cases)):
+        state.error("the five payment query regressions must be registered with payment rules")
     regression_counts = {
-        "payment": suite_counts["payment"] + addition_counts["payment"] + sum(row["suite"] == "payment" for row in payout),
+        "payment": suite_counts["payment"] + addition_counts["payment"] + sum(row["suite"] == "payment" for row in payout) + len(query_cases),
         "onboarding": suite_counts["onboarding"] + addition_counts["onboarding"] + sum(row["suite"] == "onboarding" for row in payout),
         "user-onboarding": len(user_cases),
         "cross-route": len(cross_cases),

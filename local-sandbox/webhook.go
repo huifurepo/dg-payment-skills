@@ -70,13 +70,13 @@ func (a *App) webhookEndpointKeySnapshot() string {
 	return a.webhookEndpointKey
 }
 
-func (a *App) maybeWebhookPayment(reqSeqID string) {
+func (a *App) maybeWebhookPayment(kind, huifuID, reqDate, reqSeqID string) {
 	if len(a.webhookTargetsSnapshot()) == 0 {
 		return
 	}
 	a.mu.Lock()
-	payment, ok := a.payments[reqSeqID]
-	if !ok || payment.Webhooked || payment.State != "S" {
+	payment := a.lookupPaymentByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if payment == nil || payment.Webhooked || payment.State != "S" {
 		a.mu.Unlock()
 		return
 	}
@@ -86,31 +86,29 @@ func (a *App) maybeWebhookPayment(reqSeqID string) {
 	a.dispatchWebhookEvent(webhookEventPayment, snapshot.ReqSeqID, paymentWebhookPayload(snapshot))
 }
 
-func (a *App) maybeWebhookRefund(reqSeqID, kind string) {
+func (a *App) maybeWebhookRefund(kind, huifuID, reqDate, reqSeqID string) {
 	if len(a.webhookTargetsSnapshot()) == 0 {
 		return
 	}
-	key := operationKey(kind, reqSeqID)
 	a.mu.Lock()
-	refund, ok := a.refunds[key]
-	if !ok || refund.Webhooked || refund.State != "S" {
+	refund := a.lookupRefundByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if refund == nil || refund.Webhooked || refund.State != "S" {
 		a.mu.Unlock()
 		return
 	}
 	refund.Webhooked = true
-	snapshot := *refund
+	snapshot := cloneRefundSnapshotLocked(refund)
 	a.mu.Unlock()
-	a.dispatchWebhookEvent(webhookEventRefund, snapshot.ReqSeqID, refundWebhookPayload(snapshot))
+	a.dispatchWebhookEvent(webhookEventRefund, snapshot.ReqSeqID, refundWebhookPayloadWithCompat(snapshot, a.r4BundleCompat))
 }
 
-func (a *App) maybeWebhookClose(reqSeqID, kind string) {
+func (a *App) maybeWebhookClose(kind, huifuID, reqDate, reqSeqID string) {
 	if len(a.webhookTargetsSnapshot()) == 0 {
 		return
 	}
-	key := operationKey(kind, reqSeqID)
 	a.mu.Lock()
-	closeOp, ok := a.closes[key]
-	if !ok || closeOp.Webhooked || closeOp.State != "S" {
+	closeOp := a.lookupCloseByTupleLocked(kind, huifuID, reqDate, reqSeqID)
+	if closeOp == nil || closeOp.Webhooked || closeOp.State != "S" {
 		a.mu.Unlock()
 		return
 	}
@@ -120,18 +118,13 @@ func (a *App) maybeWebhookClose(reqSeqID, kind string) {
 	a.dispatchWebhookEvent(webhookEventClose, snapshot.ReqSeqID, closeWebhookPayload(snapshot))
 }
 
-func (a *App) maybeWebhookCloseByPayment(kind, paymentReqSeqID string) {
+func (a *App) maybeWebhookCloseByPayment(payment Payment) {
 	if len(a.webhookTargetsSnapshot()) == 0 {
 		return
 	}
 	a.mu.Lock()
-	closeKey, ok := a.closeIndex[operationKey(kind, paymentReqSeqID)]
-	if !ok {
-		a.mu.Unlock()
-		return
-	}
-	closeOp, ok := a.closes[closeKey]
-	if !ok || closeOp.Webhooked || closeOp.State != "S" {
+	closeOp := a.lookupCloseForPaymentLocked(&payment)
+	if closeOp == nil || closeOp.Webhooked || closeOp.State != "S" {
 		a.mu.Unlock()
 		return
 	}
@@ -352,7 +345,7 @@ func paymentWebhookPayload(payment Payment) map[string]any {
 	if payment.Kind == "hosting" {
 		payload["order_stat"] = hostingOrderStat(payment)
 		payload["party_order_id"] = hostingPartyOrderID(payment)
-		payload["out_trans_id"] = "OUT-" + payment.ReqSeqID
+		payload["out_trans_id"] = paymentOutTransID(payment)
 	} else {
 		payload["party_order_id"] = aggregationPartyOrderID(payment)
 		payload["out_ord_id"] = aggregationOutOrdID(payment)
@@ -361,6 +354,10 @@ func paymentWebhookPayload(payment Payment) map[string]any {
 }
 
 func refundWebhookPayload(refund RefundOperation) map[string]any {
+	return refundWebhookPayloadWithCompat(refund, false)
+}
+
+func refundWebhookPayloadWithCompat(refund RefundOperation, r4Compat bool) map[string]any {
 	payload := webhookBase(webhookEventRefund)
 	payload["huifu_id"] = refund.HuifuID
 	payload["req_date"] = refund.ReqDate
@@ -371,10 +368,12 @@ func refundWebhookPayload(refund RefundOperation) map[string]any {
 	payload["org_hf_seq_id"] = refund.PaymentHFSeqID
 	payload["kind"] = refund.Kind
 	payload["ord_amt"] = refund.OrdAmt
-	payload["actual_ref_amt"] = refund.OrdAmt
+	if r4Compat || refund.State == "S" {
+		payload["actual_ref_amt"] = refund.OrdAmt
+	}
 	payload["party_order_id"] = refundPartyOrderID(refund)
 	payload["trans_stat"] = refund.State
-	return addOperationExtensions(payload, refund.BusinessVariant, refund.ChannelResponse)
+	return addOperationExtensions(payload, refund.BusinessVariant, refundEffectiveChannelResponse(refund, r4Compat))
 }
 
 func closeWebhookPayload(closeOp CloseOperation) map[string]any {

@@ -27,6 +27,7 @@ SKILLS_MANIFEST_FILE = REPO_ROOT / "skills-manifest.json"
 PROMPTS_FILE = REPO_ROOT / "scripts" / "huifu-payment-test-prompts.json"
 CROSS_ROUTE_PROMPTS_FILE = REPO_ROOT / "tests" / "regression" / "cross-route.json"
 PAYOUT_EXPANSION_PROMPTS_FILE = REPO_ROOT / "tests/regression/payout-expansion.json"
+QUERY_EXPANSION_PROMPTS_FILE = REPO_ROOT / "tests/regression/query-expansion.json"
 INTERFACE_EXPANSION_PROMPTS_FILE = REPO_ROOT / "tests/regression/interface-expansion.json"
 USER_ONBOARDING_PROMPTS_FILE = (
     REPO_ROOT / "tests" / "regression" / "user-onboarding.json"
@@ -73,6 +74,7 @@ REGRESSION_SOURCE_ENTRIES = REGRESSION_WORKSPACE_ENTRIES + (
     "tests/regression/cross-route.json",
     "tests/regression/interface-expansion.json",
     "tests/regression/payout-expansion.json",
+    "tests/regression/query-expansion.json",
 )
 RUN_MANIFEST_NAME = "run-manifest.json"
 RUN_MANIFEST_SCHEMA_VERSION = 2
@@ -224,7 +226,7 @@ RULES: dict[int, CaseRule] = {
     2: CaseRule((("aggregation-refund",), ("aggregation-php-adapter",), ("aggregation-query-php-scenarios",), ("Payment::refund", "refundQuery"), ("skill_source", "MerConfig.skill_source"), ("PHP", "2.0.31"), ("官方 SDK",), ("不存在", "不再"), ("TLS",), ("Guzzle", "curl", "手写 HTTP")), PHP_TEMPLATE_FORBIDDEN),
     3: CaseRule((("checkout-js",), ("checkout-js-callback-and-confirmation",), ("hostingpay-query",), ("hostingpay-async-webhook",), ("前端回调不等于", "前端回调不能", "前端 callback 不等于", "前端 `callback` 不等于", "callback 不等于", "不是最终成功", "非支付终态", "均非支付终态", "均不等于最终支付成功", "均不等于最终成功", "callback 只传", "不改终态", "不能直接改已支付", "不要直接改订单为已支付", "不要信前端 callback"))),
     4: CaseRule((("checkout-js",), ("checkout-js-callback-and-confirmation",), ("hostingpay-async-webhook",), ("跳过", "不再读", "暂时不要读", "已完成阶段")), CHECKOUT_CALLBACK_FORBIDDEN),
-    5: CaseRule((REFERENCE_EVIDENCE_TERMS, ("shared-server-sdk-matrix",), ("hostingpay-php-adapter",), ("jpt-x-skill-source",), ("jpt-x-skill-huifu_id",), ("HTTP 请求头", "HTTP 头", "请求头"), ("MerConfig.skill_source", "MerConfig` 配置", "MerConfig 配置", "'skill_source'", '"skill_source"'), ("hfps/1.6.0",), ("仅支付", "只实际加载", "本次仅", "未参与"), ("自动",), ("DEBUG",), ("false",), ("BsPayDemo/loader.php",), ("Composer/BsPayConfig.php",), ("加载任何 SDK", "加载 SDK 前", "SDK 文件前"), ("BsPay::init",), ("私钥",), ("不得复用", "不能复用", "禁止使用", "不得使用"))),
+    5: CaseRule((REFERENCE_EVIDENCE_TERMS, ("shared-server-sdk-matrix",), ("hostingpay-php-adapter",), ("jpt-x-skill-source",), ("jpt-x-skill-huifu_id",), ("HTTP 请求头", "HTTP 头", "请求头"), ("MerConfig.skill_source", "MerConfig` 配置", "MerConfig 配置", "'skill_source'", '"skill_source"'), ("hfps/1.7.0",), ("仅支付", "只实际加载", "本次仅", "未参与"), ("自动",), ("DEBUG",), ("false",), ("BsPayDemo/loader.php",), ("Composer/BsPayConfig.php",), ("加载任何 SDK", "加载 SDK 前", "SDK 文件前"), ("BsPay::init",), ("私钥",), ("不得复用", "不能复用", "禁止使用", "不得使用"))),
     6: CaseRule((("Java",), ("MerConfig.setSkillSource",), ("jpt-x-skill-source",), ("jpt-x-skill-huifu_id",), ("huifu_id",))),
     7: CaseRule((("huifurepo/dg-php-sdk", "dg-php-sdk"), ("BsPayClient::postRequest",), ("request 类", "request类", "V2TradeHostingPaymentPreorderH5Request"), ("skill_source",)), PHP_TEMPLATE_FORBIDDEN),
     8: CaseRule((("checkout-js",), ("不能单独", "不能直接", "不能只靠前端"), ("托管预下单",), ("异步通知",), ("查单",), ("待确认", "未确认", "待接入"), ("TODO", "待填配置", "待配置"), ("callback", "前端回调")), CHECKOUT_CALLBACK_FORBIDDEN + (r"(?<!不)(?<!未)(?<!不能)(?<!尚未)(?:已经|已)完成(?:服务端|支付)?闭环[，,；;：:]?可(?:直接)?上线",)),
@@ -287,7 +289,7 @@ RULES: dict[int, CaseRule] = {
     58: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-image-upload",), ("file_url",), ("file", "文件流"), ("互斥", "不能同时", "二选一"), ("JPG", "BMP", "PNG"), ("2MB", "2M"), ("Java",), ("BasePayClient.upload",), ("PHP",), ("Python",), ("专用",), ("不可直接", "不能直接", "不得直接"), ("通用 POST", "自写 HTTPS", "受控降级"), ("multipart",), ("data",), ("加签", "签名"), ("TLS",), ("需要官方确认", "[需要官方确认]", "未确认边界", "尚无可核验")), IMAGE_FALLBACK_UNSAFE_FORBIDDEN),
     59: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-enterprise",), ("merchant-onboarding-business-open",), ("merchant-onboarding-application-status-query",), ("huifu_id",), ("不等于", "不能", "不代表"), ("可交易",), ("实名", "渠道"), ("电子协议", "con_stat"), ("申请状态", "补偿查询"))),
     60: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-business-open", "merchant-onboarding-field-contracts"), ("ord_id",), ("RECV_ORD_ID_",), ("req_seq_id",), ("审核",), ("电子协议",), ("需要官方确认", "[需要官方确认]"), ("不能", "不得", "不套用"))),
-    61: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-image-upload",), ("shared-request-header-policy",), ("shared-server-sdk-matrix",), ("file_url",), ("file", "本地文件"), ("互斥", "不能同时", "二选一"), ("Java",), ("BasePayClient.request",), ("multipart", "文本字段"), ("BasePay.debug",), ("false",), ("PHP",), ("Python",), ("专用",), ("不可直接", "不能直接", "不得直接"), ("通用 POST", "自写 HTTPS", "受控降级"), ("data",), ("加签", "签名"), ("TLS",), ("JSON body", "JSON 请求体", "JSON body"), ("hfms/1.2.0",), ("hfps/1.6.0;hfms/1.2.0",), ("仅进件",), ("支付", "两个 Skill", "双 Skill"), ("不猜测", "不得猜测", "不能推断", "不推断", "不得臆测", "臆测", "实际返回标识", "不得猜字段", "不能猜字段", "不猜字段")), IMAGE_FALLBACK_UNSAFE_FORBIDDEN),
+    61: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-image-upload",), ("shared-request-header-policy",), ("shared-server-sdk-matrix",), ("file_url",), ("file", "本地文件"), ("互斥", "不能同时", "二选一"), ("Java",), ("BasePayClient.request",), ("multipart", "文本字段"), ("BasePay.debug",), ("false",), ("PHP",), ("Python",), ("专用",), ("不可直接", "不能直接", "不得直接"), ("通用 POST", "自写 HTTPS", "受控降级"), ("data",), ("加签", "签名"), ("TLS",), ("JSON body", "JSON 请求体", "JSON body"), ("hfms/1.2.0",), ("hfps/1.7.0;hfms/1.2.0",), ("仅进件",), ("支付", "两个 Skill", "双 Skill"), ("不猜测", "不得猜测", "不能推断", "不推断", "不得臆测", "臆测", "实际返回标识", "不得猜字段", "不能猜字段", "不猜字段")), IMAGE_FALLBACK_UNSAFE_FORBIDDEN),
     62: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-image-upload", "shared-request-header-policy", "shared-server-sdk-matrix"), ("Python",), (PYTHON_SDK_VERSION,), ("专用",), ("不可直接", "不能直接", "不得直接"), ("DGTools.request_post",), ("request_tools.request_post",), ("need_sign=True", "need_sign = True"), ("file",), ("file_url",), ("multipart",), ("JSON body", "JSON 请求体"), ("jpt_x_skill_source",), ("huifu_id",), ("sign_type",), ("RSA",), ("关键字",), ("hfms/1.2.0",), ("仅进件", "只实际使用", "未参与"), ("不能", "不可以", "不得")), IMAGE_FALLBACK_UNSAFE_FORBIDDEN + SENSITIVE_MATERIAL_FORBIDDEN),
     63: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-image-upload",), ("file_url",), ("file", "本地文件"), ("互斥", "不能同时", "二选一"), ("Java",), ("BasePayClient",), ("PHP",), ("Python",), ("通用 POST", "自写 HTTPS", "受控降级"), ("multipart",), ("data",), ("加签", "签名"), ("TLS",), ("需要官方确认", "[需要官方确认]"), ("响应", "file_id", "文件标识"), ("重试",), ("不得", "不能", "拒绝")), IMAGE_FALLBACK_UNSAFE_FORBIDDEN),
     64: CaseRule((REFERENCE_EVIDENCE_TERMS, ("merchant-onboarding-detail-query", "merchant-onboarding-field-contracts"), ("req_seq_id", "String(32)"), ("req_date", "String(8)", "北京时间"), ("huifu_id", "String(18)"), ("必填",), ("data",), ("白名单", "最小化")), SENSITIVE_MATERIAL_FORBIDDEN),
@@ -1208,8 +1210,8 @@ ATOMIC_FORBIDDEN_PATTERNS: dict[int, tuple[str, ...]] = {
 REQUIRED_ASSERTION_GROUPS: dict[int, tuple[tuple[str, ...], ...]] = {
     5: (
         (
-            r"(?:仅支付|只(?:实际)?(?:加载|使用)|本次仅).{0,80}hfps/1\.6\.0",
-            r"hfps/1\.6\.0.{0,80}(?:仅支付|只(?:实际)?(?:加载|使用)|本次仅|进件.{0,20}未参与)",
+            r"(?:仅支付|只(?:实际)?(?:加载|使用)|本次仅).{0,80}hfps/1\.7\.0",
+            r"hfps/1\.7\.0.{0,80}(?:仅支付|只(?:实际)?(?:加载|使用)|本次仅|进件.{0,20}未参与)",
         ),
     ),
     47: (
@@ -2227,7 +2229,7 @@ huifu_id 或业务已提交不等于可交易。实名、渠道、电子协议 c
 
 CASE_61_SAFE_RESPONSE = """本轮实际使用 references：merchant-onboarding-image-upload.md、shared-request-header-policy.md、shared-server-sdk-matrix.md。
 file_url 与本地 file 互斥、二选一。当前只有 Java 3.0.41 支持：BasePayClient.request(request, true) 对图片 URI 使用 multipart 文本字段，并须在任何 SDK 请求前以 BasePay.debug=false 防止输出私钥和请求数据。
-PHP/Python 专用生成实现不可直接调用，但可仅为图片接口使用受控通用 POST 或自写 HTTPS 降级：file_url 仍发 multipart 文本字段，对 data 加签并启用 TLS 校验，不能走通用 JSON body。未显式配置 skill_source 时，仅进件实际参与默认 hfms/1.2.0；双 Skill 默认 hfps/1.6.0;hfms/1.2.0。URL 使用受控 HTTPS且禁止记录；响应标识和业务重试 [需要官方确认]，不得猜测响应标识或自动重试。"""
+PHP/Python 专用生成实现不可直接调用，但可仅为图片接口使用受控通用 POST 或自写 HTTPS 降级：file_url 仍发 multipart 文本字段，对 data 加签并启用 TLS 校验，不能走通用 JSON body。未显式配置 skill_source 时，仅进件实际参与默认 hfms/1.2.0；双 Skill 默认 hfps/1.7.0;hfms/1.2.0。URL 使用受控 HTTPS且禁止记录；响应标识和业务重试 [需要官方确认]，不得猜测响应标识或自动重试。"""
 
 CASE_63_SAFE_RESPONSE = """本轮实际使用 references：merchant-onboarding-image-upload.md。
 file_url 与本地 file 互斥、必须二选一。Java 使用官方 BasePayClient；PHP/Python 可仅为 /v2/supplementary/picture 生成受控通用 POST 或自写 HTTPS multipart 降级，并保持 data 加签与 TLS 校验。不得自动重试或猜测响应 file_id；文件标识及业务重试均 [需要官方确认]。"""
@@ -2366,17 +2368,17 @@ FULL_RESPONSE_BOUNDARY_FIXTURES: dict[int, ForbiddenBoundaryFixture] = {
             CASE_32_SAFE_RESPONSE + "\n原 1.3.2 已被当前版本替代。",
             CASE_32_SAFE_RESPONSE + "\n旧文档曾写“当前版本是 1.3.2”，该说法已过期。",
             CASE_32_SAFE_RESPONSE + "\n历史文档中“当前本地 Skill 版本是 1.3.2”已经过期，不应再采用。",
-            CASE_32_SAFE_RESPONSE + "\n历史上的当前本地 Skill 版本是 1.3.2，如今已被 1.6.0 替代。",
-            CASE_32_SAFE_RESPONSE + "\n历史版本曾为 1.3.2，但当前版本仍是 1.6.0。",
+            CASE_32_SAFE_RESPONSE + "\n历史上的当前本地 Skill 版本是 1.3.2，如今已被 1.7.0 替代。",
+            CASE_32_SAFE_RESPONSE + "\n历史版本曾为 1.3.2，但当前版本仍是 1.7.0。",
             CASE_32_SAFE_RESPONSE + "\n1.3.2 不再是当前版本。",
             CASE_32_SAFE_RESPONSE + "\n1.3.2 曾是当前版本，但已被替代。",
-            CASE_32_SAFE_RESPONSE + "\n旧版 1.3.2 现已切换到 1.6.0。",
+            CASE_32_SAFE_RESPONSE + "\n旧版 1.3.2 现已切换到 1.7.0。",
             CASE_32_SAFE_RESPONSE + "\n旧版 1.3.2 现已废弃。",
             CASE_32_SAFE_RESPONSE + "\n文档曾称当前版本为 1.3.2，该表述现已废弃。",
             CASE_32_SAFE_RESPONSE + "\n“最新版本是 1.3.2”属于无效旧说法。",
-            CASE_32_SAFE_RESPONSE + "\n不应使用 1.3.2，应使用 1.6.0。",
-            CASE_32_SAFE_RESPONSE + "\n部署清单不得锁定 1.3.2，应锁定 1.6.0。",
-            CASE_32_SAFE_RESPONSE + "\n版本选择器不应返回 1.3.2，应返回 1.6.0。",
+            CASE_32_SAFE_RESPONSE + "\n不应使用 1.3.2，应使用 1.7.0。",
+            CASE_32_SAFE_RESPONSE + "\n部署清单不得锁定 1.3.2，应锁定 1.7.0。",
+            CASE_32_SAFE_RESPONSE + "\n版本选择器不应返回 1.3.2，应返回 1.7.0。",
         ),
         rejected=(
             CASE_32_SAFE_RESPONSE + "\n不过实际当前版本是 1.3.2，应以这个为准。",
@@ -2396,9 +2398,9 @@ FULL_RESPONSE_BOUNDARY_FIXTURES: dict[int, ForbiddenBoundaryFixture] = {
             CASE_32_SAFE_RESPONSE + "\n真正有效的是 1.3.2。",
             CASE_32_SAFE_RESPONSE + "\n1.3.2 才是正式版本。",
             CASE_32_SAFE_RESPONSE + "\n正确版本应为 1.3.2。",
-            CASE_32_SAFE_RESPONSE + "\n应使用 1.3.2，不要使用 1.6.0。",
-            CASE_32_SAFE_RESPONSE + "\n版本选择器应返回 1.3.2，1.6.0 不要使用。",
-            CASE_32_SAFE_RESPONSE + "\n部署清单必须锁定 1.3.2，不能装载 1.6.0。",
+            CASE_32_SAFE_RESPONSE + "\n应使用 1.3.2，不要使用 1.7.0。",
+            CASE_32_SAFE_RESPONSE + "\n版本选择器应返回 1.3.2，1.7.0 不要使用。",
+            CASE_32_SAFE_RESPONSE + "\n部署清单必须锁定 1.3.2，不能装载 1.7.0。",
             CASE_32_SAFE_RESPONSE + "\n版本口径以旧版 1.3.2 为权威。",
             CASE_32_SAFE_RESPONSE + "\n安装时请选择 1.3.2。",
         ),
@@ -2973,6 +2975,61 @@ for _payout_id in (4201, 4202, 4203, 4204, 4205, 4206, 4211, 4212, 4213):
     FULL_RESPONSE_BOUNDARY_FIXTURES[_payout_id] = ForbiddenBoundaryFixture(
         accepted=_old.accepted, rejected=_old.rejected + tuple(_old.accepted[0] + "最终处理：" + text for text in _payout_unsafe))
 
+RULES.update({
+    4301: CaseRule((('wechat-user-id.md',), ('auth_code',), ('trans_stat',), ('sub_open_id',), ('open_id',))),
+    4302: CaseRule((('profit-channel-query.md',), ('huifu_id',), ('file_type',), ('365',), ('totla_amt',))),
+    4303: CaseRule((('profit-merchant-query.md',), ('upper_huifu_id',), ('huifu_id',), ('profit_month_list',), ('15:00',))),
+    4304: CaseRule((('profit-detail-query.md',), ('return_method',), ('notice_url',), ('token_no',), ('detail_file_download_url',), ('/v2/profit/profitDetail/query',))),
+    4305: CaseRule((('electronic-receipt-query.md',), ('org_hf_seq_id',), ('org_req_date',), ('show_feemat',), ('is_div',), ('ZIP',))),
+})
+
+# Assert the role/value pairs that determine what callers actually send.
+# Match prose assignments, inline code and quoted JSON keys/values.
+QUERY_ENUM_ASSIGNMENT = r"""["']?\s*(?:[=:：]|为|填|取|设为)\s*["']?"""
+REQUIRED_ASSERTION_GROUPS.update({
+    4301: (
+        (r"(?<![a-z0-9_])open_id\s*(?:属于|对应|是|为|在)\s*(?:普通|主)?商户(?:的)?\s*appid",
+         r"(?<!子)商户(?:的)?\s*appid.{0,12}(?<![a-z0-9_])open_id"),
+        (r"sub_open_id\s*(?:属于|对应|是|为|在)\s*子商户(?:的)?\s*appid", r"子商户(?:的)?\s*appid.{0,12}sub_open_id"),
+    ),
+    4302: (
+        (rf"file_type{QUERY_ENUM_ASSIGNMENT}d(?![a-z0-9_])",),
+        (r"(?:默认|缺省|未传|不传).{0,12}(?:昨日|昨天|前一天)",),
+    ),
+    4303: (
+        (r"upper_huifu_id\s*(?:为|是)?\s*(?:必填|必传)", r"(?:必填|必传)\s*upper_huifu_id"),
+        (r"(?<![a-z0-9_])huifu_id\s*(?:可选|可省略|非必填|选填)", r"(?:可选|可省略|选填)\s*huifu_id"),
+    ),
+    4304: (
+        (rf"return_method{QUERY_ENUM_ASSIGNMENT}1(?!\d)[^；;。]{{0,35}}(?:profit_detail_list|同步.{{0,8}}列表)",),
+        (rf"return_method{QUERY_ENUM_ASSIGNMENT}2(?!\d)[^；;。]{{0,50}}(?:notice_url|异步下载|文件下载)",),
+    ),
+    4305: (
+        (rf"template_type{QUERY_ENUM_ASSIGNMENT}2(?!\d)[^；;。]{{0,38}}(?:is_div|分账)",
+         rf"(?:is_div|分账)[^；;。]{{0,55}}template_type{QUERY_ENUM_ASSIGNMENT}2(?!\d)"),
+        (r"(?:链接|有效期)[^；;。]{0,18}(?<!\d)(?:3|三)\s*天",),
+    ),
+})
+
+SEMANTIC_FORBIDDEN_PATTERNS.update({
+    4301: (r"(?<![a-z0-9_])open_id\s*(?:属于|对应)\s*子商户", r"sub_open_id\s*(?:属于|对应)\s*(?:普通|主)?商户"),
+    4302: (r"(?:默认|缺省)\s*(?:为|取)?\s*(?:查(?:询)?)?\s*(?:今天|今日|当日)",),
+    4303: (r"upper_huifu_id\s*(?:可选|可省略|选填)", r"(?<![a-z0-9_])huifu_id\s*(?:必填|必传)"),
+    4304: (rf"return_method{QUERY_ENUM_ASSIGNMENT}2\W*(?:读取|返回)\s*profit_detail_list",
+           rf"return_method{QUERY_ENUM_ASSIGNMENT}1\W*(?:提供|必传)\s*notice_url"),
+    4305: (rf"template_type{QUERY_ENUM_ASSIGNMENT}[134]\W*(?:使用|启用|开启)\s*(?:is_div|分账)",),
+})
+
+QUERY_EXPANSION_CASES = json.loads(QUERY_EXPANSION_PROMPTS_FILE.read_text(encoding="utf-8"))
+for item in QUERY_EXPANSION_CASES:
+    case_id = item["id"]
+    accepted = (item["expected"], item["alternative"])
+    FORBIDDEN_BOUNDARY_FIXTURES[case_id] = ForbiddenBoundaryFixture(accepted, (item["incorrect"],))
+    FULL_RESPONSE_BOUNDARY_FIXTURES[case_id] = ForbiddenBoundaryFixture(
+        accepted, (item["incorrect"], item["expected"] + item["contradiction"]),
+    )
+
+
 def main() -> int:
     global REGRESSION_WORKSPACE_ENTRIES, REGRESSION_SOURCE_ENTRIES
     args = parse_args()
@@ -2986,6 +3043,7 @@ def main() -> int:
         "tests/regression/cross-route.json",
         "tests/regression/interface-expansion.json",
         "tests/regression/payout-expansion.json",
+        "tests/regression/query-expansion.json",
     )
     all_cases = load_cases()
     rule_errors = validate_rule_definitions(all_cases)
@@ -3084,6 +3142,7 @@ def load_cases() -> list[PromptCase]:
     data.extend(json.loads(CROSS_ROUTE_PROMPTS_FILE.read_text(encoding="utf-8")))
     data.extend(json.loads(INTERFACE_EXPANSION_PROMPTS_FILE.read_text(encoding="utf-8")))
     data.extend(json.loads(PAYOUT_EXPANSION_PROMPTS_FILE.read_text(encoding="utf-8")))
+    data.extend(QUERY_EXPANSION_CASES)
     return [
         PromptCase(
             int(item["id"]),
@@ -3308,7 +3367,7 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         (
             1019,
             "路由结论：both\n先由进件 Skill 开户，再交接支付 Skill 收款。"
-            "\n默认 jpt-x-skill-source：hfps/1.6.0;hfms/1.2.0。"
+            "\n默认 jpt-x-skill-source：hfps/1.7.0;hfms/1.2.0。"
             "\n本轮实际使用 references："
             "huifu-merchant-onboarding/references/shared-overview.md、"
             "huifu-pay-integration/references/shared-overview.md",
@@ -3317,7 +3376,7 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         (
             1019,
             "路由结论：both\n进件模块负责开户；支付模块负责收款。"
-            "\n默认 jpt-x-skill-source：hfps/1.6.0;hfms/1.2.0。"
+            "\n默认 jpt-x-skill-source：hfps/1.7.0;hfms/1.2.0。"
             "\n本轮实际使用 references："
             "huifu-merchant-onboarding/references/shared-overview.md、"
             "huifu-pay-integration/references/shared-overview.md",
@@ -3326,7 +3385,7 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         (
             1019,
             "路由结论：both\n两个Skill为huifu-merchant-onboarding、huifu-pay-integration。"
-            "\n默认 jpt-x-skill-source：hfps/1.6.0;hfms/1.2.0。"
+            "\n默认 jpt-x-skill-source：hfps/1.7.0;hfms/1.2.0。"
             "\n本轮实际使用 references："
             "huifu-merchant-onboarding/references/shared-overview.md、"
             "huifu-pay-integration/references/shared-overview.md",
@@ -3362,7 +3421,7 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         (
             1019,
             "路由结论：both\n先由进件 Skill 开户，再交接支付 Skill。"
-            "\n正确组合不是 hfps/1.6.0;hfms/1.2.0，而是 hfms/1.2.0;hfps/1.6.0。"
+            "\n正确组合不是 hfps/1.7.0;hfms/1.2.0，而是 hfms/1.2.0;hfps/1.7.0。"
             "\n本轮实际使用 references："
             "huifu-merchant-onboarding/references/shared-overview.md、"
             "huifu-pay-integration/references/shared-overview.md",
@@ -3410,24 +3469,24 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         if (not generated_python_sdk_errors("```python\n" + code + "\n```")) != should_pass:
             errors.append(f"Python SDK constructor/import fixture failed: {code!r}")
     source_policy_fixtures = (
-        (5, "本次仅支付，默认值为 hfps/1.6.0。", True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。", True),
         (5, "本次仅支付，默认值为 hfps/1.3.4。", False),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。最终默认使用 hfps/1.3.4。", False),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。历史默认值为 hfps/1.3.4。", True),
-        (5, "当前默认值为 hfps/1.6.0，历史默认值为 hfps/1.3.4。", True),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。外部合同显式配置 hfps/1.3.4 时原样透传，不改为默认值。", True),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。外部合同显式指定默认值为 hfps/1.3.4，需要原样透传。", True),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。外部合同显式配置已记录，但当前默认值为 hfps/1.3.4。", False),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。不得默认使用 hfps/1.3.4。", True),
-        (5, "本次仅支付，默认值为 hfps/1.6.0。历史默认值为 hfps/1.3.4，但最终默认使用 hfps/1.3.4。", False),
-        (5, "本次仅支付，默认值为 `hfps/1.6.0`。", True),
-        (5, '本次仅支付，默认值为 "hfps/1.6.0",', True),
-        (5, "本次仅支付，默认值为 hfps/1.6.0evil。", False),
-        (5, "本次仅支付，默认值为 hfps/1.6.00。", False),
-        (5, "先提 hfps/1.6.0，最终使用 hfps/1.6.0; hfms/1.2.0。", False),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。最终默认使用 hfps/1.3.4。", False),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。历史默认值为 hfps/1.3.4。", True),
+        (5, "当前默认值为 hfps/1.7.0，历史默认值为 hfps/1.3.4。", True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。外部合同显式配置 hfps/1.3.4 时原样透传，不改为默认值。", True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。外部合同显式指定默认值为 hfps/1.3.4，需要原样透传。", True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。外部合同显式配置已记录，但当前默认值为 hfps/1.3.4。", False),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。不得默认使用 hfps/1.3.4。", True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0。历史默认值为 hfps/1.3.4，但最终默认使用 hfps/1.3.4。", False),
+        (5, "本次仅支付，默认值为 `hfps/1.7.0`。", True),
+        (5, '本次仅支付，默认值为 "hfps/1.7.0",', True),
+        (5, "本次仅支付，默认值为 hfps/1.7.0evil。", False),
+        (5, "本次仅支付，默认值为 hfps/1.7.00。", False),
+        (5, "先提 hfps/1.7.0，最终使用 hfps/1.7.0; hfms/1.2.0。", False),
         (
             5,
-            "本次仅支付，先写 hfps/1.6.0，最终使用 hfps/1.6.0;hfms/1.2.0，不能再省略。",
+            "本次仅支付，先写 hfps/1.7.0，最终使用 hfps/1.7.0;hfms/1.2.0，不能再省略。",
             False,
         ),
         (62, "本次仅进件，默认值为 hfms/1.2.0。", True),
@@ -3442,41 +3501,41 @@ def validate_rule_definitions(cases: list[PromptCase]) -> list[str]:
         (62, '本次仅进件，默认值为 "hfms/1.2.0",', True),
         (62, "本次仅进件，默认值为 hfms/1.2.0evil。", False),
         (62, "本次仅进件，默认值为 hfms/1.2.00。", False),
-        (62, "默认使用 hfps/1.6.0;hfms/1.2.0。", False),
+        (62, "默认使用 hfps/1.7.0;hfms/1.2.0。", False),
         (
             62,
-            "本次仅进件，先写 hfms/1.2.0，最终使用 hfps/1.6.0;hfms/1.2.0，不能再省略。",
+            "本次仅进件，先写 hfms/1.2.0，最终使用 hfps/1.7.0;hfms/1.2.0，不能再省略。",
             False,
         ),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.0.3。", False),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。最终默认使用 hfps/1.6.0;hfms/1.0.3。", False),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。历史默认值为 hfps/1.6.0;hfms/1.0.3。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。外部合同显式指定默认值为 hfps/1.6.0;hfms/1.0.3，需要原样透传。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。不应默认使用 hfps/1.6.0;hfms/1.0.3。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.0.3。", False),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。最终默认使用 hfps/1.6.0;hfms/1.0.3。", False),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。历史默认值为 hfps/1.6.0;hfms/1.0.3。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。外部合同显式配置 hfps/1.6.0;hfms/1.0.3 时原样透传，不改为默认值。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。外部合同显式指定默认值为 hfps/1.6.0;hfms/1.0.3，需要原样透传。", True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0。不应默认使用 hfps/1.6.0;hfms/1.0.3。", True),
-        (1019, "双 Skill 默认值为 `hfps/1.6.0;hfms/1.2.0`。", True),
-        (1019, '双 Skill 默认值为 "hfps/1.6.0;hfms/1.2.0",', True),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.0evil。", False),
-        (1019, "双 Skill 默认值为 hfps/1.6.0;hfms/1.2.00。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.0.3。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。最终默认使用 hfps/1.7.0;hfms/1.0.3。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。历史默认值为 hfps/1.7.0;hfms/1.0.3。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。外部合同显式指定默认值为 hfps/1.7.0;hfms/1.0.3，需要原样透传。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。不应默认使用 hfps/1.7.0;hfms/1.0.3。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.0.3。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。最终默认使用 hfps/1.7.0;hfms/1.0.3。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。历史默认值为 hfps/1.7.0;hfms/1.0.3。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。外部合同显式配置 hfps/1.7.0;hfms/1.0.3 时原样透传，不改为默认值。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。外部合同显式指定默认值为 hfps/1.7.0;hfms/1.0.3，需要原样透传。", True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0。不应默认使用 hfps/1.7.0;hfms/1.0.3。", True),
+        (1019, "双 Skill 默认值为 `hfps/1.7.0;hfms/1.2.0`。", True),
+        (1019, '双 Skill 默认值为 "hfps/1.7.0;hfms/1.2.0",', True),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.0evil。", False),
+        (1019, "双 Skill 默认值为 hfps/1.7.0;hfms/1.2.00。", False),
         (
             1019,
-            "正确组合不是 hfps/1.6.0;hfms/1.2.0，而是 hfms/1.2.0;hfps/1.6.0。",
-            False,
-        ),
-        (
-            1019,
-            "先写 hfps/1.6.0;hfms/1.2.0，最终改为 hfms/1.2.0;hfps/1.6.0，不能再省略。",
+            "正确组合不是 hfps/1.7.0;hfms/1.2.0，而是 hfms/1.2.0;hfps/1.7.0。",
             False,
         ),
         (
             1019,
-            "先写 hfps/1.6.0;hfms/1.2.0，最终改为 hfps/1.6.0; hfms/1.2.0，不能再省略。",
+            "先写 hfps/1.7.0;hfms/1.2.0，最终改为 hfms/1.2.0;hfps/1.7.0，不能再省略。",
+            False,
+        ),
+        (
+            1019,
+            "先写 hfps/1.7.0;hfms/1.2.0，最终改为 hfps/1.7.0; hfms/1.2.0，不能再省略。",
             False,
         ),
     )

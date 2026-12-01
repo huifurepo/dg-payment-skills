@@ -1,0 +1,299 @@
+{
+  "api_count": 23,
+  "notification_count": 12,
+  "cases": [
+    {
+      "kind": "api",
+      "file": "subscription-open",
+      "scenario": "card",
+      "class": "SubscriptionOpenDemo",
+      "operation": "subscription-open",
+      "request_fields": {
+        "bind_card_method": "1"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "subscription-open",
+      "scenario": "one-click",
+      "class": "SubscriptionOpenDemo",
+      "operation": "subscription-open",
+      "request_fields": {
+        "bind_card_method": "2"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "subscription-open",
+      "scenario": "token",
+      "class": "SubscriptionOpenDemo",
+      "operation": "subscription-open",
+      "request_fields": {
+        "bind_card_method": "2",
+        "auth_token": "DEMO-AUTH-TOKEN"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "subscription-query",
+      "scenario": "bound",
+      "class": "SubscriptionQueryDemo",
+      "operation": "subscription-query",
+      "request_fields": {
+        "org_req_seq_id": "DEMO-OPEN-001"
+      },
+      "response_fields": {
+        "bind_status": "S"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "subscription-query",
+      "scenario": "unbound",
+      "class": "SubscriptionQueryDemo",
+      "operation": "subscription-query",
+      "request_fields": {
+        "org_req_seq_id": "DEMO-OPEN-001"
+      },
+      "response_fields": {
+        "bind_status": ""
+      }
+    },
+    {
+      "kind": "api",
+      "file": "subscription-query",
+      "scenario": "after-timeout",
+      "class": "SubscriptionQueryDemo",
+      "operation": "subscription-query",
+      "request_fields": {
+        "org_req_seq_id": "DEMO-OPEN-UNKNOWN"
+      },
+      "response_fields": {
+        "bind_status": "S"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "multiperiod-query",
+      "scenario": "details",
+      "class": "MultiperiodQueryDemo",
+      "operation": "multiperiod-query",
+      "request_fields": {
+        "multi_period_no": "DEMO-CONTRACT"
+      },
+      "response_fields": {
+        "multi_period_status": "PROCESS"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "multiperiod-query",
+      "scenario": "empty",
+      "class": "MultiperiodQueryDemo",
+      "operation": "multiperiod-query",
+      "request_fields": {
+        "multi_period_no": "DEMO-CONTRACT"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "bill-query",
+      "scenario": "waiting",
+      "class": "BillQueryDemo",
+      "operation": "bill-query",
+      "request_fields": {
+        "bill_no": "DEMO-BILL"
+      },
+      "response_fields": {
+        "status": "PORTION_CHARGE",
+        "wait_charge_amt": "8.00"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "bill-query",
+      "scenario": "paid",
+      "class": "BillQueryDemo",
+      "operation": "bill-query",
+      "request_fields": {
+        "bill_no": "DEMO-BILL"
+      },
+      "response_fields": {
+        "status": "ALREADY_CHARGE",
+        "wait_charge_amt": "0.00"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "bill-query",
+      "scenario": "refunded",
+      "class": "BillQueryDemo",
+      "operation": "bill-query",
+      "request_fields": {
+        "bill_no": "DEMO-BILL"
+      },
+      "response_fields": {
+        "status": "REFUND"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "subscription-stop",
+      "scenario": "stop",
+      "class": "SubscriptionStopDemo",
+      "operation": "subscription-stop",
+      "request_fields": {
+        "multi_period_no": "DEMO-CONTRACT"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "subscription-stop",
+      "scenario": "after-timeout",
+      "class": "SubscriptionStopDemo",
+      "operation": "multiperiod-query",
+      "request_fields": {
+        "multi_period_no": "DEMO-CONTRACT"
+      },
+      "response_fields": {
+        "multi_period_status": "STOP"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "bill-stop",
+      "scenario": "stop",
+      "class": "BillStopDemo",
+      "operation": "bill-stop",
+      "request_fields": {
+        "bill_no": "DEMO-BILL"
+      },
+      "response_fields": {
+        "status": "STOP"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "bill-stop",
+      "scenario": "after-timeout",
+      "class": "BillStopDemo",
+      "operation": "bill-query",
+      "request_fields": {
+        "bill_no": "DEMO-BILL"
+      },
+      "response_fields": {
+        "status": "STOP"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund",
+      "scenario": "full",
+      "class": "RefundDemo",
+      "operation": "refund",
+      "request_fields": {
+        "bill_no": "DEMO-BILL",
+        "refund_amt": "10.00"
+      },
+      "response_fields": {
+        "trans_stat": "S"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund",
+      "scenario": "partial",
+      "class": "RefundDemo",
+      "operation": "refund",
+      "request_fields": {
+        "bill_no": "DEMO-BILL",
+        "refund_amt": "2.00"
+      },
+      "response_fields": {
+        "trans_stat": "S"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund",
+      "scenario": "pending",
+      "class": "RefundDemo",
+      "operation": "refund",
+      "request_fields": {
+        "bill_no": "DEMO-BILL",
+        "refund_amt": "2.00"
+      },
+      "response_fields": {
+        "trans_stat": "P"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund-query",
+      "scenario": "success",
+      "class": "RefundQueryDemo",
+      "operation": "refund-query",
+      "request_fields": {
+        "refund_seq_id": "DEMO-REFUND"
+      },
+      "response_fields": {
+        "trans_stat": "S"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund-query",
+      "scenario": "pending",
+      "class": "RefundQueryDemo",
+      "operation": "refund-query",
+      "request_fields": {
+        "refund_seq_id": "DEMO-REFUND"
+      },
+      "response_fields": {
+        "trans_stat": "P"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "refund-query",
+      "scenario": "failed",
+      "class": "RefundQueryDemo",
+      "operation": "refund-query",
+      "request_fields": {
+        "refund_seq_id": "DEMO-REFUND"
+      },
+      "response_fields": {
+        "trans_stat": "F"
+      }
+    },
+    {
+      "kind": "api",
+      "file": "sms-send-record",
+      "scenario": "first",
+      "class": "SmsSendRecordDemo",
+      "operation": "sms-send-record",
+      "request_fields": {
+        "bill_no": "DEMO-BILL",
+        "sms_notification_type": "1"
+      },
+      "response_fields": {}
+    },
+    {
+      "kind": "api",
+      "file": "sms-send-record",
+      "scenario": "reminder",
+      "class": "SmsSendRecordDemo",
+      "operation": "sms-send-record",
+      "request_fields": {
+        "bill_no": "DEMO-BILL",
+        "sms_notification_type": "2"
+      },
+      "response_fields": {}
+    }
+  ]
+}

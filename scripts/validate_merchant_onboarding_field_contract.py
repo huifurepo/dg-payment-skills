@@ -122,7 +122,7 @@ REQUIRED = {
         "按 String(JSON Array) 解码",
     ),
     "callbacks": ("reg_result_list[].business_stat", "zl_async_info.apply_state", "async.agreement.agreement_info_list.con_stat", "没有 `Array/jsonArray`", "ord_id:String(44)", "RECV_ORD_ID_", "[需要官方确认]", "逐业务通知外层包装待官方样本确认"),
-    "headers": ("jpt-x-skill-source: <skill_source>", "Java、PHP、Python SDK 主链路", "hfms/1.2.0", "hfps/1.6.0;hfms/1.2.0", "其他 SDK 内部请求头由 SDK 自行处理"),
+    "headers": ("jpt-x-skill-source: <skill_source>", "Java、PHP、Python SDK 主链路", "hfms/1.2.0", "hfps/1.7.0;hfms/1.2.0", "其他 SDK 内部请求头由 SDK 自行处理"),
     "same-leaf-paths": (
         "不得按叶字段名去重",
         "request.data.prov_id",
@@ -384,7 +384,7 @@ def main() -> int:
     for term in (
         "仅 `huifu-merchant-onboarding 1.2.0`",
         "`hfms/1.2.0`",
-        "`hfps/1.6.0;hfms/1.2.0`",
+        "`hfps/1.7.0;hfms/1.2.0`",
         "顺序固定为支付、进件",
         "英文分号且不加空格",
         "显式提供经确认的合同值时原样透传",
@@ -405,7 +405,7 @@ def main() -> int:
         "references/merchant-onboarding-complete-field-catalog.md",
         "references/merchant-onboarding-field-contracts.md",
         "`hfms/1.2.0`",
-        "`hfps/1.6.0;hfms/1.2.0`",
+        "`hfps/1.7.0;hfms/1.2.0`",
     ):
         if term not in skill_text:
             missing.append(f"SKILL.md: {term}")
@@ -602,7 +602,7 @@ def main() -> int:
                 "## 公共请求头",
                 "`jpt-x-skill-source: <skill_source>`",
                 "`hfms/1.2.0`",
-                "`hfps/1.6.0;hfms/1.2.0`",
+                "`hfps/1.7.0;hfms/1.2.0`",
             )
             if term not in page_text
         )

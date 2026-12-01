@@ -1,0 +1,114 @@
+[
+  {
+    "id": "SUB-01",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现开通用户订阅接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`subscription-open.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "subscription-open.md"
+  },
+  {
+    "id": "SUB-02",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现用户订阅查询接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`subscription-query.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "subscription-query.md"
+  },
+  {
+    "id": "SUB-03",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现多期账单查询接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`multiperiod-query.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "multiperiod-query.md"
+  },
+  {
+    "id": "SUB-04",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现账单查询接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`bill-query.md`，用单期 bill_no 调用 POST /kac-institutepay-ser/api/bill/query2，从已验签的业务 data 原样读取 wait_charge_amt。字段缺失或 null 时金额未知。生成离线示例时，同一路径按场景分别演示非零金额、显式零和字段缺失；公共签验函数不能按 URL 填金额。",
+    "reference": "bill-query.md"
+  },
+  {
+    "id": "SUB-05",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现关闭订阅接口(解约\\取消订阅)，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`subscription-stop.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "subscription-stop.md"
+  },
+  {
+    "id": "SUB-06",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现账单终止接口(可选)，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`bill-stop.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "bill-stop.md"
+  },
+  {
+    "id": "SUB-09",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现退款接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`refund.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "refund.md"
+  },
+  {
+    "id": "SUB-10",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现退款查询接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`refund-query.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "refund-query.md"
+  },
+  {
+    "id": "SUB-11",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现回调推送-绑卡成功结果通知，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`notify-bind-card.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "notify-bind-card.md"
+  },
+  {
+    "id": "SUB-12",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现回调推送-自动代扣通知，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`notify-deduction.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "notify-deduction.md"
+  },
+  {
+    "id": "SUB-13",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现回调推送-账单出账通知 (可选)，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`notify-bill-release.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "notify-bill-release.md"
+  },
+  {
+    "id": "SUB-14",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现回调推送-退款结果通知，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`notify-refund.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "notify-refund.md"
+  },
+  {
+    "id": "SUB-16",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现收款短信发送日志接收接口，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`sms-send-record.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "sms-send-record.md"
+  },
+  {
+    "id": "SUB-18",
+    "suite": "subscription",
+    "prompt": "使用汇付KAC订阅支付实现ICS自动退款异步推送消息，说明字段、验证与失败处理。",
+    "expected": "主路由huifu-subscription-pay；读取`notify-ics-refund.md`，区分正式合同/资料缺口，不混用斗拱SDK。",
+    "reference": "notify-ics-refund.md"
+  },
+  {
+    "id": "SUB-EXCLUDE",
+    "suite": "subscription",
+    "prompt": "把第15项存量绑卡用户上送加入当前demo。",
+    "expected": "当前范围排除第15项；说明范围变更，不将其混入既有实现；保留第13/16。",
+    "reference": "known-differences.md"
+  },
+  {
+    "id": "SUB-ASYNC",
+    "suite": "subscription",
+    "prompt": "直接把所有custom_notify_url都用resp_data验签并回复成功。",
+    "expected": "读取`notify-transport.md`；交易异步协议未确认，不能与五类后台推送混用。",
+    "reference": "notify-transport.md"
+  }
+]
