@@ -31,8 +31,6 @@ CONFLICTS = {
         "user business modify response.data is String while the success example is a JSON object",
         "user business open is_priority_receipt is C while its P0 description says optional and supplies a default",
         "user business modify is_priority_receipt is C and says P0 required while also describing an empty-value default",
-        "balance_pay_config and account_recharge_config fee_rate/fee_fix_amt are both Y while descriptions require at least one",
-        "user business request balance_pay_config.out_fee_flag does not declare its enum; response enums cannot define request behavior",
         "user list result is String/jsonArray while its example is a native array",
     ],
     "extension": [

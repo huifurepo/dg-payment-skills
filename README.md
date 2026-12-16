@@ -4,8 +4,8 @@
 
 | Skill | 版本 | 使用场景 |
 | --- | --- | --- |
-| `huifu-pay-integration` | `1.7.0` | 微信付款码用户标识、分润汇总与明细、电子回单、 出金、结算/DM额度查询、延时交易、账户余额与账务查询、余额支付、聚合支付、托管支付、checkout-js、下单、查单、关单、退款、对账、支付通知、本地沙箱和支付上线 |
-| `huifu-merchant-onboarding` | `1.2.0` | 企业/个人商户进件、用户开户、子账户开通/修改、电子合同、统一页面进件、下级权限及微信/支付宝 AT 管理 |
+| [huifu-pay-integration](huifu-pay-integration/SKILL.md) | `1.7.1` | 聚合支付、托管支付与 H5/PC 聚合跳转、余额支付、延时交易、checkout-js、下单、查单、关单、退款、对账、支付通知、微信付款码用户标识、分润汇总与明细、电子回单、出金、结算/DM 额度查询、账户余额与账务查询、本地沙箱和支付上线 |
+| [huifu-merchant-onboarding](huifu-merchant-onboarding/SKILL.md) | `1.2.1` | 企业/个人商户进件、运营媒介授权、用户开户与入驻、子账户开通/修改、电子合同、统一页面进件、下级权限及微信/支付宝 AT 管理 |
 | [huifu-subscription-pay](huifu-subscription-pay/SKILL.md) | `1.0.0` | KAC 订阅绑卡、合同与分期账单、短信日志、自动代扣和退款通知 |
 
 用户只需加载当前任务相关的 Skill。商户进件与分账/结算用户开户由进件 Skill 处理，余额与账务查询由支付 Skill 处理；同时涉及开户配置与支付或账务时组合加载两个 Skill。
@@ -23,20 +23,27 @@
 
 各 Skill 独立携带所需的 references。
 
+## 托管预下单文档勘误（2026-12-08）
+
+支付 1.7.1 同步 H5/PC、支付宝小程序及微信小程序请求表的编码说明。H5/PC 聚合跳转时，`app_data` 和 `miniapp_data` 分别编码一次，作为字符串放入业务 `data`。商户进件 1.2.1 的 36 页官方资料与上次相同。[复核记录](maintainer-contracts/interface-refresh-2026-12-07.md#12-月-8-日复核)
+
+## 支付与进件接口更新（2026-12-07）
+
+支付 1.7.1 新增 H5/PC 聚合跳转参数，覆盖 42 个接口、3,779 条字段路径。商户进件 1.2.1 同步运营媒介授权条件以及用户入驻、修改和查询字段，覆盖 36 个接口、3,532 条字段路径。[执行方案与验收](maintainer-contracts/interface-refresh-2026-12-07.md)
+
 ## 支付接口更新（2026-11-22）
 
 支付 1.7.0 增加五个查询接口，共覆盖 42 个 API、3,764 条字段路径。线上核对支付和进件原有的 93 份资料，原文字节全部相同。详见[实施规格](maintainer-contracts/payment-expansion-2026-11-22-spec.md)。
 
 ## KAC 订阅支付
 
-订阅 Skill 覆盖 9 个主动接口和 5 类后台推送。订阅开通、每期账单、退款和短信日志的接口字段及处理规则见 [订阅 Skill](huifu-subscription-pay/SKILL.md)。三种语言的示例可以独立运行，使用方法见 [Java Demo](demos/java-subscription-pay/README.md)、[PHP Demo](demos/php-subscription-pay/README.md) 和 [Python Demo](demos/python-subscription-pay/README.md)。
-
+订阅 Skill 覆盖 9 个主动接口和 5 类后台推送。安装步骤、接入准备和常见问题见[订阅支付使用指南](docs/official-docs/huifu-subscription-pay.md)。订阅开通、每期账单、退款和短信日志的接口字段及处理规则见 [订阅 Skill](huifu-subscription-pay/SKILL.md)。三种语言的示例可以独立运行，使用方法见 [Java Demo](demos/java-subscription-pay/README.md)、[PHP Demo](demos/php-subscription-pay/README.md) 和 [Python Demo](demos/python-subscription-pay/README.md)。
 
 ## 商户进件文档维护（2026-11-09，版本仍为1.2.0）
 
 重新比对商户Skill的36份官方文档：1份更新、35份未变。业务开通修改的 `jxf_conf_info.jxf_bank_pay_info.jxf_bank_info.sign_start_date` 正式长度由7修正为8，与8位日期示例一致；String、C及条件未变。接口与字段数量仍为36 API / 3,578路径；来源快照更新为11-09，SDK证据日期保持10-08，支付Skill文件不变。详见[本次维护记录](maintainer-contracts/onboarding-refresh-2026-11-09.md)。
 
-## 当前版本更新（2026-11-04）
+## 版本更新（2026-11-04）
 
 支付1.6.0新增主动取现、资金代发、出金交易查询、批量出金交易查询、结算记录查询、DM取现额度查询六接口，均按资金交易目的归支付Skill。进件1.2.0同步捷行付银行配置层级与微信企业码配置，开通/修改/详情按方向保留独立合同。支付覆盖37 API / 3,532字段路径，进件36 API / 3,578字段路径。
 
@@ -80,7 +87,7 @@ SDK沿用10-08核验版本；追加接口14个专属类的三语言入口和字�
 huifu-pay-integration/
 ├── SKILL.md
 ├── agents/openai.yaml
-└── references/                  # 支付专属，130 份
+└── references/                  # 支付专属，131 份
 
 huifu-merchant-onboarding/
 ├── SKILL.md
@@ -95,6 +102,7 @@ huifu-subscription-pay/
 maintainer-contracts/            # 仓库维护证据，不进入任何 Skill ZIP
 ├── payment-references.json
 ├── onboarding-references.json
+├── subscription-references.json
 ├── reference-migration-ledger.json
 ├── reference-transformation-review.json
 ├── merchant-onboarding-source-lock.json             # 2026-07-29 历史锁
@@ -125,7 +133,12 @@ tests/regression/
 ├── payment.json                 # 65 个支付主用例
 ├── onboarding.json              # 44 个商户进件主用例
 ├── user-onboarding.json         # 15 个用户开户、入驻、查询与维护用例
-└── cross-route.json             # 支付、商户进件与用户开户跨域路由用例
+├── cross-route.json             # 43 个跨域路由用例
+├── interface-expansion.json     # 9 个延时交易和账户管理用例
+├── payout-expansion.json        # 9 个出金和捷行付用例
+├── query-expansion.json         # 5 个支付查询用例
+├── subscription.json            # 16 个订阅支付用例
+└── subscription-cross-route.json # 4 个订阅跨域路由用例
 ```
 
 `skills-manifest.json` 登记各 Skill 的版本、目录、参考文件清单、回归套件和打包配置。
@@ -157,11 +170,11 @@ tests/regression/
 | --- | --- | ---: |
 | 企业商户进件 | `merchant-onboarding-enterprise.md` | 177 |
 | 个人商户进件 | `merchant-onboarding-individual.md` | 129 |
-| 商户业务开通 | `merchant-onboarding-business-open.md` | 460 |
+| 商户业务开通 | `merchant-onboarding-business-open.md` | 472 |
 | 图片上传 | `merchant-onboarding-image-upload.md` | 8 |
-| 商户详细信息查询 | `merchant-onboarding-detail-query.md` | 583 |
+| 商户详细信息查询 | `merchant-onboarding-detail-query.md` | 602 |
 | 申请单状态查询 | `merchant-onboarding-application-status-query.md` | 93 |
-| 商户业务开通修改 | `merchant-onboarding-business-open-modify.md` | 452 |
+| 商户业务开通修改 | `merchant-onboarding-business-open-modify.md` | 465 |
 | 商户基本信息修改 | `merchant-onboarding-basic-info-modify.md` | 199 |
 | 商户费率信息查询 | `merchant-onboarding-rate-query.md` | 35 |
 | 商户状态变更 | `merchant-onboarding-status-change.md` | 14 |
@@ -169,13 +182,13 @@ tests/regression/
 | 商户多费率配置 | `merchant-onboarding-multifee-config.md` | 27 |
 | 商户多费率配置查询 | `merchant-onboarding-multifee-query.md` | 17 |
 
-完整目录共 2,214 个节点，包括 1,276 个请求、758 个同步响应和 180 个通知节点。父对象、数组、类型、长度、Y/N/C、说明和来源 SHA 见：
+完整目录共 2,258 个节点，包括 1,301 个请求、777 个同步响应和 180 个通知节点。父对象、数组、类型、长度、Y/N/C、说明和来源 SHA 见：
 
 - `huifu-merchant-onboarding/references/merchant-onboarding-complete-field-catalog.md`
 - `huifu-merchant-onboarding/references/merchant-onboarding-field-contracts.md`
 - `huifu-merchant-onboarding/references/merchant-onboarding-external-resources.md`
 
-当前商户来源快照复审于 `2026-10-25`。十三接口合计2,214个节点；本轮商户详情新增5个业务开通状态。历史图片与状态合同继续保留。费率查询改原生Array<string>；企业补充结算卡Y与条件描述、支行号长度8与示例12仍有冲突。`upper_huifu_id`角色、门店照片和独立卡父路径不变；股东手机号继续保留，但详情不再声明股东cert_no：
+商户十三接口快照复审于 `2026-12-07`。业务开通和修改请求更新了运营媒介主体与授权材料的条件。企业商户进件与详情查询分别保留以下股东手机号字段。
 
 - `request.data.share_holder_info_list[].mobile_no`
 - `response.data.share_holder_info_list[].mobile_no`
@@ -195,15 +208,15 @@ tests/regression/
 | 个人用户开户 | `POST /v2/user/basicdata/indv` | 34 |
 | 企业用户基本信息修改 | `POST /v2/user/basicdata/ent/modify` | 37 |
 | 个人用户基本信息修改 | `POST /v2/user/basicdata/indv/modify` | 26 |
-| 用户业务入驻 | `POST /v2/user/busi/open` | 149 |
-| 用户业务入驻修改 | `POST /v2/user/busi/modify` | 151 |
+| 用户业务入驻 | `POST /v2/user/busi/open` | 133 |
+| 用户业务入驻修改 | `POST /v2/user/busi/modify` | 135 |
 | 非同名对公结算卡申请状态查询 | `POST /v2/user/apply/query` | 21 |
-| 用户信息查询 | `POST /v2/user/basicdata/query` | 166 |
+| 用户信息查询 | `POST /v2/user/basicdata/query` | 152 |
 | 用户列表查询 | `POST /v2/user/list/query` | 17 |
 
-用户子域完整目录共644个节点，包括345个请求、227个同步响应和72个通知节点。进件 Skill 在内部强制区分 `userHuifuId` 与 `merchantHuifuId`，不得因 wire 键同为 `huifu_id` 而复用 DTO。图片上传的 `data.huifu_id` 只支持直属商户号，不支持用户开户返回的用户号。
+用户子域完整目录共598个节点，包括313个请求、213个同步响应和72个通知节点。进件 Skill 在内部强制区分 `userHuifuId` 与 `merchantHuifuId`，不得因 wire 键同为 `huifu_id` 而复用 DTO。图片上传的 `data.huifu_id` 只支持直属商户号，不支持用户开户返回的用户号。
 
-当前九接口活动快照为 `2026-10-25`；本轮6页变化，新增33条路径与6项属性变化，补充开户sys_id关系注记。通知新增E/A/U/Z类型、协议列表和失败原因，account_info改为String(JSON Object)，agreement_info_list为String(JSON Array)；查询同名account_info仍为原生Object，必须按方向处理；双Y手续费与“至少一个”描述冲突仍保留。用户业务入驻及其修改是两个声明异步通知的接口。
+用户九接口复审于 `2026-12-07`。业务入驻及修改的请求按电子回单条件填写签约人。两者的升级通知仍可返回用户等级，详情查询保留用户等级和延迟交易配置。
 
 ## 进件扩展能力（同属商户进件 Skill）
 
@@ -254,7 +267,7 @@ tests/regression/
 - 用户业务入驻修改：<https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_ywrzxg.md>
 - 用户列表查询：<https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_yhlbcx.md>
 
-新增十二接口的官方地址及 SHA 见 `onboarding-extension-official-service-source-index.md`。原始字节和 SHA 锁保存在 `maintainer-contracts/official-sources/`、三个子域来源锁及当前 `merchant-onboarding-1.2.0-source-lock-2026-11-09.json`，不会进入 Skill ZIP。用户列出的交易分账明细查询仍归支付 Skill；本轮在线SHA保持一致，仍只由支付skill负责；支付1.5.0已新增延时交易四接口与账户查询三接口，本轮1.6.0再新增六个出金接口。
+十二个进件扩展接口的官方地址及文件摘要见[进件扩展来源索引](huifu-merchant-onboarding/references/onboarding-extension-official-service-source-index.md)。维护者可用[商户进件 1.2.1 来源锁](maintainer-contracts/merchant-onboarding-1.2.1-source-lock-2026-12-07.json)定位各子域来源锁和原始快照。交易分账明细查询、延时交易、账务查询及出金接口均由支付 Skill 提供。
 
 ## 安装与更新
 
@@ -286,11 +299,11 @@ Codex 会从仓库级 `.agents/skills/` 和用户级 `~/.agents/skills/` 发现 
 
 升级和回滚按 Skill 独立进行：
 
-- 支付 `1.7.0` 可以单独回滚到旧支付包。
-- 进件 `1.2.0` 可以整体回滚到 `1.0.4`、`1.0.3` 或更早包。
+- 支付 `1.7.1` 可以单独回滚到支付 `1.7.0`。
+- 进件 `1.2.1` 可以单独回滚到进件 `1.2.0`。
 - 旧 `1.3.2` 作为归档回退，不继续作为长期路由 Skill。
 
-`skill_source` 优先使用显式合同值。未配置时，支付使用 `hfps/1.7.0`；商户、用户和扩展接口均使用 `hfms/1.2.0`；两 Skill 同时参与时使用 `hfps/1.7.0;hfms/1.2.0`。
+`skill_source` 优先使用显式合同值。使用默认值时，仅支付使用 `hfps/1.7.1`，仅进件使用 `hfms/1.2.1`，两者同时参与时使用 `hfps/1.7.1;hfms/1.2.1`。
 
 ## 本地沙箱
 
@@ -320,10 +333,10 @@ powershell -ExecutionPolicy Bypass -File scripts\validate-skills.ps1
 - 订阅支付的 294 个业务字段、6 个公共字段、16 个订阅用例和 4 个跨域路由用例，以及 Java、PHP 和 Python Demo 测试。
 - 110 份旧 reference 的迁移守恒及原样移动 SHA。
 - 无跨 Skill 相对路径、无孤儿 reference。
-- 2,214 字段商户目录、十三份官方来源 SHA、历史刷新守恒和独立全属性比较。
-- 644 字段用户目录、九份官方来源 SHA 和独立双解析器全属性比较。
+- 2,258 字段商户目录、十三份官方来源 SHA、历史刷新守恒和独立全属性比较。
+- 598 字段用户目录、九份官方来源 SHA 和独立双解析器全属性比较。
 - 546 字段扩展目录、十二份官方来源 SHA、当前官方冲突、SDK 边界及组合发布锁校验。
-- 支付 44 页官方来源锁、24 个基础 API 的 3,096 条完整字段路径及独立全属性比较；交易分账明细查询按 String(JSON Array) 解码并锁定全部数组子路径。
+- 支付 44 页官方来源锁、24 个基础 API 的 3,111 条完整字段路径及独立全属性比较；交易分账明细查询按 String(JSON Array) 解码并锁定全部数组子路径。
 - 支付示例代码、字段保留、敏感信息扫描和三语言官方 SDK-first 门禁；仅图片 `/v2/supplementary/picture` 对 PHP/Python 开放受控通用 POST/自写 HTTPS 降级。
 - 新增九接口的368条字段与原始来源独立比较、八个专属SDK×三语言精确路由、Python序列化和覆盖行为离线探针。
 - 三个独立 Skill ZIP 的构建、文件白名单和内容 SHA。
@@ -369,7 +382,7 @@ python3 scripts/run_real_model_regression.py \
   --suite cross-route --load-mode all-skills --timeout 300
 ```
 
-当前共190个真实模型案例：支付83、商户进件49、用户开户15、跨域路由43。用户开户套件仍单独运行，但加载的是同一个 `huifu-merchant-onboarding` Skill；商户进件套件已纳入新增十二接口的逐接口场景。10-25已补九个延时/账户接口案例，本轮再补六个出金和三个捷行付案例、四个出金跨域路由案例；它们接入运行器与来源指纹，本轮仅执行规则及正反例自检。
+当前共190个真实模型案例：支付83、商户进件49、用户开户15、跨域路由43。支付和商户进件套件的计数包含三个扩展文件中的 23 个用例。用户开户套件单独运行，加载同一个 `huifu-merchant-onboarding` Skill。规则自检只验证用例定义和正反例，真实模型回归需单独执行。
 
 ## 打包
 

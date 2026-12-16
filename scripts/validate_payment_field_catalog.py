@@ -23,7 +23,7 @@ require_assertions_enabled()
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = PAYMENT_SOURCE_LOCK
 CATALOG = ROOT / "huifu-pay-integration/references/payment-complete-field-catalog.md"
-EXPECTED_TOTAL = 3096
+EXPECTED_TOTAL = 3111
 COMMON_RETURN_CODES_URL = (
     "https://paas.huifu.com/partners/api/doc/csfl/api_csfl_ywm.md"
 )
@@ -182,6 +182,7 @@ OUTER_NAME_UNKNOWN_SURFACES = {
 }
 SOURCE_CONFIRMED_STRING_PATHS = {
     ("aggregation-create", "request.data.terminal_device_data"),
+    ("hosting-h5", "response.data.aggr_pre_order_data.miniapp_data"),
 }
 
 
@@ -488,12 +489,22 @@ def validate_decoding_fixtures(actual: dict) -> None:
         return values
 
     fixtures = (
+        (("H5/PC预下单", "请求 data", "request.data.miniapp_data.need_scheme"),
+         {"need_scheme": "N"}, ["N"]),
+        (("H5/PC预下单", "请求 data", "request.data.app_data.app_schema"),
+         {"app_schema": "merchant%3A%2F%2Freturn"}, ["merchant%3A%2F%2Freturn"]),
+        (("支付宝小程序预下单", "请求 data", "request.data.app_data.appid"),
+         {"appid": "example-app"}, ["example-app"]),
+        (("微信小程序预下单", "请求 data", "request.data.split_pay_data.fq_mer_discount_flag"),
+         {"fq_mer_discount_flag": "Y"}, ["Y"]),
         (("托管交易查询", "同步响应 data", "response.data.unionpay_response.coupon_info[].spnsr_id"),
          {"coupon_info": json.dumps([{"spnsr_id": "00010000"}])}, ["00010000"]),
         (("托管交易退款查询", "同步响应 data", "response.data.unionpay_response.coupon_info[].offstAmt"),
          {"coupon_info": json.dumps([{"offstAmt": "1.00"}])}, ["1.00"]),
         (("H5/PC预下单", "支付异步 resp_data", "async.resp_data.fee_formula_infos[].fee_sign"),
          {"fee_formula_infos": json.dumps([{"fee_sign": "fixture-fee"}])}, ["fixture-fee"]),
+        (("H5/PC预下单", "同步响应 data", "response.data.aggr_pre_order_data.miniapp_data.scheme_code"),
+         {"miniapp_data": json.dumps({"scheme_code": ""})}, [""]),
         (("H5/PC预下单", "支付异步 resp_data", "async.resp_data.unionpay_response.coupon_info.spnsr_id"),
          {"unionpay_response": {"coupon_info": {"spnsr_id": "00010000"}}}, ["00010000"]),
         (("拆单支付订单查询", "同步响应 data", "response.data.trans_list[].wx_response.cash_fee"),
@@ -559,7 +570,7 @@ def main() -> int:
     assert "参见图片说明" in catalog_text
     assert catalog_text.count(
         "https://cloudpnrcdn.oss-cn-shanghai.aliyuncs.com/opps/imgs/hosting/"
-    ) == 3
+    ) == 4
     assert "](" + "https://paas.huifu.com/partners/api/doc/cpjs/[官网示例图片已省略]" not in catalog_text
 
     create = "聚合支付下单"

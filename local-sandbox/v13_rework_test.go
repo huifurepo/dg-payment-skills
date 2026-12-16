@@ -846,8 +846,7 @@ func TestV13Item4AggregationRefundQueryDateValidation(t *testing.T) {
 }
 
 func TestV13Item5KacFinishedContractAppendBill(t *testing.T) {
-	app := newTestApp(t)
-	app.notifyRetryDelay = 0
+	app := newSubscriptionAppAtFirstRelease(t)
 	gw := app.gatewayHandler()
 	ctrl := app.controlHandler()
 	srv, _, _, _ := v13StartNotifyReceiver(t, app)
@@ -1018,8 +1017,7 @@ func TestV13Item5KacFinishedContractAppendBill(t *testing.T) {
 }
 
 func TestV13Item6KacInPreRefundReplayImmutability(t *testing.T) {
-	app := newTestApp(t)
-	app.notifyRetryDelay = 0
+	app := newSubscriptionAppAtFirstRelease(t)
 	gw := app.gatewayHandler()
 	ctrl := app.controlHandler()
 	srv, mu, notes, raws := v13StartNotifyReceiver(t, app)
@@ -1045,9 +1043,11 @@ func TestV13Item6KacInPreRefundReplayImmutability(t *testing.T) {
 		"sms_notification_type": "1", "status": "S", "msg_body": "提醒",
 		"user_mobile_rsa": encryptKACRSA(t, app.creds.GatewayPublic, "13800000000"),
 	}, nil, false)
-	v13PostAdmin(t, app, ctrl, "/__admin/subscription/deliver", map[string]any{
+	if status, reply := v13PostAdmin(t, app, ctrl, "/__admin/subscription/deliver", map[string]any{
 		"msg_type": "AutomaticDeduction", "bill_no": bill, "amount": "10.00", "req_seq_id": "V13-KRF-DED",
-	})
+	}); status != http.StatusOK {
+		t.Fatalf("deduction before refund failed: %d %+v", status, reply)
+	}
 
 	// 1. Active refund settled via refund/query -> auto InPreRefund -> cross-second duplicate:true replay
 	kr := postGatewayKAC(t, app, gw, "/kac-institutepay-ser/api/refund", map[string]any{

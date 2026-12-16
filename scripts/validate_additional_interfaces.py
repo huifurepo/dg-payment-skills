@@ -275,6 +275,7 @@ def main():
                                 ('response.data.profit_detail_list[].console_pay_types', 'String')]:
         assert detail[path][3:6] == (expected_type, '8', 'N') and '26-签约支付' in detail[path][-1]
     assert detail['response.data.token_no'][3:6] == ('String', '32', 'N')
+    assert detail['response.data.profit_detail_list[].profit_rate'][3:6] == ('String', '4', 'N')
     assert detail['async.token_no'][3:6] == ('String', '32', 'Y')
     assert detail['async.detail_file_download_url'][3:6] == ('String', '512', 'Y')
     assert all_expected['电子回单查询', 'request.data.show_feemat'][5] == 'C'

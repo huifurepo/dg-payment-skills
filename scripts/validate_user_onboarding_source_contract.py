@@ -593,8 +593,6 @@ def validate_official_undefined_fields(
     expected_descriptions = {
         ("用户业务入驻修改", "async.data"),
         ("用户信息查询", "response.data.account_info"),
-        ("用户信息查询", "response.data.account_recharge_config.transfer_flag_name"),
-        ("用户信息查询", "response.data.account_recharge_config.transfer_flag_no"),
     }
     expected_lengths: set[tuple[str, str]] = set()
     assert blank_descriptions == expected_descriptions, (
@@ -611,32 +609,37 @@ def validate_official_undefined_fields(
 
 
 def validate_current_account_level_contract(records: dict[RecordKey, RecordValue]) -> None:
-    """Pin direction-specific LV3 wire types and the new requiredness conflict."""
+    """Keep writable configuration separate from query and notification fields."""
     fields = {(title, path): value for (title, _surface, path), value in records.items()}
+    removed_configs = {"balance_pay_config", "account_recharge_config"}
     for title in ("用户业务入驻", "用户业务入驻修改"):
-        level = fields[title, "request.data.account_level"]
-        assert level[2:5] == ("String", "6", "N")
-        assert "LV1/LV2/LV3" in level[5] and "默认LV1" in level[5]
-        for config in ("balance_pay_config", "account_recharge_config", "delay_pay_config"):
-            request = fields[title, f"request.data.{config}"]
-            response = fields["用户信息查询", f"response.data.{config}"]
-            assert request[2] == "String" and "jsonObject" in request[5] and "LV3" in request[5]
-            assert response[2] == "Object", f"query {config} must not inherit request string encoding"
-        for config in ("balance_pay_config", "account_recharge_config"):
-            for fee in ("fee_rate", "fee_fix_amt"):
-                field = fields[title, f"request.data.{config}.{fee}"]
-                assert field[2:5] == ("String", "9", "Y")
-                assert "不能同时为空" in field[5], "preserve Y-versus-either fee condition conflict"
-        out_fee = fields[title, "request.data.balance_pay_config.out_fee_flag"]
-        assert out_fee[5] == "是否交易手续费外扣", "request enum must not be borrowed from query"
+        request_fields = {
+            path.split(".")[2] for page, path in fields
+            if page == title and path.startswith("request.data.")
+        }
+        assert not request_fields & (removed_configs | {"account_level", "delay_pay_config"}), title
+        assert fields[title, "request.data.delay_flag"][2:5] == ("String", "1", "N")
+        signer = fields[title, "request.data.sign_user_info"]
+        assert signer[2] == "String" and signer[4] == "C"
+        assert "电子回单配置开关为开通时必填" in signer[5] and "LV3" not in signer[5]
+        assert fields[title, "request.data.elec_receipt_config.switch_state"][2:5] == ("String", "1", "Y")
+        assert fields[title, "async.data.account_info.account_level"][2:5] == ("String", "6", "N")
         assert fields[title, "async.data.account_info"][2] == "String"
         assert "jsonObject" in fields[title, "async.data.account_info"][5]
         assert fields[title, "async.data.account_info.fail_msg"][2:5] == ("String", "256", "N")
         assert all(token in fields[title, "async.data.notify_type"][5] for token in ("E:", "A:", "U：", "Z："))
-        assert fields[title, "request.data.account_recharge_config.out_fee_huifu_id"][2:5] == ("String", "18", "C")
-        assert fields[title, "request.data.account_recharge_config.out_fee_acct_id"][2:5] == ("String", "16", "C")
         assert fields[title, "async.data.account_info.face_url"][2:5] == ("String", "512", "N")
         assert fields[title, "async.data.account_info.verify_ord_id"][2:5] == ("String", "32", "N")
+    response_fields = {
+        path.split(".")[2] for page, path in fields
+        if page == "用户信息查询" and path.startswith("response.data.")
+    }
+    assert not response_fields & removed_configs, "user details still declare removed configurations"
+    for name in ("account_info", "delay_pay_config"):
+        value = fields["用户信息查询", f"response.data.{name}"]
+        assert value[2] == "Object" and value[4] == "N", name
+    assert fields["用户信息查询", "response.data.account_info.account_level"][2:5] == ("String", "6", "N")
+    assert fields["用户信息查询", "response.data.delay_pay_config.switch_state"][2:5] == ("String", "1", "N")
     assert fields["企业用户开户", "request.data.ent_type"][4] == "Y"
 
 
@@ -1123,14 +1126,14 @@ def main() -> int:
         for name in ("parent", "leaf")
     }
     assert lock["totals"] == {
-        "fields": 644,
-        "request": 345,
-        "response": 227,
+        "fields": 598,
+        "request": 313,
+        "response": 213,
         "callback": 72,
-        "parent": 78,
-        "leaf": 566,
+        "parent": 70,
+        "leaf": 528,
         "root_tables": 40,
-        "extend_tables": 58,
+        "extend_tables": 50,
     }, "current user source lock totals changed"
     assert len(actual) == lock["totals"]["fields"]
     assert direction_counts == {

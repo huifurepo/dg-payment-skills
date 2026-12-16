@@ -35,14 +35,14 @@ def validate(root):
     public = pair.public_key().export_key().decode()
     DGClient.mer_config = MerConfig(private_key=private, public_key=public,
                                   sys_id='offline-system', product_id='offline-product',
-                                  sign_type='RSA', jpt_x_skill_source='hfps/1.7.0')
+                                  sign_type='RSA', jpt_x_skill_source='hfps/1.7.1')
     captured = []
 
     def final_body(files=None):
         assert files is None
         headers, body = ApiRequest._build_request_info(ApiRequest.request_url, ApiRequest.request_params, None)
         assert isinstance(body['data'], dict), 'SDK envelope data must remain an object'
-        assert headers['jpt-x-skill-source'] == 'hfps/1.7.0'
+        assert headers['jpt-x-skill-source'] == 'hfps/1.7.1'
         assert headers['jpt-x-skill-huifu_id'] == body['data'].get('huifu_id', '')
         assert headers['Content-Type'] == 'application/json;charset=utf-8'
         assert headers['signType'] == 'RSA' and headers['jpt-sdk_version'] == 'python_2.0.28'

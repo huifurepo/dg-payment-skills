@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "skill": "huifu-pay-integration",
-  "reference_count": 130,
+  "reference_count": 131,
   "references": [
     "account-balance-query.md",
     "account-ledger-query.md",
@@ -82,6 +82,7 @@
     "hostingpay-preorder-douyin-direct.md",
     "hostingpay-preorder-h5-pc-channel.md",
     "hostingpay-preorder-h5-pc-errors.md",
+    "hostingpay-preorder-h5-pc-jump.md",
     "hostingpay-preorder-h5-pc-request.md",
     "hostingpay-preorder-h5-pc-response-channel.md",
     "hostingpay-preorder-h5-pc-response.md",

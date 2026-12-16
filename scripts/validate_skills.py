@@ -749,8 +749,8 @@ def validate_user_onboarding_reference_contract(state: ValidationState) -> None:
         root / "references/user-onboarding-business-modify.md": (
             "/v2/user/busi/modify",
             "V2UserBusiModifyRequest",
-            "共151个字段路径",
-            "请求104、同步响应11、异步36",
+            "共135个字段路径",
+            "请求88、同步响应11、异步36",
             "account_level",
             "balance_pay_config",
             "account_recharge_config",
@@ -857,9 +857,9 @@ def validate_user_onboarding_reference_contract(state: ValidationState) -> None:
             "weekday_fix_amt",
             "weekday_fee_rate",
             "account_info",
-            "account_recharge_config",
-            "account_level",
-            "LV3",
+            "delay_pay_config",
+            "用户等级",
+            "电子回单",
         ),
         REPO_ROOT / "maintainer-contracts/api-refresh-user-onboarding-2026-08-10.json": (
             "request.data.*[required=C]",
@@ -983,6 +983,21 @@ def validate_markdown_links(state: ValidationState) -> None:
                 break
 
 
+def is_archived_candidate(report: Path, target: Path, text: str) -> bool:
+    # This review is hash-locked. Its unpublished ZIPs are local build outputs.
+    if report != REPO_ROOT / "maintainer-contracts/skill-review-2026-10-10.md":
+        return False
+    if target.parent != REPO_ROOT / "dist" or target.suffix != ".zip":
+        return False
+    review = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
+    return any(
+        package["status"] == "unpublished-dirty-candidate"
+        and package["path"] == target.relative_to(REPO_ROOT).as_posix()
+        and f"`{package['sha256']}`" in text
+        for package in review["packages"]
+    )
+
+
 def check_links(markdown_file: Path, state: ValidationState) -> None:
     text = markdown_file.read_text(encoding="utf-8")
     for match in MD_LINK_PATTERN.finditer(text):
@@ -990,7 +1005,7 @@ def check_links(markdown_file: Path, state: ValidationState) -> None:
         if not target:
             continue
         resolved = (markdown_file.parent / target).resolve()
-        if not resolved.exists():
+        if not resolved.exists() and not is_archived_candidate(markdown_file, resolved, text):
             state.error(f"{markdown_file.relative_to(REPO_ROOT)} -> broken link: {target}")
 
 

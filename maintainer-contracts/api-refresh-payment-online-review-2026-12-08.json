@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "version_state": {
+    "huifu-pay-integration": "1.7.1",
+    "huifu-merchant-onboarding": "1.2.1",
+    "reason": "Existing hosting preorder request encoding clarified; both versions retained."
+  },
+  "sdk_versions": {
+    "java": "3.0.41",
+    "lightning": "1.0.6",
+    "php": "2.0.31",
+    "python": "2.0.28"
+  },
+  "python_sdk": {
+    "target_version": "2.0.28",
+    "verified_source_version": "2.0.28",
+    "target_source_verified": true
+  },
+  "sdk_reviewed_at": "2026-10-08",
+  "requested_at": "2026-12-08",
+  "api_source_date": "2026-12-08",
+  "retrieved_at": "2026-12-08T19:11:31-08:00",
+  "previous_refresh": {
+    "path": "maintainer-contracts/api-refresh-payment-1.7.1-2026-12-07.json",
+    "sha256": "47e51675d956fee64381c1e1969eb8a04557c02201319254ed84f0607a6fdedb",
+    "refresh_id": "api-refresh-payment-1.7.1-2026-12-07"
+  },
+  "field_review": {
+    "path": "maintainer-contracts/api-review-2026-12-08.json",
+    "sha256": "8e212e13b58831237ea84a5873d06ed4a960f35f010f642fb4e8bb6852a9d63c"
+  },
+  "online_document_review": {
+    "path": "maintainer-contracts/api-review-2026-12-08.json",
+    "sha256": "8e212e13b58831237ea84a5873d06ed4a960f35f010f642fb4e8bb6852a9d63c"
+  },
+  "field_delta": {
+    "field_paths_added": 0,
+    "field_paths_removed": 0,
+    "field_paths_changed": 27,
+    "catalog_total": 3111,
+    "new_api_fields": 0,
+    "existing_api_fields_added": 0,
+    "migrated_paths": 0
+  },
+  "catalogs": {
+    "payment": {
+      "path": "huifu-pay-integration/references/payment-complete-field-catalog.md",
+      "sha256": "c3baccd928a05762939a44355aaae2d29d49ba5dcb798631d1bbd6a2913e32ec",
+      "field_paths": 3111,
+      "generator": "scripts/generate_payment_field_catalog.py",
+      "independent_validator": "scripts/validate_payment_field_catalog.py"
+    }
+  },
+  "source_locks": {
+    "payment_current": {
+      "path": "maintainer-contracts/payment-source-lock-2026-12-08.json",
+      "sha256": "9299dd565ff4df55ce4d44e225a7034cf03bdcf8a820d294b6b9be94ff97ce02"
+    },
+    "local_sdk_current": {
+      "path": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
+      "sha256": "10e15fe7ec03e58ff2ae18e722204e8356e16b7ffd244e62b2919589f7d1b310"
+    }
+  },
+  "refresh_id": "api-refresh-payment-online-review-2026-12-08"
+}

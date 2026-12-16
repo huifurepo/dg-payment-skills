@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Lock high-risk corrections found by the 2026-07-28 payment review."""
+"""Validate reviewed payment contracts and executable examples."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
+from unittest.mock import Mock
 
+from payment_catalog_examples import redact_identifier_example
+from skill_validation_config import PAYMENT_SOURCE_LOCK, payment_source_dir
 from validation_runtime import require_assertions_enabled
 
 
@@ -33,7 +37,26 @@ def forbid(text: str, *needles: str) -> None:
 def validate_current_atomic_fields() -> None:
     """Pin the revised field semantics in the human-facing atomic tables."""
     contracts = {
-        "hostingpay-preorder-h5-pc-response.md": {"trans_finish_time": ("String", "13", "N")},
+        "hostingpay-preorder-h5-pc-request.md": {
+            "aggre_scene_type": ("String", "16", "N"),
+            "app_data": ("String", "2000", "N"),
+            "app_data.appid": ("String", "32", "N"),
+            "app_data.app_schema": ("String", "100", "N"),
+            "app_data.private_info": ("String", "255", "N"),
+            "miniapp_data": ("String", "2000", "N"),
+            "miniapp_data.seq_id": ("String", "64", "N"),
+            "miniapp_data.private_info": ("String", "255", "N"),
+            "miniapp_data.need_scheme": ("String", "1", "Y"),
+        },
+        "hostingpay-preorder-h5-pc-response.md": {
+            "trans_finish_time": ("String", "13", "N"),
+            "aggr_pre_order_data": ("String", "2000", "N"),
+            "alipay_jump_url": ("String", "256", "N"),
+            "miniapp_data": ("String", "2000", "N"),
+            "miniapp_data.gh_id": ("String", "64", "N"),
+            "miniapp_data.path": ("String", "64", "N"),
+            "miniapp_data.scheme_code": ("String", "64", "N"),
+        },
         "hostingpay-preorder-alipay-mini.md": {"trans_finish_time": ("String", "13", "N")},
         "hostingpay-preorder-wechat-mini.md": {"trans_finish_time": ("String", "13", "N"), "req_seq_id": ("String", "64", "Y")},
         "hostingpay-preorder-h5-pc-response-channel.md": {"cash_fee": ("String", "12", "N"), "coupon_fee": ("String", "12", "N"), "coupon_info": ("Object", "-", "N")},
@@ -55,8 +78,143 @@ def validate_current_atomic_fields() -> None:
     print("current atomic payment tables validated: timestamp, decimal strings, array encoding and optionality")
 
 
+def validate_hosting_launch_examples() -> None:
+    """Exercise the published H5 adapter with synthetic SDK results, without a gateway."""
+    filename = "hostingpay-preorder-h5-pc-jump.md"
+    source, = re.findall(r"^```python\n(.*?)\n```$", read(filename), re.M | re.S)
+    namespace = {}
+    exec(compile(source, filename, "exec"), namespace)
+    send = namespace["send_h5_preorder"]
+    request = Mock()
+    ordinary = {"jump_url": "https://cashier.example/order", "pre_order_id": "example-order"}
+    business = {"resp_code": "00000000", **ordinary}
+    existing = {"notify_url": "https://merchant.example/notify"}
+
+    request.post.return_value = business
+    assert send(request, existing) == ordinary
+    request.post.assert_called_once_with(existing)
+    assert send(request, existing, aggregate=True) == ordinary
+    request.post.assert_called_with({**existing, "aggre_scene_type": "aggr_pre_order"})
+
+    app = {"app_schema": "example%3A%2F%2Freturn", "private_info": "example"}
+    for scheme, link in (("N", ""), ("Y", "weixin://example")):
+        mini = {"gh_id": "example-app", "path": "pages/example", "scheme_code": link}
+        ali = "alipays://example"
+        request.post.return_value = {
+            **business, "aggr_pre_order_data": json.dumps({
+                "miniapp_data": json.dumps({**mini, "private_info": "server-only"}), "alipay_jump_url": ali,
+            })
+        }
+        result = send(request, existing, aggregate=True, app_data=app, miniapp_data={"need_scheme": scheme})
+        assert result == {**ordinary, "miniapp_data": mini, "alipay_jump_url": ali}
+        sent, = request.post.call_args.args
+        assert json.loads(sent["app_data"]) == app
+        assert json.loads(sent["miniapp_data"]) == {"need_scheme": scheme}
+        assert sent["aggre_scene_type"] == "aggr_pre_order"
+        assert sent["notify_url"] == existing["notify_url"]
+    assert existing == {"notify_url": "https://merchant.example/notify"}
+
+    for invalid in ({}, {"need_scheme": "N", "seq_id": "example"}, {"need_scheme": "X"}):
+        request.post.reset_mock()
+        try:
+            send(request, existing, aggregate=True, miniapp_data=invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted invalid miniapp request: {invalid}")
+        request.post.assert_not_called()
+
+    for invalid in ({"data": business}, {"resp_code": "90000000", **ordinary},
+                    {**business, "aggr_pre_order_data": "[]"},
+                    {**business, "aggr_pre_order_data": json.dumps({"miniapp_data": "not JSON"})}):
+        request.post.return_value = invalid
+        try:
+            send(request, existing, aggregate=True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted invalid preorder response: {invalid}")
+
+    for field, url in (("alipay_jump_url", "alipays://app?order=test%26merchant%3Dsample"),
+                       ("scheme_code", "weixin://example/?t=sample")):
+        redacted = redact_identifier_example(field, f"示例值：{url}；条件说明")
+        assert redacted == f"示例值：[示例 {field}]；条件说明"
+    print("H5 preorder example validated: ordinary checkout, Alipay, WeChat Scheme and plugin, rejected errors")
+
+
+def validate_preorder_wire_examples() -> None:
+    """Decode each published request once and check each mini program's own response."""
+    scenarios = {
+        "1": ("h5-pc-request", {"hosting_data": "Y", "biz_info": "N", "app_data": "N", "miniapp_data": "N"}),
+        "2": ("alipay-mini", {"hosting_data": "N", "biz_info": "N", "app_data": "Y"}),
+        "3": ("wechat-mini", {"hosting_data": "N", "biz_info": "N", "miniapp_data": "Y", "split_pay_data": "N"}),
+    }
+    for kind, (slug, required) in scenarios.items():
+        document = read(f"hostingpay-preorder-{slug}.md")
+        request_doc, _, response_doc = document.partition("## 同步返回参数")
+        request_example, = re.findall(r"^```json\n(.*?)\n```$", request_doc, re.M | re.S)
+        example = json.loads(request_example)
+        data = example if kind == "1" else example["data"]
+        for field, flag in required.items():
+            wire_value = data[field]
+            assert isinstance(wire_value, str) and len(wire_value) <= 2000, (kind, field)
+            assert isinstance(json.loads(wire_value), dict), (kind, field, "expected one JSON object encoding")
+            row, = re.findall(rf"^\| `?{field}`? \| (.*?) \|$", request_doc, re.M)
+            _, field_type, length, required_flag, description = row.split(" | ", 4)
+            assert (length, required_flag) == ("2000", flag), (kind, field, row)
+            assert field_type == "String(JSON Object)" or (
+                field_type == "String" and "JSON 对象字符串" in description
+            ), (kind, field, row)
+        payer = "payer_check_ali" if kind == "2" else "payer_check_wx"
+        assert isinstance(json.loads(data["biz_info"])[payer], dict), (kind, "native child object")
+        if kind == "1":
+            assert data["aggre_scene_type"] == "aggr_pre_order"
+            assert json.loads(data["miniapp_data"])["need_scheme"] == "N"
+            continue
+        assert data["pre_order_type"] == kind
+        response_example, = re.findall(r"^```json\n(.*?)\n```$", response_doc.split("## 异步返回参数")[0], re.M | re.S)
+        response = json.loads(response_example)["data"]
+        assert response["resp_code"] == "00000000" and response["req_seq_id"] == data["req_seq_id"]
+        if kind == "2":
+            assert json.loads(data["app_data"])["app_schema"]
+            assert response["jump_url"].startswith("alipays://")
+        else:
+            assert data["split_pay_flag"] == "Y" and json.loads(data["split_pay_data"])["fq_mer_discount_flag"] == "Y"
+            assert json.loads(data["miniapp_data"])["need_scheme"] == "Y"
+            launch = json.loads(response["miniapp_data"])
+            assert launch["gh_id"] and launch["path"] and launch["scheme_code"].startswith("weixin://")
+    print("hosted preorder wire examples validated: 11 request field contracts and two distinct mini program responses")
+
+
+def validate_preorder_signing_links() -> None:
+    """Keep each signing reference on the same field and direction as its official table."""
+    source_dir = payment_source_dir(json.loads(PAYMENT_SOURCE_LOCK.read_text(encoding="utf-8")))
+    for slug in ("h5", "alipay-mini", "wechat-mini"):
+        official = (source_dir / f"hosting-{slug}.md").read_text(encoding="utf-8")
+        official_request, official_response = official.split("#### 同步返回参数", 1)
+        if slug == "h5":
+            request = read("hostingpay-preorder-h5-pc-request.md")
+            response = read("hostingpay-preorder-h5-pc-response.md")
+        else:
+            request, response = read(f"hostingpay-preorder-{slug}.md").split("## 同步返回参数", 1)
+        comparisons = [(official_request, request, "sign"), (official_response, response, "sign")]
+        if slug == "alipay-mini":
+            comparisons.append((official_request, request, "req_date"))
+        for source, guide, field in comparisons:
+            field_row = rf"^\|\s*`?{field}`?\s*\|.*$"
+            official_row = re.search(field_row, source, re.M)
+            guide_row = re.search(field_row, guide, re.M)
+            assert official_row and guide_row, (slug, field)
+            urls = r"\]\((https://[^)]+)\)"
+            expected = re.findall(urls, official_row[0])
+            assert expected and re.findall(urls, guide_row[0]) == expected, (slug, field, guide_row[0])
+
+
 def main() -> int:
     validate_current_atomic_fields()
+    validate_hosting_launch_examples()
+    validate_preorder_wire_examples()
+    validate_preorder_signing_links()
     matrix = read("shared-server-sdk-matrix.md")
     require(
         matrix,
@@ -218,8 +376,8 @@ def main() -> int:
         "实际 JSON/解码路径",
         "不把官网展示分组当成 wire key",
         "按当前请求实际加载并参与生成的 Skill 集合取值",
-        "仅本 Skill 使用 `hfps/1.7.0`",
-        "两个 Skill 都参与当前请求时使用 `hfps/1.7.0;hfms/1.2.0`",
+        "仅本 Skill 使用 `hfps/1.7.1`",
+        "两个 Skill 都参与当前请求时使用 `hfps/1.7.1;hfms/1.2.1`",
         "顺序固定为支付、进件",
         "官方 `BsPayDemo/loader.php` 与 `Composer/BsPayConfig.php`",
         "加载任何 SDK 文件前固定 `DEBUG=false`",
@@ -228,8 +386,8 @@ def main() -> int:
     header_policy = read("shared-request-header-policy.md")
     require(
         header_policy,
-        "仅支付：hfps/1.7.0",
-        "支付 + 进件：hfps/1.7.0;hfms/1.2.0",
+        "仅支付：hfps/1.7.1",
+        "支付 + 进件：hfps/1.7.1;hfms/1.2.1",
         "双 Skill 顺序固定为支付、进件",
         "英文分号且不加空格",
         "原样透传该值，不再追加默认值",

@@ -132,8 +132,9 @@ def load_payment_source_lock() -> dict[str, object]:
     return json.loads(PAYMENT_SOURCE_LOCK.read_text(encoding="utf-8"))
 
 
-def payment_source_dir() -> Path:
-    lock = load_payment_source_lock()
+def payment_source_dir(lock: dict[str, object] | None = None) -> Path:
+    if lock is None:
+        lock = load_payment_source_lock()
     snapshot_id = lock.get("source_snapshot_id", lock.get("source_date"))
     if not isinstance(snapshot_id, str) or not re.fullmatch(
         r"\d{4}-\d{2}-\d{2}(?:-r\d+)?", snapshot_id

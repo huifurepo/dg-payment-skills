@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "skill": "huifu-merchant-onboarding",
+  "version": "1.2.1",
+  "refresh_revision": "2026-12-07",
+  "scope": "Review of all 34 base onboarding sources for onboarding 1.2.1; additional APIs are locked separately.",
+  "previous_combined_lock": {
+    "path": "maintainer-contracts/merchant-onboarding-1.2.0-source-lock-2026-11-09.json",
+    "sha256": "ee5a61c1320e158d2028ef9f9177de59bacb46cc03f5e9371fd9e21d158b2370"
+  },
+  "source_locks": {
+    "merchant_onboarding": {
+      "path": "maintainer-contracts/merchant-onboarding-source-lock-2026-12-07.json",
+      "field_paths": 2258,
+      "sha256": "0e3dd476b0769c1e3be678f72ec49c9b3210014d704762df8e0c6366338e8d56"
+    },
+    "user_onboarding": {
+      "path": "maintainer-contracts/user-onboarding-source-lock-2026-12-07.json",
+      "field_paths": 598,
+      "sha256": "700f880ac00b481e1398cc0998a283335547b236c08ec326123686c1fd7d1a84"
+    },
+    "onboarding_extension": {
+      "path": "maintainer-contracts/onboarding-extension-source-lock-2026-12-07.json",
+      "field_paths": 546,
+      "sha256": "820589ca956e913616428837c85fc3e4425aeb76c43c94667db03f7a2438bcae"
+    }
+  },
+  "catalogs": {
+    "merchant": {
+      "path": "huifu-merchant-onboarding/references/merchant-onboarding-complete-field-catalog.md",
+      "sha256": "622308ef355783b18cf1c04e2163c845415cfd006ea7312765db7de22a29acfb",
+      "field_paths": 2258
+    },
+    "user": {
+      "path": "huifu-merchant-onboarding/references/user-onboarding-complete-field-catalog.md",
+      "sha256": "e847149fa8d6d96d13b676e678c1357d4a8d188615ab89dca33e0ede4fd1bf2d",
+      "field_paths": 598
+    },
+    "extension": {
+      "path": "huifu-merchant-onboarding/references/onboarding-extension-complete-field-catalog.md",
+      "sha256": "d8260de740d3330487adace1f24a7614c4bb435c7fe8907a1949caf59059bba5",
+      "field_paths": 546
+    }
+  },
+  "totals": {
+    "interfaces": 34,
+    "field_paths": 3402
+  }
+}

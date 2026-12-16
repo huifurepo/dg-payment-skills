@@ -122,7 +122,7 @@ REQUIRED = {
         "按 String(JSON Array) 解码",
     ),
     "callbacks": ("reg_result_list[].business_stat", "zl_async_info.apply_state", "async.agreement.agreement_info_list.con_stat", "没有 `Array/jsonArray`", "ord_id:String(44)", "RECV_ORD_ID_", "[需要官方确认]", "逐业务通知外层包装待官方样本确认"),
-    "headers": ("jpt-x-skill-source: <skill_source>", "Java、PHP、Python SDK 主链路", "hfms/1.2.0", "hfps/1.7.0;hfms/1.2.0", "其他 SDK 内部请求头由 SDK 自行处理"),
+    "headers": ("jpt-x-skill-source: <skill_source>", "Java、PHP、Python SDK 主链路", "hfms/1.2.1", "hfps/1.7.1;hfms/1.2.1", "其他 SDK 内部请求头由 SDK 自行处理"),
     "same-leaf-paths": (
         "不得按叶字段名去重",
         "request.data.prov_id",
@@ -382,9 +382,9 @@ def main() -> int:
     skill_text = ONBOARDING_SKILL.read_text(encoding="utf-8") if ONBOARDING_SKILL.is_file() else ""
     missing = [f"{section}: {term}" for section, terms in REQUIRED.items() for term in terms if not contains_contract(text, term)]
     for term in (
-        "仅 `huifu-merchant-onboarding 1.2.0`",
-        "`hfms/1.2.0`",
-        "`hfps/1.7.0;hfms/1.2.0`",
+        "仅 `huifu-merchant-onboarding 1.2.1`",
+        "`hfms/1.2.1`",
+        "`hfps/1.7.1;hfms/1.2.1`",
         "顺序固定为支付、进件",
         "英文分号且不加空格",
         "显式提供经确认的合同值时原样透传",
@@ -404,8 +404,8 @@ def main() -> int:
     for term in (
         "references/merchant-onboarding-complete-field-catalog.md",
         "references/merchant-onboarding-field-contracts.md",
-        "`hfms/1.2.0`",
-        "`hfps/1.7.0;hfms/1.2.0`",
+        "`hfms/1.2.1`",
+        "`hfps/1.7.1;hfms/1.2.1`",
     ):
         if term not in skill_text:
             missing.append(f"SKILL.md: {term}")
@@ -514,7 +514,7 @@ def main() -> int:
             ),
             (
                 "current field refresh",
-                "相对11-04快照新增0、删除0、同路径修改1",
+                "相对11-09快照新增0、删除0、同路径修改4",
                 True,
             ),
             (
@@ -567,6 +567,18 @@ def main() -> int:
         page = (references / filename).read_text(encoding="utf-8")
         if contract not in page:
             missing.append(f"{filename}: async sign differs from catalog: {contract}")
+    for title in ("商户业务开通", "商户业务开通修改"):
+        section = catalog_text.split(f"## {title}\n", 1)[-1].split("\n## ", 1)[0]
+        for field, length, conditions in (
+            ("media_mer_common_flag", "1", ("S1", "S2", "S3", "S4", "N：否", "Y：是", "必填")),
+            ("authorize_materials", "128", ("主体不一致时", "必填")),
+        ):
+            path = f"request.data.online_media_info_list[].{field}"
+            row = next((line for line in section.splitlines() if line.startswith(f"| `{path}` |")), "")
+            if (f"| `String` | `{length}` | `C` |" not in row
+                    or not all(term in row for term in conditions)
+                    or any(term in row for term in ("企业商户", "个人商户", "%"))):
+                missing.append(f"{title}: check {path} type and media-based authorization conditions")
     rate_catalog = catalog_text.split("## 商户费率信息查询\n", 1)[-1].split("\n## ", 1)[0]
     rate_page = (references / "merchant-onboarding-rate-query.md").read_text(encoding="utf-8")
     rate_summary = next((line for line in text.splitlines() if line.startswith("| 费率信息查询 |") and "req_seq_id" in line), "")
@@ -601,8 +613,8 @@ def main() -> int:
             for term in (
                 "## 公共请求头",
                 "`jpt-x-skill-source: <skill_source>`",
-                "`hfms/1.2.0`",
-                "`hfps/1.7.0;hfms/1.2.0`",
+                "`hfms/1.2.1`",
+                "`hfps/1.7.1;hfms/1.2.1`",
             )
             if term not in page_text
         )

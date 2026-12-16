@@ -1,0 +1,1574 @@
+{
+  "schema_version": 8,
+  "review_kind": "existing-interface-refresh",
+  "review_date": "2026-12-07",
+  "baseline_commit": "5221e7a1a296e0d8a34a29d2bad08de1fd313ca7",
+  "previous_api_reviews": {
+    "huifu-pay-integration": {
+      "path": "maintainer-contracts/profit-detail-review-2026-11-26-r2.json",
+      "sha256": "fab34f3190adf0d327ece98c3225a2cb8440a0017fabbe354852dffdb3c5cd15"
+    },
+    "huifu-merchant-onboarding": {
+      "path": "maintainer-contracts/api-review-onboarding-2026-11-09.json",
+      "sha256": "807ba1aa5f4de1445d735a0d642bb0c8c96df3d2810496bd63790efe12d491b3"
+    }
+  },
+  "source_audit": {
+    "path": "maintainer-contracts/official-document-review-2026-12-06.json",
+    "sha256": "79371e4da2e96ac22fbc48d5c98a4f5d4b8cc5367f74ed8308918633982245df"
+  },
+  "recheck": {
+    "date": "2026-12-07",
+    "retrieved_at": "2026-12-07T18:44:18-08:00",
+    "matched_sources": 98,
+    "documents": [
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/jsbjs.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "a9d31276659a2396ef70f920dd11dc4ba4fb1e954b6b6bdbb2b9b41c4508f4f9"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/ksks.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "07686d8481661ecfa318a769c219c223d54ede76077afedae78d38731c84b06b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_gzh_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "c969e19cbef6e0744888c4a8e3a74b9d3aaf06e6196b1be0c8bae259c0db963e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_gzh_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "0554ad85bdf58ee94e92d0c0dcadfbf8f6f5b9e6f21d87dcbd72a02823e49a24"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_xcx_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "eb584c1282fd52127f0f650a8d11ae55a2c5272352f51a41c29bc9302a69235b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_xcx_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "d1417b7f08b3a735a73d32bc7f42d6bdab6012ab4e9f67e8bb5d4981c409e28e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_fkm_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "33d05ad1e374c346cdb1fb623ae347fbf76c9987ac446890ac187337a24f2d4d"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/wx_fkm_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "cfa0a3157b1892894321043a18a5e884e4590224beaff7879ff8eaa4cf9b2ce8"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_js_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "33ea95ef68e0ff267c3d3713b260c30d77f50ebe518ed2f1f1ba544695844d9f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_js_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "0bb46e538061309c60ab55656d78f00814daf1f3fb913dde7b77af553af7023d"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_zs_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "9cf564f226821fae08e8b38452cf23a91aa97d01047060d2bad9dca0393e657f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_zs_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "0469ff4dd5f6ba45452abe113b6d220ce430cb9f4395495decae48d9f51108b7"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_fkm_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "e59ebefa25e7154c281405a366bb9aab6ff7ebfdb13dd1c2b3d776c5553dbcbd"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/zfb_fkm_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "96c83e68b38beb7913b4d503e3e536e00e0952e31221055068b663a3ae8f0011"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_js_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "2433c10e107cc337515720c8b21ec23e30794fd23582b7b1c5adf0ccc2b9a968"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_js_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "6c05cce4bb8ac133ee10a09df3d9838bf3d46d431200cf20fcc2d14dcb9cd5b5"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_zs_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "00758a10b66a00b907c003a61c6dfb0be8b660a91b5478f6e7563f8bec3f022d"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_zs_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "f81ea381a8b12343a3f83ff784b4153ea93d4d39c202a3b4b9960beb9cbeef06"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_fkm_intro.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "e29f34244e3e862a6f97817eac7826a4eca880563c1dd592ccd3f4dd84f379be"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/jsb/zf/yl_fkm_kfzy.md",
+        "retrieved_at": "2026-12-07T18:44:13-08:00",
+        "sha256": "2f554275f351d3c304c93321411b726f9c44ea3e7d04f12bba0607193e9233fb"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jhzfxd.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "8412cf1c21eaba1164e281fbf4b881e98c7bd9524a1d5def920ff00d4247d8a5"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jyddcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "9e714b3db5c041bbc4732dec8db3b084f0d1f0464b67f759986cf40276747b92"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jygd.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "acb6416d691ad8e3692fd823210be97f9c1addd9c9e53a41053ae901188edc7c"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jygdcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "57fa894392eab458c7031020c47232269c08f62aed272ee4834c7629e302184c"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jytk.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "ed632a82bcc7d5c706c51f651fdede9e63ef7e359d2f6e2d1195c1185f55225e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/lightning/api/jytkcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "9775730d9b922e856e36dd5dc3cdbc0cb37d3c29fe11049339bb8cfa3bcd7ee1"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/api_jyjs_wjcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "4ca6260c74f5f74820b645dd58935c777bea007795599bf41e974195dc2fc55f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hosting.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "005dbcb168fa1e473cd55b90e87209272125d4cd8c4e4411b0bb2875e7316979"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_zfbpreorder.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "3082194cef49961ec70fde375efd96f8a36f9427d64f9a8cfef325c48a429ef5"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_wxpreorder.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "d2d91fb6b25a2f6477b5ca1531d7bc4349b4760f63c4033d6e1b307c31ba48f6"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_dypreorder.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "2aae00b6db20e91f71720a3e3bbb2c8c424ee1959b3dea4feeac502a9fc5478d"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hostingcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "43a8d643d66e7657ad0de01544a48a2fd6cecc651960f22235ef886c6ca6bc86"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hostingtk.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "fe45dca45e8fce7a5caa19eb54196c51715546675abbaa1081984eb768e332cb"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hostingtkcx.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "4b78ba8567f606a870076d9f637fe064b21743f8139382c7a06e9016e5449f0c"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hostinggd.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "97b61f7e7725b4cf999a8a05ad3eb332a2183cc56100d558c2499ebe57574f51"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/cpjs/api_cpjs_hostingcdzf.md",
+        "retrieved_at": "2026-12-07T18:44:14-08:00",
+        "sha256": "96e61c672ce32f16f4f8f7068d26063b3c8302be7bca5e2b17dce4d309282938"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/smzf/api_fzmxcx.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "dcab5eb128a7987742ea339631add74ad771227d3ce557c1154d6d6a27266270"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctpayzf.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "f0d354f91b4b554caa970a9b67f2f94db9cfeedea77531b112f46c23c7deb943"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctpaycx.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "79815b5911c183d16107976c94495a26e786157e511040013a4f7f90e45d6da7"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctpaytk.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "b95fbc14df93458a916fb59a5158f563af8f76a9e68bc4dc984ae4ac81168f1f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctpaytkcx.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "e31b15b8f72aa21458b054b33f6ddaa32d1f1a927edb48a56ce93d7c64685ce0"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/sxf/api_sxf_sxfss.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "e5a3270bbb76fa2a4948b129414568e3b57d41fae1ff080749e1c2b171a9f862"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acct_fkgxtj.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "884ca71510e55b1d0bc63fbd01dec4770b667901a324dd743c5af4278a5e7c05"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_smscode.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "2e13d8bbb9c8c4f0f9cf0054388e8d4ae8e85309ab0710192fae87fd28bcf87e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_qyshjbxxrz_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "6606629100f94813a7a4238c8f1ffc970ec3b905d1af9487bb92baee6138822e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_grshjbxxrz_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "09862a3923b114abcf7dbc9e7545798481abc37f88b6eb64911ce7d53f9f5437"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shywkt/api_shjj_shywkt_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "3be5a32420ca837a959a269e3a8f51eaf338dd882af3406dbe69df89fe0dbc73"
+      },
+      {
+        "url": "https://paas.huifu.com/navigator/ossApi/api_shjj_shtpsc.json",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "2fcb84dd1cfe0260cfa3d49b79174d2e7b8a287cdf860faa62011bfc1e8472dd"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_shxxxxcx_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "3fb7115e030937181c3040f8d57c16ce8b44aa75fb78849d950af8816fc0a918"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_sqdztcx.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "8c39b88e199d2c877267994172fa09de5130c47d38eb5f01147d2d1520c2bef4"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shywkt/api_shjj_shywktxg_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "7295612bcf1fbd2d982b764a8d937080608bf5608ab6133186eba3b2fe14038f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_shjbxxxg_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "f2146bc553eb4b1dc8c88d4487eb1b5c721468d6a8eec5be7d0ce9f086db4d6c"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_merchant_conf_search_cx.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "20a3be9f505c542a716bbdad65da146f9089be05b206850c089c6df4e9ac050e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/api_shgl_shztbg.md",
+        "retrieved_at": "2026-12-07T18:44:15-08:00",
+        "sha256": "d2fe6ab4404abd79b3ac5f5eecffaaec9d61d245ac1a60ebccddee889535a07f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_shdxfs.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "6982fe07d276cbb0739c9c205afbc5b238dd6d72422154efd6248932aa459b54"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shywkt/api_shjj_shywkt_dflpz.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "e4b23cb9bfaf59e9a88448a890f539d7ee9cbf7002d763a7d078294053aa7473"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shywkt/api_shjj_shywkt_dflcx.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "e2c0f53e77a1ef00827cc8be28ac688c068e5c8a4dc9f741845b841dcd16881a"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_qyyhjbxxzc.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "9ae70289683601611a7e9e675c382778e8447b48786ded16a345460ab630c476"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_gryhjbxxzc.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "41f9a75dab6ff2d157ff9f02793afa1ada3baec8f0d67664bed8c1ad08e53bf2"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_ywrz.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "77595d3cd8fbe60488e6db066e385e3c39077280de60301f2b30952e88bd9998"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_yhsqdzt.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "50ee782a7bec09697018ce22927ab8fed3c7eb1ff8e745ec53c19a4d2d65b053"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_yhywcx.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "c94aad9ab8c36f5bd03c9a8f3002e6b459c74786d02cb793f772ac275cbe1cab"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_qyyhjbxxxg.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "bb0b2a7339463d9731243e7d91ec9bfd729180d844646bb119b68655a11a5df8"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_gryhjbxxxg.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "b1495f896cfc12f8e8324c8aa1f97655c0c87d41c626ea636eda54b7b3aa741c"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_ywrzxg.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "c91f9d00572009f9758956c2c290c7e710051e3fc227b86139044184fc9217fe"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yhgl/api_yhgl_yhlbcx.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "b10ab1529c58d5739cae0f38b5f385a105e3f2d6b3348400f6882328b7421d9d"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/fp/api_fp_dzhtcf.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "169b62c666fbe0345ab4f5b10f7f39116d5fd774f6a04ec6abdb77c3923a156e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/fp/api_fp_dzhtsqlbcx.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "2a774b8820cdb4e5e4dc1364f1be9bcdcfc273b7b86e064aa3c631c97e8d397b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/fp/api_fp_dzhtjq.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "ec6aea1f10e1ab3113993d16422214e9a3aaa586e71bcd646841f45ad60c1f9e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shywkt/api_shjj_shywkt_xjshpz.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "e213479c4b3bb355dd8bbccefcee1d1980e12f83af2fb14323760c6776d24d8f"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_shtyjjweb.md",
+        "retrieved_at": "2026-12-07T18:44:16-08:00",
+        "sha256": "d3ce5d64bf4c9783b40e0700a93476016b469478ba9b3d2c9adf82f55d1e5888"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_shtyjjwebcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "252db113d3eab2a6de3b1fb27291bc7346f9c2c3a53bcc54657c44cc875357c8"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_wxshpz.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "bc0b92c4e46e7a097248cf3e048fcd9f13159b41ccd26194b2825babc132426a"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_wxshpzcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "99937c6b7807a691d017830e8553521b1e13691f66a02473dcf6ce3e6bc0924e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_wxsmrz.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "41d4520a560c4cafb61cf8b87f7d15bf316c949e2b126a131833e343c8fa3197"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_wxsmrzztcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "8477b7bada0041c3f7ef6fc33ae2a35d041a3898e6ef2c23f6d1ff2d7be66872"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_zfbsmrz.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "37418d1dc993c3cbac002e0b4be2607ae929f85b7609f48141a52ac10cc37c5e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/shgl/shjj/api_shjj_zfbsmcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "cf2e66377106963060ac93656e20bfbc13e0dc4f1a1eaba0b935e9e7f2a8bed6"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqr.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "9fbf6c70cb9be4422fb2b0a724588c7bda363f6a8bb779cba54435a5e86c82fc"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqrcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "da52b2f0ad6afe88d1487ee5235e6dc31e4411f4e1f3aec1b2de4c3387415526"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/smzf/api_jyqrtk.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "e740c12c8884f7f5ec242f0e1a053530f37ce2cd24418924b3f9f9a819c7f9ad"
+      },
+      {
+        "url": "https://paas.huifu.com/navigator/ossApi/api_jyqrtkcq.json",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "65fa17cd59e7d18637ddb920e3e74a337d91e49821c4f96ad184538e9f9aae46"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/api_jyjs_yuexxcx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "4684913f1338f44423f025d72a73b7012e477dd48ec82b3a9216340571f6d39e"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/yuer/api_acctlscx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "46295c022efcc9464472d396cfe4c2befd74ba634a8c6f02e183fe1f99dd30c2"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/zhy/api_acct_log_summary.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "d70d62be96cb1c20ba9be2355a57c8890468e8eab20e8adf2a81933e684e771a"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_qx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "6f64a96c90c0ece5dce058ad7ffb5248a27fb1a6f81b7222d6344a936e2da06b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/daifa/api_daifa_yhkdf.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "bc249fe82be276210bad46b40deee9842d8e91989c4a7924e653047acd52bae0"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_cjjycx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "af155863727a56fe26d8603c02257c444bc434429368fe3711cd2ed4df1c6d34"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/api_plcjjycx.md",
+        "retrieved_at": "2026-12-07T18:44:17-08:00",
+        "sha256": "99f34f8a7787d4a0c5920df14fe35e70fc715a6719f4c0d78b5cee752e85a458"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_jsjlfycx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "d04126694730c33755a50bd8600314c387f807d6ddec44bcbb0854c6411fd4c2"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/jyjs/qx/api_DMqxedcx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "494415e9a7aa7f93249845ba587db28cb178224b2b7452280f715315024a2339"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/smzf/api_wxyhbs.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "5e199e5c85c48e2efab4162f1294b1b102eb428aaf15bca30e5ea831592298e9"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_fws_cx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "9017c148ebd58d67d77f0a4faca1188c78c3c7e88f03bbe41651d3cae7624de9"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_sh_cx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "1bb6a3f95f6ecb405b0e99bf0fc26b3ecb3689b523adfdf47741710bd0f4453b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/fz/api_fz_mx_cx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "855501a95c3b8ad107387b3af078f02733d1b654657529cec116b72871c315e0"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/api_dzhdcx.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "8f23397a1463f9a2c2fb035d52e316d9884eb2a5687a956096eb4ee41dd11d91"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/zhgl/api_zhgl_zhpz_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "b496d1493ed0615115e8972272f0a717289a5feab6206080a62c83615ea9eb8b"
+      },
+      {
+        "url": "https://paas.huifu.com/partners/api/doc/zhgl/api_zhgl_xgzh_kyc.md",
+        "retrieved_at": "2026-12-07T18:44:18-08:00",
+        "sha256": "6c041ff7af41573a97463077062725c6a0ca2815b0d64b64fea6c32e21bd3c05"
+      }
+    ]
+  },
+  "current_catalogs": {
+    "payment": {
+      "path": "huifu-pay-integration/references/payment-complete-field-catalog.md",
+      "sha256": "6893765385e8217535f8650e86ee6b8387215cd694ed0e700dcb5409dc88d703"
+    },
+    "merchant": {
+      "path": "huifu-merchant-onboarding/references/merchant-onboarding-complete-field-catalog.md",
+      "sha256": "622308ef355783b18cf1c04e2163c845415cfd006ea7312765db7de22a29acfb"
+    },
+    "user": {
+      "path": "huifu-merchant-onboarding/references/user-onboarding-complete-field-catalog.md",
+      "sha256": "e847149fa8d6d96d13b676e678c1357d4a8d188615ab89dca33e0ede4fd1bf2d"
+    },
+    "extension": {
+      "path": "huifu-merchant-onboarding/references/onboarding-extension-complete-field-catalog.md",
+      "sha256": "d8260de740d3330487adace1f24a7614c4bb435c7fe8907a1949caf59059bba5"
+    }
+  },
+  "current_source_locks": {
+    "merchant": {
+      "path": "maintainer-contracts/merchant-onboarding-source-lock-2026-12-07.json",
+      "sha256": "0e3dd476b0769c1e3be678f72ec49c9b3210014d704762df8e0c6366338e8d56"
+    },
+    "user": {
+      "path": "maintainer-contracts/user-onboarding-source-lock-2026-12-07.json",
+      "sha256": "700f880ac00b481e1398cc0998a283335547b236c08ec326123686c1fd7d1a84"
+    },
+    "extension": {
+      "path": "maintainer-contracts/onboarding-extension-source-lock-2026-12-07.json",
+      "sha256": "820589ca956e913616428837c85fc3e4425aeb76c43c94667db03f7a2438bcae"
+    },
+    "payment": {
+      "path": "maintainer-contracts/payment-source-lock-2026-12-07.json",
+      "sha256": "bd611fb50407094cb61700360b0b7d314b4315d5295998105c290917062894ec"
+    }
+  },
+  "field_comparison": {
+    "payment": {
+      "before": 3096,
+      "after": 3111,
+      "added": [
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.aggre_scene_type",
+          "after": {
+            "wire": "`request.data.aggre_scene_type`",
+            "decoded": "`—（直接 JSON 路径）`",
+            "name": "聚合跳转标记",
+            "type": "`String`",
+            "length": "`16`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "枚举值：aggr_pre_order-聚合预下单；示例值：aggr_pre_order"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.app_data",
+          "after": {
+            "wire": "`request.data.app_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "app扩展参数集合",
+            "type": "`String`",
+            "length": "`2000`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "app扩展参数；聚合封装跳转标记时上送"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.app_data.app_schema",
+          "after": {
+            "wire": "`request.data.app_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "小程序返回码",
+            "type": "`String`",
+            "length": "`100`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "小程序完成支付后需要返回所填写的AppScheme，返回App必填信息。；示例值：https://callback.service.com/xx注：参数过长容易导致浏览器截取跳转地址，无法唤起收银台，限100字符。 ；**如果地址中有“+/?%#&=”字符需要进行编码操作**"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.app_data.appid",
+          "after": {
+            "wire": "`request.data.app_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "支付宝小程序ID",
+            "type": "`String`",
+            "length": "`32`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "支付宝小程序appid，托管支付宝小程序时上送；示例值：2088xxxxxxxx"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.app_data.private_info",
+          "after": {
+            "wire": "`request.data.app_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "私有信息",
+            "type": "`String`",
+            "length": "`255`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "对应异步通知和主动查询接口中的remark字段；示例值：收取服务费"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.miniapp_data",
+          "after": {
+            "wire": "`request.data.miniapp_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "微信小程序扩展参数集合",
+            "type": "`String`",
+            "length": "`2000`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "微信小程序扩展参数集合；聚合封装跳转标记时上送"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.miniapp_data.need_scheme",
+          "after": {
+            "wire": "`request.data.miniapp_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "是否生成scheme_code",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`Y`",
+            "status": "已确认",
+            "description": "Y；适用于APP、短信链接、邮件、外部网页、微信内等拉起汇付小程序的业务场景时需填Y；N；通过汇付微信插件支付填N"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.miniapp_data.private_info",
+          "after": {
+            "wire": "`request.data.miniapp_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "私有信息",
+            "type": "`String`",
+            "length": "`255`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "对应异步通知和主动查询接口中的remark字段；示例值：备注"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.data.miniapp_data.seq_id",
+          "after": {
+            "wire": "`request.data.miniapp_data`",
+            "decoded": "`—（[需要官方确认]：String 子表编码）`",
+            "name": "应用ID",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：APP_[官网示例已脱敏]；不传默认使用斗拱收银台唤起支付。；如使用自有渠道时通过控台小程序托管功能上传同主体小程序并发布代码获取应用ID填写此处。[参见图片说明](https://cloudpnrcdn.oss-cn-shanghai.aliyuncs.com/opps/imgs/hosting/%E6%94%AF%E4%BB%98%E6%89%98%E7%AE%A1%E5%BA%94%E7%94%A8ID.png) ；如使用微信插件该参数不传值。"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`—（String(JSON) 容器）`",
+            "name": "聚合预下单参数集合",
+            "type": "`String`",
+            "length": "`2000`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "jsonObject聚合预下单参数集合"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data.alipay_jump_url",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`$.alipay_jump_url`",
+            "name": "支付宝跳转链接",
+            "type": "`String`",
+            "length": "`256`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "支付宝跳转链接；示例值：[示例 alipay_jump_url]"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data.miniapp_data",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`$.miniapp_data（String(JSON) 容器）`",
+            "name": "微信小程序返回集合",
+            "type": "`String`",
+            "length": "`2000`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "object格式，用于app跳转微信支付"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data.miniapp_data.gh_id",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`$.miniapp_data => JSON decode => $.gh_id`",
+            "name": "小程序原始ID",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：[示例 gh_id]"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data.miniapp_data.path",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`$.miniapp_data => JSON decode => $.path`",
+            "name": "小程序页面支付路径",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：pages/cashier/cashier"
+          }
+        },
+        {
+          "interface": "H5/PC预下单",
+          "path": "response.data.aggr_pre_order_data.miniapp_data.scheme_code",
+          "after": {
+            "wire": "`response.data.aggr_pre_order_data`",
+            "decoded": "`$.miniapp_data => JSON decode => $.scheme_code`",
+            "name": "小程序跳转码",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：[示例 scheme_code]；need_scheme=N时返回空"
+          }
+        }
+      ],
+      "removed": [],
+      "changed": [
+        {
+          "interface": "H5/PC预下单",
+          "path": "request.sign",
+          "before": {
+            "wire": "`request.sign`",
+            "decoded": "`—（直接 JSON 路径）`",
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "status": "已确认",
+            "description": "签名，对报文整体签名；[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "wire": "`request.sign`",
+            "decoded": "`—（直接 JSON 路径）`",
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "status": "已确认",
+            "description": "签名，对报文整体签名；[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        },
+        {
+          "interface": "微信小程序预下单",
+          "path": "response.data.miniapp_data.gh_id",
+          "before": {
+            "wire": "`response.data.miniapp_data`",
+            "decoded": "`$.gh_id`",
+            "name": "小程序原始ID",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：gh_1ad0a7231d39"
+          },
+          "after": {
+            "wire": "`response.data.miniapp_data`",
+            "decoded": "`$.gh_id`",
+            "name": "小程序原始ID",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：[示例 gh_id]"
+          }
+        },
+        {
+          "interface": "微信小程序预下单",
+          "path": "response.data.miniapp_data.scheme_code",
+          "before": {
+            "wire": "`response.data.miniapp_data`",
+            "decoded": "`$.scheme_code`",
+            "name": "小程序跳转码",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：weixin://dl/business/?t=c1HAi9XnUnt；need_scheme=N时返回空"
+          },
+          "after": {
+            "wire": "`response.data.miniapp_data`",
+            "decoded": "`$.scheme_code`",
+            "name": "小程序跳转码",
+            "type": "`String`",
+            "length": "`64`",
+            "required": "`N`",
+            "status": "已确认",
+            "description": "示例值：[示例 scheme_code]；need_scheme=N时返回空"
+          }
+        }
+      ]
+    },
+    "merchant": {
+      "before": 2258,
+      "after": 2258,
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "interface": "商户业务开通",
+          "path": "request.data.online_media_info_list[].authorize_materials",
+          "before": {
+            "name": "*授权或开发证明材料*",
+            "type": "`String`",
+            "length": "`128`",
+            "required": "`C`",
+            "description": "运营媒介为S1、S2、S3、S4且媒介主体与商户主体不一致时，且企业商户开通快捷或网银，或大额转账，或余额支付或分账业务（20%（不含）-100%），或为个人商户开通分账业务（10%（不含）-100%），必填；示例值：57cc7f00-600a-33ab-b614-6221bbf2e530"
+          },
+          "after": {
+            "name": "*授权或开发证明材料*",
+            "type": "`String`",
+            "length": "`128`",
+            "required": "`C`",
+            "description": "运营媒介主体与商户主体不一致时，必填；示例值：57cc7f00-600a-33ab-b614-6221bbf2e530"
+          }
+        },
+        {
+          "interface": "商户业务开通",
+          "path": "request.data.online_media_info_list[].media_mer_common_flag",
+          "before": {
+            "name": "*媒介主体与商户主体是否一致*",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`C`",
+            "description": "Y/N；示例值：Y；运营媒介为S1、S2、S3、S4且企业商户开通快捷或网银，或大额转账，或余额支付或分账业务（20%（不含）-100%），或为个人商户开通分账业务（10%（不含）-100%），必填；若不一致，则需提供ICP备案/APP/微信公众号/小程序主体与商户的使用授权或开发证明材料"
+          },
+          "after": {
+            "name": "*媒介主体与商户主体是否一致*",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`C`",
+            "description": "N：否 Y：是，运营媒介为S1、S2、S3、S4类型时，必填； 示例值：Y"
+          }
+        },
+        {
+          "interface": "商户业务开通修改",
+          "path": "request.data.online_media_info_list[].authorize_materials",
+          "before": {
+            "name": "*授权或开发证明材料*",
+            "type": "`String`",
+            "length": "`128`",
+            "required": "`C`",
+            "description": "运营媒介为S1、S2、S3、S4且媒介主体与商户主体不一致时，且企业商户开通快捷或网银，或大额转账，或余额支付或分账业务（20%（不含）-100%），或为个人商户开通分账业务（10%（不含）-100%），必填；示例值：57cc7f00-600a-33ab-b614-6221bbf2e530"
+          },
+          "after": {
+            "name": "*授权或开发证明材料*",
+            "type": "`String`",
+            "length": "`128`",
+            "required": "`C`",
+            "description": "运营媒介主体与商户主体不一致时，必填 示例值：57cc7f00-600a-33ab-b614-6221bbf2e530"
+          }
+        },
+        {
+          "interface": "商户业务开通修改",
+          "path": "request.data.online_media_info_list[].media_mer_common_flag",
+          "before": {
+            "name": "*媒介主体与商户主体是否一致*",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`C`",
+            "description": "Y/N；示例值：Y；运营媒介为S1、S2、S3、S4且企业商户开通快捷或网银，或大额转账，或余额支付或分账业务（20%（不含）-100%），或为个人商户开通分账业务（10%（不含）-100%），必填；若不一致，则需提供ICP备案/APP/微信公众号/小程序主体与商户的使用授权或开发证明材料"
+          },
+          "after": {
+            "name": "*媒介主体与商户主体是否一致*",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`C`",
+            "description": "N：否 Y：是，运营媒介为S1、S2、S3、S4类型时，必填； 示例值：Y"
+          }
+        }
+      ]
+    },
+    "user": {
+      "before": 644,
+      "after": 598,
+      "added": [],
+      "removed": [
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_level",
+          "before": {
+            "name": "用户等级",
+            "type": "`String`",
+            "length": "`6`",
+            "required": "`N`",
+            "description": "LV1/LV2/LV3，不填默认LV1"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config",
+          "before": {
+            "name": "账户充值配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config.out_fee_acct_id",
+          "before": {
+            "name": "交易手续费外扣账户号",
+            "type": "`String`",
+            "length": "`16`",
+            "required": "`C`",
+            "description": "开通账户充值手续费外扣业务时必填，示例值：C03540512"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config.out_fee_flag",
+          "before": {
+            "name": "交易手续费外扣标记",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "1 外扣 2 内扣"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.account_recharge_config.out_fee_huifu_id",
+          "before": {
+            "name": "手续费外扣汇付ID",
+            "type": "`String`",
+            "length": "`18`",
+            "required": "`C`",
+            "description": "开通账户充值手续费外扣业务时必填，示例值：[官网示例已脱敏]"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config",
+          "before": {
+            "name": "余额支付配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.charge_mode",
+          "before": {
+            "name": "扣费模式",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "内扣时枚举值: 01: 默认规则, 02: 收款方分摊, 03: 交易时指定承担方 ；外扣时枚举值: 10: 指定承担方, 11: 出款方承担, 12: 交易时指定承担方 示例值：11；内扣时默认为01，外扣时默认为10"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.out_fee_acct_type",
+          "before": {
+            "name": "手续费外扣时的账户类型",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "01-基本户（不填默认01），02-现金户，05-充值户，09-营销户，示例值：01"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.out_fee_flag",
+          "before": {
+            "name": "是否交易手续费外扣",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "是否交易手续费外扣"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.balance_pay_config.out_fee_huifuid",
+          "before": {
+            "name": "手续费外扣汇付ID",
+            "type": "`String`",
+            "length": "`18`",
+            "required": "`N`",
+            "description": "开通余额支付手续费外扣业务时必填，示例值：[官网示例已脱敏]"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.delay_pay_config",
+          "before": {
+            "name": "延迟交易配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.delay_pay_config.switch_state",
+          "before": {
+            "name": "开通状态",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`Y`",
+            "description": "1 开通 0关闭"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_level",
+          "before": {
+            "name": "用户等级",
+            "type": "`String`",
+            "length": "`6`",
+            "required": "`N`",
+            "description": "LV1/LV2/LV3，不填默认LV1"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config",
+          "before": {
+            "name": "账户充值配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config.out_fee_acct_id",
+          "before": {
+            "name": "交易手续费外扣账户号",
+            "type": "`String`",
+            "length": "`16`",
+            "required": "`C`",
+            "description": "开通账户充值手续费外扣业务时必填，示例值：C03540512"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config.out_fee_flag",
+          "before": {
+            "name": "交易手续费外扣标记",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "1 外扣 2 内扣"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.account_recharge_config.out_fee_huifu_id",
+          "before": {
+            "name": "手续费外扣汇付ID",
+            "type": "`String`",
+            "length": "`18`",
+            "required": "`C`",
+            "description": "开通账户充值手续费外扣业务时必填，示例值：[官网示例已脱敏]"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config",
+          "before": {
+            "name": "余额支付配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.charge_mode",
+          "before": {
+            "name": "扣费模式",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "内扣时枚举值: 01: 默认规则, 02: 收款方分摊, 03: 交易时指定承担方 ；外扣时枚举值: 10: 指定承担方, 11: 出款方承担, 12: 交易时指定承担方 示例值：11；内扣时默认为01，外扣时默认为10"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`Y`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.out_fee_acct_type",
+          "before": {
+            "name": "手续费外扣时的账户类型",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "01-基本户（不填默认01），02-现金户，05-充值户，09-营销户，示例值：01"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.out_fee_flag",
+          "before": {
+            "name": "是否交易手续费外扣",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "是否交易手续费外扣"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.balance_pay_config.out_fee_huifuid",
+          "before": {
+            "name": "手续费外扣汇付ID",
+            "type": "`String`",
+            "length": "`18`",
+            "required": "`N`",
+            "description": "开通余额支付手续费外扣业务时必填，示例值：[官网示例已脱敏]"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.delay_pay_config",
+          "before": {
+            "name": "延迟交易配置",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式 账户升级LV3 才能开通"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.delay_pay_config.switch_state",
+          "before": {
+            "name": "开通状态",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`Y`",
+            "description": "1 开通 0关闭"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config",
+          "before": {
+            "name": "账户充值配置",
+            "type": "`Object`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`N`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`N`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config.switch_state",
+          "before": {
+            "name": "开通状态",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "1 开通 0关闭"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config.transfer_flag_name",
+          "before": {
+            "name": "充值收款账户名称",
+            "type": "`String`",
+            "length": "`128`",
+            "required": "`N`",
+            "description": "—"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.account_recharge_config.transfer_flag_no",
+          "before": {
+            "name": "充值收款账号",
+            "type": "`String`",
+            "length": "`32`",
+            "required": "`N`",
+            "description": "—"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config",
+          "before": {
+            "name": "余额支付配置",
+            "type": "`Object`",
+            "length": "`—`",
+            "required": "`N`",
+            "description": "jsonObject格式"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.charge_mode",
+          "before": {
+            "name": "扣费模式",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "内扣时枚举值: 01: 默认规则, 02: 收款方分摊, 03: 交易时指定承担方 ；外扣时枚举值: 10: 指定承担方, 11: 出款方承担, 12: 交易时指定承担方 示例值：11；内扣时默认为01，外扣时默认为10"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.fee_fix_amt",
+          "before": {
+            "name": "手续费（固定/元）",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`N`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：1.50 ； 注：如果fee_fix_amt与fee_rate都填写了则手续费=fee_fix_amt+支付金额*fee_rate"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.fee_rate",
+          "before": {
+            "name": "手续费(%)",
+            "type": "`String`",
+            "length": "`9`",
+            "required": "`N`",
+            "description": "支持两位小数 fee_rate与fee_fix_amt不能同时为空；示例值：0.50代表费率为0.5%"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.out_fee_acct_type",
+          "before": {
+            "name": "手续费外扣时的账户类型",
+            "type": "`String`",
+            "length": "`2`",
+            "required": "`N`",
+            "description": "01-基本户（不填默认01），02-现金户，05-充值户，09-营销户，示例值：01"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.out_fee_flag",
+          "before": {
+            "name": "是否交易手续费外扣",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "1:外扣 2:内扣（默认2内扣）， 示例值：1"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.out_fee_huifuid",
+          "before": {
+            "name": "手续费外扣汇付ID",
+            "type": "`String`",
+            "length": "`18`",
+            "required": "`N`",
+            "description": "开通余额支付手续费外扣业务时必填，示例值：[官网示例已脱敏]"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "response.data.balance_pay_config.switch_state",
+          "before": {
+            "name": "开通状态",
+            "type": "`String`",
+            "length": "`1`",
+            "required": "`N`",
+            "description": "1 开通 0关闭"
+          }
+        }
+      ],
+      "changed": [
+        {
+          "interface": "用户业务入驻",
+          "path": "request.data.sign_user_info",
+          "before": {
+            "name": "签约人信息",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`C`",
+            "description": "当电子回单配置开关为开通时必填;；当用户升级LV3，并且开通 取现、余额支付、账户充值或者延迟支付任一功能时必填"
+          },
+          "after": {
+            "name": "签约人信息",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`C`",
+            "description": "当电子回单配置开关为开通时必填;"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "request.sign",
+          "before": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        },
+        {
+          "interface": "用户业务入驻",
+          "path": "response.sign",
+          "before": {
+            "name": "签名",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "name": "签名",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.data.sign_user_info",
+          "before": {
+            "name": "签约人信息",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`C`",
+            "description": "当电子回单配置开关为开通时必填;；当用户升级LV3，并且开通 取现、余额支付、账户充值或者延迟支付任一功能时必填"
+          },
+          "after": {
+            "name": "签约人信息",
+            "type": "`String`",
+            "length": "`—`",
+            "required": "`C`",
+            "description": "当电子回单配置开关为开通时必填;"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "request.sign",
+          "before": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        },
+        {
+          "interface": "用户业务入驻修改",
+          "path": "response.sign",
+          "before": {
+            "name": "签名",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "name": "签名",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        },
+        {
+          "interface": "用户信息查询",
+          "path": "request.sign",
+          "before": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/open/doc/guide/#/api_v2jqyq)"
+          },
+          "after": {
+            "name": "加签结果",
+            "type": "`String`",
+            "length": "`512`",
+            "required": "`Y`",
+            "description": "[接口加签验签说明](https://paas.huifu.com/docs/start/#/api_v2jqyq)"
+          }
+        }
+      ]
+    },
+    "extension": {
+      "before": 546,
+      "after": 546,
+      "added": [],
+      "removed": [],
+      "changed": []
+    }
+  }
+}

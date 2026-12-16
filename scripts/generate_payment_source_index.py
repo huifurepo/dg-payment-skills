@@ -35,7 +35,8 @@ def main() -> int:
     if additions_name:
         additions = json.loads((ROOT / additions_name).read_text())
         sources += [{**source, "local_reference": source["reference"]} for source in additions["sources"]]
-        review_lines.append(f"- 追加接口复核日期：`{additions['source_date']}`")
+        review_lines.append(f"- 追加接口来源快照日期：`{additions['source_date']}`")
+        review_lines.append(f"- 追加接口复核日期：`{additions['verified_at'][:10]}`")
         if additions.get("updated_source_keys"):
             titles = [s["title"] for s in additions["sources"] if s["key"] in additions["updated_source_keys"]]
             review_lines.append("- 本次单独复核：" + "、".join(titles))

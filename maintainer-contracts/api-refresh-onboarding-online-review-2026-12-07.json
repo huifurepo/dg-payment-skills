@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "refresh_id": "api-refresh-onboarding-online-review-2026-12-07",
+  "requested_at": "2026-12-07",
+  "api_source_date": "2026-12-07",
+  "retrieved_at": "2026-12-07T18:44:18-08:00",
+  "version_state": {
+    "huifu-pay-integration": "1.7.1",
+    "huifu-merchant-onboarding": "1.2.1",
+    "reason": "Update existing interface descriptions and field catalogs."
+  },
+  "previous_refresh": {
+    "path": "maintainer-contracts/api-refresh-onboarding-1.2.0-2026-11-09.json",
+    "sha256": "8d96642025feca5745874d733e37fc959c9b08e9198427fdbf9a35941cf8f092",
+    "refresh_id": "api-refresh-onboarding-1.2.0-2026-11-09"
+  },
+  "field_review": {
+    "path": "maintainer-contracts/api-review-2026-12-07.json",
+    "sha256": "e7cb79506221e8213daabf2b21df731a4073b78d58603526b3b2f8328e008d42"
+  },
+  "online_document_review": {
+    "path": "maintainer-contracts/official-document-review-2026-12-06.json",
+    "sha256": "79371e4da2e96ac22fbc48d5c98a4f5d4b8cc5367f74ed8308918633982245df"
+  },
+  "field_delta": {
+    "merchant_paths_added": 0,
+    "merchant_paths_removed": 0,
+    "merchant_paths_changed": 4,
+    "merchant_catalog_total": 2258,
+    "user_paths_added": 0,
+    "user_paths_removed": 46,
+    "user_paths_changed": 7,
+    "user_catalog_total": 598,
+    "extension_paths_added": 0,
+    "extension_paths_removed": 0,
+    "extension_paths_changed": 0,
+    "extension_catalog_total": 546,
+    "combined_total": 3402
+  },
+  "catalogs": {
+    "merchant": {
+      "path": "huifu-merchant-onboarding/references/merchant-onboarding-complete-field-catalog.md",
+      "sha256": "622308ef355783b18cf1c04e2163c845415cfd006ea7312765db7de22a29acfb",
+      "field_paths": 2258
+    },
+    "user": {
+      "path": "huifu-merchant-onboarding/references/user-onboarding-complete-field-catalog.md",
+      "sha256": "e847149fa8d6d96d13b676e678c1357d4a8d188615ab89dca33e0ede4fd1bf2d",
+      "field_paths": 598
+    },
+    "extension": {
+      "path": "huifu-merchant-onboarding/references/onboarding-extension-complete-field-catalog.md",
+      "sha256": "d8260de740d3330487adace1f24a7614c4bb435c7fe8907a1949caf59059bba5",
+      "field_paths": 546
+    }
+  },
+  "source_locks": {
+    "merchant_onboarding_current": {
+      "path": "maintainer-contracts/merchant-onboarding-source-lock-2026-12-07.json",
+      "sha256": "0e3dd476b0769c1e3be678f72ec49c9b3210014d704762df8e0c6366338e8d56"
+    },
+    "user_onboarding_current": {
+      "path": "maintainer-contracts/user-onboarding-source-lock-2026-12-07.json",
+      "sha256": "700f880ac00b481e1398cc0998a283335547b236c08ec326123686c1fd7d1a84"
+    },
+    "onboarding_extension_current": {
+      "path": "maintainer-contracts/onboarding-extension-source-lock-2026-12-07.json",
+      "sha256": "820589ca956e913616428837c85fc3e4425aeb76c43c94667db03f7a2438bcae"
+    },
+    "onboarding_1_2_1": {
+      "path": "maintainer-contracts/merchant-onboarding-1.2.1-source-lock-2026-12-07.json",
+      "sha256": "4936585531049eb1c123edf5e23cf7dc205baa1c7dfbd5aa3e945b6a437e3f4c"
+    },
+    "local_sdk_current": {
+      "path": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
+      "sha256": "10e15fe7ec03e58ff2ae18e722204e8356e16b7ffd244e62b2919589f7d1b310"
+    }
+  },
+  "sdk_versions": {
+    "java": "3.0.41",
+    "lightning": "1.0.6",
+    "php": "2.0.31",
+    "python": "2.0.28"
+  },
+  "python_sdk": {
+    "target_version": "2.0.28",
+    "verified_source_version": "2.0.28",
+    "target_source_verified": true
+  },
+  "sdk_reviewed_at": "2026-10-08",
+  "cross_skill_review": {
+    "skill": "huifu-pay-integration",
+    "source_lock": "maintainer-contracts/payment-source-lock-2026-12-07.json",
+    "source_key": "split-detail-query",
+    "online_sha256": "dcab5eb128a7987742ea339631add74ad771227d3ce557c1154d6d6a27266270",
+    "locked_sha256": "dcab5eb128a7987742ea339631add74ad771227d3ce557c1154d6d6a27266270",
+    "changed": false,
+    "version_action": "payment H5/PC revised separately",
+    "evidence_retrieved_at": "2026-12-07T18:44:15-08:00",
+    "evidence_scope": "Official split-detail page rechecked on December 7."
+  }
+}

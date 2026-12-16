@@ -603,6 +603,10 @@ def validate_current_merchant_contract(
         ("商户业务开通", "request.data.wx_zl_conf"),
         ("商户业务开通修改", "request.data.wx_zl_conf.wx_zl_pay_conf_list"),
     ):
+        flag = fields[title, "request.data.online_media_info_list[].media_mer_common_flag"]
+        materials = fields[title, "request.data.online_media_info_list[].authorize_materials"]
+        assert flag[2:5] == ("String", "1", "C") and "S1、S2、S3、S4类型时，必填" in flag[5]
+        assert materials[2:5] == ("String", "128", "C") and "主体与商户主体不一致时，必填" in materials[5]
         for leaf in ("file_id", "file_type"):
             assert (title, f"{config_parent}.sales_info.fee_rate_file_list.{leaf}") in fields
         assert (title, "request.data.jxf_conf_info.jxf_fee_info.fee_charge_type") not in fields

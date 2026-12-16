@@ -143,7 +143,6 @@ def main() -> int:
             line.startswith("| `") for line in section_text(text, title).splitlines()
         )
         assert actual == expected, f"{title}: expected {expected} paths, found {actual}"
-        assert sum(EXPECTED_COUNTS.values()) == 2258
 
     target = next(
         line
@@ -167,7 +166,7 @@ def main() -> int:
     )
     print(
         "merchant-onboarding field-catalog generation validated: "
-        "2210 paths, native string arrays, wrapped descriptions and relative links preserved"
+        f"{sum(EXPECTED_COUNTS.values())} paths, native string arrays, wrapped descriptions and relative links preserved"
     )
     return 0
 

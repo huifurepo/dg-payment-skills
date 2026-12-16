@@ -6,7 +6,9 @@ import json
 import hashlib
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from skill_validation_config import PAYMENT_SOURCE_LOCK, ONBOARDING_SOURCE_LOCK, USER_ONBOARDING_SOURCE_LOCK, ONBOARDING_EXTENSION_SOURCE_LOCK
 from validation_runtime import require_assertions_enabled
@@ -20,6 +22,13 @@ CATALOGS = {
     'user': 'huifu-merchant-onboarding/references/user-onboarding-complete-field-catalog.md',
     'extension': 'huifu-merchant-onboarding/references/onboarding-extension-complete-field-catalog.md',
 }
+PAYMENT = 'huifu-pay-integration'
+ONBOARDING = 'huifu-merchant-onboarding'
+
+
+def git_bytes(commit: str, path: str) -> bytes:
+    assert re.fullmatch(r'[0-9a-f]{40}', commit), commit
+    return subprocess.check_output(['git', 'show', f'{commit}:{path}'], cwd=ROOT)
 
 
 def records(text: str) -> dict:
@@ -319,14 +328,15 @@ def validate_payout_review(path: Path, after_paths: dict[str, Path] | None = Non
     return 0
 
 
-def validate_onboarding_maintenance_review(path: Path) -> int:
+def validate_onboarding_maintenance_review(path: Path, reviewed_commit: str | None = None) -> int:
     """Verify an independently dated onboarding refresh without advancing payment."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     import difflib
     report = json.loads(path.read_text())
     assert report['schema_version'] == 5 and report['review_kind'] == 'onboarding-only-refresh'
-    manifest = json.loads((ROOT / 'skills-manifest.json').read_text())
+    manifest = json.loads(git_bytes(reviewed_commit, 'skills-manifest.json') if reviewed_commit
+                          else (ROOT / 'skills-manifest.json').read_bytes())
     skill = 'huifu-merchant-onboarding'
     spec = manifest['skills'][skill]
     assert path == ROOT / spec['api_review']
@@ -354,16 +364,18 @@ def validate_onboarding_maintenance_review(path: Path) -> int:
         assert hashlib.sha256(baseline[name].read_bytes()).hexdigest() == row['sha256']
     old_add = json.loads(old_additions[skill].read_text())
     assert hashlib.sha256(baseline['merchant-account'].read_bytes()).hexdigest() == old_add['catalog']['sha256']
-    paths = {name: checked_path(row) for name, row in report['current_catalogs'].items()}
-    assert set(paths) == {'merchant', 'user', 'extension', 'merchant-account'}
-    for name, current in paths.items():
-        assert current == ROOT / ({**CATALOGS, 'merchant-account': 'huifu-merchant-onboarding/references/merchant-account-complete-field-catalog.md'}[name])
-        actual = comparison(records(baseline[name].read_text()), records(current.read_text()))
+    catalogs = report['current_catalogs']
+    assert set(catalogs) == {'merchant', 'user', 'extension', 'merchant-account'}
+    for name, row in catalogs.items():
+        assert row['path'] == {**CATALOGS, 'merchant-account': 'huifu-merchant-onboarding/references/merchant-account-complete-field-catalog.md'}[name]
+        current = git_bytes(reviewed_commit, row['path']) if reviewed_commit else (ROOT / row['path']).read_bytes()
+        assert hashlib.sha256(current).hexdigest() == row['sha256']
+        actual = comparison(records(baseline[name].read_text()), records(current.decode()))
         assert actual == report['field_comparison'][name], ('incomplete refresh delta', name)
     current_locks = {name: checked_path(row) for name, row in report['current_source_locks'].items()}
-    assert current_locks == {'merchant-onboarding': ONBOARDING_SOURCE_LOCK,
-                             'user-onboarding': USER_ONBOARDING_SOURCE_LOCK,
-                             'onboarding-extension': ONBOARDING_EXTENSION_SOURCE_LOCK}
+    combined = json.loads((ROOT / spec['source_lock']).read_text())
+    assert current_locks == {group.replace('_', '-'): checked_path(row)
+                             for group, row in combined['source_locks'].items()}
     current_add = json.loads((ROOT / spec['additional_source_lock']).read_text())
     for key in ('skill', 'catalog', 'sources', 'totals'):
         assert report['current_additional_sources'][key] == current_add[key]
@@ -493,8 +505,11 @@ def validate_query_expansion(path: Path, reviewed_commit: str | None = None) -> 
         old_records = records(baseline(binding['path']).decode())
         current = records(catalog.decode())
         for key, old in old_records.items():
-            expected_row = {**old, 'name': redact_identifier_example(key[1], old['name']),
-                            'description': redact_identifier_example(key[1], old['description'])}
+            expected_row = old
+            # The November release redacted only these five identifiers.
+            if key[1].rsplit('.', 1)[-1] in {'sub_appid', 'open_id', 'sub_open_id', 'org_hf_seq_id', 'hf_seq_id'}:
+                expected_row = {**old, 'name': redact_identifier_example(key[1], old['name']),
+                                'description': redact_identifier_example(key[1], old['description'])}
             assert current[key] == expected_row, ('prior field contract changed', key)
         return old_records, current
 
@@ -543,6 +558,178 @@ def validate_profit_detail_refresh(path: Path, spec: dict) -> int:
     return 0
 
 
+def source_inventory(skills: dict, commit: str | None = None) -> dict:
+    """Resolve every official URL through the selected manifest and its source locks."""
+    def read(name):
+        return git_bytes(commit, name) if commit else (ROOT / name).read_bytes()
+
+    combined = json.loads(read(skills[ONBOARDING]['source_lock']))
+    locks = [(PAYMENT, 'payment', skills[PAYMENT]['source_lock'])]
+    for domain, binding in combined['source_locks'].items():
+        assert hashlib.sha256(read(binding['path'])).hexdigest() == binding['sha256']
+        locks.append((ONBOARDING, domain.replace('_', '-'), binding['path']))
+    locks.extend((skill, None, skills[skill]['additional_source_lock']) for skill in (PAYMENT, ONBOARDING))
+    inventory = {}
+    for skill, domain, name in locks:
+        lock = json.loads(read(name))
+        for row in lock['sources']:
+            raw_path = (f"maintainer-contracts/official-sources/{domain}/{lock['source_snapshot_id']}/{row['filename']}"
+                        if domain else row['path'])
+            assert hashlib.sha256(read(raw_path)).hexdigest() == row['sha256'], raw_path
+            url = row['url']
+            assert url not in inventory, url
+            inventory[url] = (skill, row['key'], row['title'], name, raw_path, row['sha256'])
+    return inventory
+
+
+def source_field_delta(title: str, before: dict, after: dict) -> dict:
+    """Project the published catalog rows onto the official page audit format."""
+    delta = comparison({key: row for key, row in before.items() if key[0] == title},
+                       {key: row for key, row in after.items() if key[0] == title})
+    changes = []
+    for row in delta['changed']:
+        attributes = {key: {'before': value, 'after': row['after'][key]}
+                      for key, value in row['before'].items() if value != row['after'][key]}
+        changes.append({'path': row['path'], 'attributes': attributes})
+    return {
+        'before': delta['before'], 'after': delta['after'],
+        'added': [row['path'] for row in delta['added']],
+        'removed': [row['path'] for row in delta['removed']], 'changed': changes,
+    }
+
+
+def validate_existing_interface_refresh(path: Path, skills: dict, historical_payment_catalog: str | None = None) -> int:
+    report = json.loads(path.read_text())
+    assert report['schema_version'] == 8 and report['review_kind'] == 'existing-interface-refresh'
+    base = report['baseline_commit']
+    old_specs = json.loads(git_bytes(base, 'skills-manifest.json'))['skills']
+    subprocess.run(['git', 'merge-base', '--is-ancestor', base, 'HEAD'], cwd=ROOT, check=True)
+    # Existing snapshots, dated locks/reviews and sandbox fixtures remain independently replayable.
+    subprocess.run(['git', 'diff', '--quiet', '--no-renames', '--diff-filter=DMT', base, '--',
+                    'maintainer-contracts/official-sources', ':(exclude)maintainer-contracts/official-sources/subscription',
+                    'maintainer-contracts/*source-lock-20??-??-??*.json',
+                    'maintainer-contracts/*review-20??-??-??*.json', 'maintainer-contracts/api-refresh*.json',
+                    'local-sandbox/contracts', 'local-sandbox/sample-packs'], cwd=ROOT, check=True)
+    assert set(report['previous_api_reviews']) == {PAYMENT, ONBOARDING}
+    previous = {}
+    for skill, item in report['previous_api_reviews'].items():
+        assert ROOT / skills[skill]['api_review'] == path
+        assert item['path'] == old_specs[skill]['api_review']
+        previous[skill] = checked_path(item)
+        assert previous[skill].read_bytes() == git_bytes(base, item['path'])
+    validate_onboarding_maintenance_review(previous[ONBOARDING], reviewed_commit=base)
+    validate_profit_detail_refresh(previous[PAYMENT], old_specs[PAYMENT])
+
+    audit = json.loads(checked_path(report['source_audit']).read_bytes())
+    changed_pages = {row['title']: row['field_comparison'] for row in audit['sources'] if row['result'] == 'changed'}
+    verified_pages = set()
+    assert set(report['field_comparison']) == set(report['current_catalogs']) == set(CATALOGS)
+    for domain, name in CATALOGS.items():
+        binding = report['current_catalogs'][domain]
+        assert binding['path'] == name
+        if domain == 'payment' and historical_payment_catalog is not None:
+            current_text = historical_payment_catalog
+            assert hashlib.sha256(current_text.encode()).hexdigest() == binding['sha256']
+        else:
+            current_text = checked_path(binding).read_text()
+        before_rows = records(git_bytes(base, name).decode())
+        after_rows = records(current_text)
+        assert comparison(before_rows, after_rows) == report['field_comparison'][domain], ('field audit differs from Git', domain)
+        for title in {key[0] for key in before_rows} & changed_pages.keys():
+            assert source_field_delta(title, before_rows, after_rows) == changed_pages[title], title
+            verified_pages.add(title)
+    assert verified_pages == changed_pages.keys()
+    assert {key: checked_path(item) for key, item in report['current_source_locks'].items()} == {
+        'payment': ROOT / skills[PAYMENT]['source_lock'], 'merchant': ONBOARDING_SOURCE_LOCK,
+        'user': USER_ONBOARDING_SOURCE_LOCK, 'extension': ONBOARDING_EXTENSION_SOURCE_LOCK}
+    for skill in (PAYMENT, ONBOARDING):
+        extension = json.loads((ROOT / skills[skill]['additional_source_lock']).read_bytes())['catalog']
+        assert checked_path(extension).read_bytes() == git_bytes(base, extension['path'])
+
+    before = source_inventory(old_specs, base)
+    after = source_inventory(skills)
+    assert before.keys() == after.keys() and len(before) == audit['source_count'] == 98
+    original_specs = json.loads(git_bytes(audit['baseline_commit'], 'skills-manifest.json'))['skills']
+    assert all(original_specs[name] == old_specs[name] for name in (PAYMENT, ONBOARDING))
+    assert set(audit['skills']) == {PAYMENT, ONBOARDING}
+    timezone = ZoneInfo(audit['timezone'])
+    recheck = report['recheck']
+    assert recheck['date'] == report['review_date']
+    assert datetime.fromisoformat(recheck['retrieved_at']).astimezone(timezone).date().isoformat() == recheck['date']
+    audit_rows = {row['url']: row for row in audit['sources']}
+    rechecked = {row['url']: row for row in recheck['documents']}
+    assert len(audit_rows) == len(audit['sources']) and len(rechecked) == len(recheck['documents'])
+    assert audit_rows.keys() == rechecked.keys() == after.keys()
+    assert len(rechecked) == recheck['matched_sources']
+    counts = {skill: {'version': old_specs[skill]['version'], 'pages': 0, 'changed': 0}
+              for skill in (PAYMENT, ONBOARDING)}
+    for url, row in audit_rows.items():
+        skill, key, title, old_lock, old_file, old_sha = before[url]
+        assert (row['skill'], row['key'], row['title']) == before[url][:3] == after[url][:3]
+        assert (row['source_lock'], row['baseline_file'], row['baseline_sha256']) == (old_lock, old_file, old_sha)
+        assert row['http_status'] == 200
+        assert datetime.fromisoformat(row['retrieved_at']).astimezone(timezone).date().isoformat() == audit['date']
+        new_sha = after[url][-1]
+        retrieved = rechecked[url]
+        assert row['retrieved_sha256'] == retrieved['sha256'] == new_sha, (key, 'published source digest differs')
+        assert datetime.fromisoformat(retrieved['retrieved_at']).astimezone(timezone).date().isoformat() == recheck['date']
+        assert row['result'] == ('identical' if old_sha == new_sha else 'changed'), key
+        counts[skill]['pages'] += 1
+        counts[skill]['changed'] += old_sha != new_sha
+    assert counts == audit['skills']
+    print(f"Existing-interface refresh validated against Git: {len(after)} sources, "
+          f"{sum(group['changed'] for group in counts.values())} changed; all four field catalogs and both predecessor reviews verified")
+    return 0
+
+
+def validate_payment_document_correction(path: Path, skills: dict) -> int:
+    from generate_payment_field_catalog import render_catalog
+
+    report = json.loads(path.read_text())
+    assert report['schema_version'] == 9
+    spec = skills[PAYMENT]
+    previous = report['previous_payment']
+    previous_paths = {key: checked_path(item) for key, item in previous.items()}
+    prior_spec = {**spec, **{key: item['path'] for key, item in previous.items()}}
+    prior_skills = {**skills, PAYMENT: prior_spec}
+    lock_path = checked_path(report['current_payment_source_lock'])
+    assert lock_path == ROOT / spec['source_lock']
+    lock = json.loads(lock_path.read_text())
+    assert lock['previous_source_lock'] == previous['source_lock']
+    additions = json.loads((ROOT / spec['additional_source_lock']).read_text())
+    assert additions['previous_additional_source_lock'] == previous['additional_source_lock']
+    release = json.loads((ROOT / spec['refresh_contract']).read_text())
+    assert checked_path(release['previous_refresh']) == previous_paths['refresh_contract']
+    assert checked_path(release['field_review']) == path
+    previous_versions = json.loads(previous_paths['refresh_contract'].read_text())['version_state']
+    assert all(previous_versions[name] == release['version_state'][name] == skills[name]['version']
+               for name in (PAYMENT, ONBOARDING))
+
+    old_catalog = render_catalog(previous_paths['source_lock'])
+    validate_existing_interface_refresh(previous_paths['api_review'], prior_skills, old_catalog)
+    catalog = checked_path(report['current_payment_catalog'])
+    assert catalog == ROOT / CATALOGS['payment']
+    delta = comparison(records(old_catalog), records(catalog.read_text()))
+    assert report['field_comparison'] == {'payment': delta}
+
+    before = source_inventory(prior_skills)
+    after = source_inventory(skills)
+    fetched = {row['url']: row for row in report['recheck']}
+    assert len(fetched) == len(report['recheck']) == 98 and before.keys() == after.keys() == fetched.keys()
+    changed = set()
+    timezone = ZoneInfo(report['timezone'])
+    for url, row in fetched.items():
+        assert datetime.fromisoformat(row['retrieved_at']).astimezone(timezone).date().isoformat() == report['review_date']
+        assert before[url][:3] == after[url][:3] and row['sha256'] == after[url][-1]
+        if before[url][-1] != after[url][-1]:
+            assert after[url][0] == PAYMENT
+            changed.add(after[url][1])
+    assert changed == set(report['changed_source_keys']) == set(lock['current_extension']['changed_source_keys'])
+    print(f"Payment documentation correction validated: {len(fetched)} sources, {len(changed)} revised pages, "
+          f"{len(delta['changed'])} revised field paths")
+    return 0
+
+
 def main() -> int:
     manifest = json.loads((ROOT / 'skills-manifest.json').read_text())
     onboarding_review = manifest['skills']['huifu-merchant-onboarding'].get('api_review')
@@ -552,6 +739,10 @@ def main() -> int:
         if manifest['skills']['huifu-pay-integration'].get('api_review') == previous_payment_review:
             return 0
     latest = ROOT / manifest['skills']['huifu-pay-integration'].get('api_review', str(REPORT.relative_to(ROOT)))
+    if json.loads(latest.read_text()).get('review_kind') == 'payment-document-correction':
+        return validate_payment_document_correction(latest, manifest['skills'])
+    if json.loads(latest.read_text()).get('schema_version') == 8:
+        return validate_existing_interface_refresh(latest, manifest['skills'])
     if json.loads(latest.read_text()).get('review_kind') == 'payment-profit-detail-refresh':
         return validate_profit_detail_refresh(latest, manifest['skills']['huifu-pay-integration'])
     if json.loads(latest.read_text()).get('schema_version') == 6:

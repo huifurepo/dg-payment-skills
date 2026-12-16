@@ -5,7 +5,7 @@
     "huifu-pay-integration": {
       "root": "huifu-pay-integration",
       "domain": "payment",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "agents_file": "agents/openai.yaml",
       "reference_manifest": "maintainer-contracts/payment-references.json",
       "max_reference_mentions": 105,
@@ -15,16 +15,16 @@
         "cross-route"
       ],
       "package_profile": "payment",
-      "source_lock": "maintainer-contracts/payment-source-lock-2026-11-04.json",
-      "refresh_contract": "maintainer-contracts/api-refresh-payment-1.7.0-2026-11-22.json",
+      "source_lock": "maintainer-contracts/payment-source-lock-2026-12-08.json",
+      "refresh_contract": "maintainer-contracts/api-refresh-payment-1.7.1-2026-12-08.json",
       "sdk_source_lock": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
-      "api_review": "maintainer-contracts/profit-detail-review-2026-11-26-r2.json",
-      "additional_source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-11-26-r2.json"
+      "api_review": "maintainer-contracts/api-review-2026-12-08.json",
+      "additional_source_lock": "maintainer-contracts/huifu-pay-integration-additional-source-lock-2026-12-08.json"
     },
     "huifu-merchant-onboarding": {
       "root": "huifu-merchant-onboarding",
       "domain": "onboarding",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "agents_file": "agents/openai.yaml",
       "reference_manifest": "maintainer-contracts/onboarding-references.json",
       "max_reference_mentions": 135,
@@ -35,11 +35,11 @@
         "cross-route"
       ],
       "package_profile": "onboarding",
-      "source_lock": "maintainer-contracts/merchant-onboarding-1.2.0-source-lock-2026-11-09.json",
-      "refresh_contract": "maintainer-contracts/api-refresh-onboarding-1.2.0-2026-11-09.json",
+      "source_lock": "maintainer-contracts/merchant-onboarding-1.2.1-source-lock-2026-12-07.json",
+      "refresh_contract": "maintainer-contracts/api-refresh-onboarding-1.2.1-2026-12-07.json",
       "sdk_source_lock": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
-      "additional_source_lock": "maintainer-contracts/huifu-merchant-onboarding-additional-source-lock-2026-11-09.json",
-      "api_review": "maintainer-contracts/api-review-onboarding-2026-11-09.json"
+      "additional_source_lock": "maintainer-contracts/huifu-merchant-onboarding-additional-source-lock-2026-12-07.json",
+      "api_review": "maintainer-contracts/api-review-2026-12-07.json"
     },
     "huifu-subscription-pay": {
       "root": "huifu-subscription-pay",

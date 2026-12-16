@@ -62,6 +62,10 @@ def main() -> int:
     policy = (ROOT / 'huifu-merchant-onboarding/references/skill-version-policy.md').read_text().split('## 更新方式', 1)[1]
     defaults = re.findall(r'`((?:hfms|hfps)/[^`]+)`', policy)
     assert defaults == [f'hfms/{onboarding}', f'hfps/{payment};hfms/{onboarding}'], defaults
+    readme = (ROOT / 'README.md').read_text()
+    install_guide = readme.split('## 安装与更新\n', 1)[1].split('\n## ', 1)[0]
+    install_defaults = re.findall(r'`((?:hfms|hfps)/[^`]+)`', install_guide)
+    assert install_defaults == [f'hfps/{payment}', *defaults], 'README installation source headers differ from manifest'
     # A fixed official update date must survive a different local freeze date.
     fixture = {'official_page_update': '2026-09-22', 'sha256': 'a'*64}
     lock = {'source_date': '2026-10-08'}

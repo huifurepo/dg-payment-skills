@@ -190,6 +190,8 @@ UNKNOWN_OUTER_SURFACES = {
 }
 KNOWN_STRING_JSON_PATHS = {
     ("aggregation-create", "request.data.terminal_device_data"),
+    # H5/PC declares this nested String as “object格式” in the response table.
+    ("hosting-h5", "response.data.aggr_pre_order_data.miniapp_data"),
 }
 
 
@@ -348,10 +350,10 @@ def reviewed_description(source_key: str, path: str, description: str) -> str:
     return redact_identifier_example(path, description)
 
 
-def load_sources() -> tuple[str, Path, tuple[PaymentSource, ...]]:
-    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+def load_sources(lock_path: Path = LOCK) -> tuple[str, Path, tuple[PaymentSource, ...]]:
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
     source_date = lock["source_date"]
-    source_dir = payment_source_dir()
+    source_dir = payment_source_dir(lock)
     by_key = {item["key"]: item for item in lock["sources"]}
     if set(SURFACES) - set(by_key):
         raise ValueError(f"payment source lock missing API keys: {sorted(set(SURFACES) - set(by_key))}")
@@ -466,8 +468,8 @@ def render_source(source: PaymentSource, source_dir: Path) -> tuple[str, dict[st
     return "\n".join(chunks), summary
 
 
-def render_catalog() -> str:
-    source_date, source_dir, sources = load_sources()
+def render_catalog(lock_path: Path = LOCK) -> str:
+    source_date, source_dir, sources = load_sources(lock_path)
     rendered: list[str] = []
     summaries: list[tuple[PaymentSource, dict[str, object]]] = []
     for source in sources:
@@ -478,7 +480,7 @@ def render_catalog() -> str:
     header = [
         "# 支付接口完整字段路径目录",
         "",
-        f"> 生成来源：`{LOCK.name}` 锁定的 `{source_date}` 官方快照；共 "
+        f"> 生成来源：`{lock_path.name}` 锁定的 `{source_date}` 官方快照；共 "
         f"{len(summaries)} 个 API、{total:,} 个接口内完整路径。",
         "",
         "## 目录",

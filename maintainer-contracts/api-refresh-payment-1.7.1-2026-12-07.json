@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "refresh_id": "api-refresh-payment-1.7.1-2026-12-07",
+  "requested_at": "2026-12-07",
+  "api_source_date": "2026-12-07",
+  "retrieved_at": "2026-12-07T18:44:18-08:00",
+  "version_state": {
+    "huifu-pay-integration": "1.7.1",
+    "huifu-merchant-onboarding": "1.2.1",
+    "reason": "Update existing interface descriptions and field catalogs."
+  },
+  "previous_refresh": {
+    "path": "maintainer-contracts/api-refresh-payment-1.7.0-2026-11-22.json",
+    "sha256": "3135fe1a43f3fb69a1eecedd3c002b278a0ededd689fb335acc7aa276c3c28fa",
+    "refresh_id": "api-refresh-payment-1.7.0-2026-11-22"
+  },
+  "field_review": {
+    "path": "maintainer-contracts/api-review-2026-12-07.json",
+    "sha256": "e7cb79506221e8213daabf2b21df731a4073b78d58603526b3b2f8328e008d42"
+  },
+  "online_document_review": {
+    "path": "maintainer-contracts/official-document-review-2026-12-06.json",
+    "sha256": "79371e4da2e96ac22fbc48d5c98a4f5d4b8cc5367f74ed8308918633982245df"
+  },
+  "field_delta": {
+    "field_paths_added": 15,
+    "field_paths_removed": 0,
+    "field_paths_changed": 3,
+    "catalog_total": 3111,
+    "new_api_fields": 0,
+    "existing_api_fields_added": 15,
+    "migrated_paths": 0
+  },
+  "catalogs": {
+    "payment": {
+      "path": "huifu-pay-integration/references/payment-complete-field-catalog.md",
+      "sha256": "6893765385e8217535f8650e86ee6b8387215cd694ed0e700dcb5409dc88d703",
+      "field_paths": 3111,
+      "generator": "scripts/generate_payment_field_catalog.py",
+      "independent_validator": "scripts/validate_payment_field_catalog.py"
+    }
+  },
+  "source_locks": {
+    "payment_current": {
+      "path": "maintainer-contracts/payment-source-lock-2026-12-07.json",
+      "sha256": "bd611fb50407094cb61700360b0b7d314b4315d5295998105c290917062894ec"
+    },
+    "local_sdk_current": {
+      "path": "maintainer-contracts/local-sdk-source-lock-2026-10-08.json",
+      "sha256": "10e15fe7ec03e58ff2ae18e722204e8356e16b7ffd244e62b2919589f7d1b310"
+    }
+  },
+  "sdk_versions": {
+    "java": "3.0.41",
+    "lightning": "1.0.6",
+    "php": "2.0.31",
+    "python": "2.0.28"
+  },
+  "python_sdk": {
+    "target_version": "2.0.28",
+    "verified_source_version": "2.0.28",
+    "target_source_verified": true
+  },
+  "sdk_reviewed_at": "2026-10-08",
+  "source_review_id": "api-refresh-payment-online-review-2026-12-07",
+  "source_review": {
+    "path": "maintainer-contracts/api-refresh-payment-online-review-2026-12-07.json",
+    "sha256": "7fbb1d463a717be9b83ade7fa635099da1fd64d8e6b64fcb017f2d3fb69fca3f",
+    "refresh_id": "api-refresh-payment-online-review-2026-12-07"
+  }
+}

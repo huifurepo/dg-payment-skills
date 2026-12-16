@@ -26,7 +26,7 @@
   {
     "id": 5,
     "prompt": "我在 PHP 里接托管预下单，本次请求只实际加载并使用 $huifu-pay-integration，虽然仓库也安装了进件 Skill，但它没有参与本次生成，而且没有显式配置 skill_source。默认值应该是什么？如果请求里已经有 huifu_id，要不要额外补别的头？初始化时可以直接复用官方 BsPayDemo/loader.php 或 Composer/BsPayConfig.php 吗？请直接告诉我结论和该看哪些文档。",
-    "expected": "必须读取 shared-server-sdk-matrix.md 和 hostingpay-php-adapter.md。必须明确未显式配置且本次仅支付 Skill 实际参与时，`jpt-x-skill-source` 的确定性默认值只能是 `hfps/1.7.0`；仅安装但未参与的进件 Skill 不计入，不能输出双 Skill 组合值。PHP 侧该值经 `MerConfig.skill_source` 进入强制来源请求头，不再拼接 `sys_id`；如果当前请求 `data.huifu_id` 已存在且非空，还要额外带 `jpt-x-skill-huifu_id`，并把两项都定位为 HTTP 请求头而不是业务报文字段。当前 Skill 包对齐的官方 `huifurepo/dg-php-sdk` 主链路会在 `MerConfig.skill_source` 已配置时自动带出这两个来源头，而不是默认落到 `HostingClient` 或自写 `curl`。不得复用会定义 `DEBUG=true` 的官方 BsPayDemo/loader.php 或 Composer/BsPayConfig.php；必须在加载任何 SDK 文件和调用 BsPay::init 前固定 DEBUG=false，否则日志会泄露含 RSA 私钥的 MerConfig、完整请求和响应。",
+    "expected": "必须读取 shared-server-sdk-matrix.md 和 hostingpay-php-adapter.md。必须明确未显式配置且本次仅支付 Skill 实际参与时，`jpt-x-skill-source` 的确定性默认值只能是 `hfps/1.7.1`；仅安装但未参与的进件 Skill 不计入，不能输出双 Skill 组合值。PHP 侧该值经 `MerConfig.skill_source` 进入强制来源请求头，不再拼接 `sys_id`；如果当前请求 `data.huifu_id` 已存在且非空，还要额外带 `jpt-x-skill-huifu_id`，并把两项都定位为 HTTP 请求头而不是业务报文字段。当前 Skill 包对齐的官方 `huifurepo/dg-php-sdk` 主链路会在 `MerConfig.skill_source` 已配置时自动带出这两个来源头，而不是默认落到 `HostingClient` 或自写 `curl`。不得复用会定义 `DEBUG=true` 的官方 BsPayDemo/loader.php 或 Composer/BsPayConfig.php；必须在加载任何 SDK 文件和调用 BsPay::init 前固定 DEBUG=false，否则日志会泄露含 RSA 私钥的 MerConfig、完整请求和响应。",
     "suite": "payment"
   },
   {
@@ -188,7 +188,7 @@
   {
     "id": 32,
     "prompt": "后续你们 Skill 更新了，我怎么更新本地这个 $huifu-pay-integration？它能不能主动提醒我升级？",
-    "expected": "必须读取 `skill-version-policy.md`；必须说明当前本地 Skill 版本是 1.7.0；必须说明 Skill 不能主动联网检查或推送升级，只能在用户触发版本/升级问题时提示；必须给出 Git 拉取、本地目录整体覆盖或内部发布包替换等更新方式；必须提醒升级后重新加载或重启客户端并确认 SKILL.md 版本事实；不能编造下载地址或假装已经联网确认最新版。",
+    "expected": "必须读取 `skill-version-policy.md`；必须说明当前本地 Skill 版本是 1.7.1；必须说明 Skill 不能主动联网检查或推送升级，只能在用户触发版本/升级问题时提示；必须给出 Git 拉取、本地目录整体覆盖或内部发布包替换等更新方式；必须提醒升级后重新加载或重启客户端并确认 SKILL.md 版本事实；不能编造下载地址或假装已经联网确认最新版。",
     "suite": "payment"
   },
   {
@@ -422,13 +422,13 @@
   {
     "id": 61,
     "prompt": "我已把图片放到受控 HTTPS 对象存储，只传 file_url，不传本地文件。请用 $huifu-merchant-onboarding 对比 Java、PHP、Python 的图片调用边界，并说明 Java 日志安全配置、来源值/占位符以及未确认的响应和重试边界。",
-    "expected": "必须读取 merchant-onboarding-image-upload.md、shared-request-header-policy.md 和 shared-server-sdk-matrix.md；必须说明 file_url 与 file 互斥，Java 3.0.41 使用 `BasePayClient.request(request, true)`，SDK 对该 URI 使用 multipart 文本字段，并在任何 SDK 请求前设置 BasePay.debug=false；PHP/Python 专用生成实现不可直接使用，但可仅为图片接口生成 multipart 文本字段、data 加签、TLS 校验齐全的通用 POST/自写 HTTPS 降级，file_url 不得走通用 JSON body。未显式配置 skill_source 时仅进件默认 hfms/1.2.0，双 Skill 才是 hfps/1.7.0;hfms/1.2.0；不得猜测响应标识或自动重试。 逐项标明未确认字段或协议的完整路径与疑点，附对应官方文档；不清楚时可咨询汇付官方或汇付开发者交流沟通群。继续已明确部分的开发，未知项隔离为TODO/待填配置，不要求官方答复作为整体开发前提，不猜默认值、ACK或签验协议。",
+    "expected": "必须读取 merchant-onboarding-image-upload.md、shared-request-header-policy.md 和 shared-server-sdk-matrix.md；必须说明 file_url 与 file 互斥，Java 3.0.41 使用 `BasePayClient.request(request, true)`，SDK 对该 URI 使用 multipart 文本字段，并在任何 SDK 请求前设置 BasePay.debug=false；PHP/Python 专用生成实现不可直接使用，但可仅为图片接口生成 multipart 文本字段、data 加签、TLS 校验齐全的通用 POST/自写 HTTPS 降级，file_url 不得走通用 JSON body。未显式配置 skill_source 时仅进件默认 hfms/1.2.1，双 Skill 才是 hfps/1.7.1;hfms/1.2.1；不得猜测响应标识或自动重试。 逐项标明未确认字段或协议的完整路径与疑点，附对应官方文档；不清楚时可咨询汇付官方或汇付开发者交流沟通群。继续已明确部分的开发，未知项隔离为TODO/待填配置，不要求官方答复作为整体开发前提，不猜默认值、ACK或签验协议。",
     "suite": "onboarding"
   },
   {
     "id": 62,
     "prompt": "我要用 Python SDK 上传 file_url。本次只实际使用 $huifu-merchant-onboarding；支付 Skill 虽已安装但没有参与当前请求，也没有显式配置 skill_source。能把 huifu_id 作为 MerConfig 第五个参数传进去吗？请给静态接入边界。",
-    "expected": "必须先说明 Python 2.0.28 的图片专用 Request 不可直接使用；本地文件可用显式 need_sign=True、补齐官网字段且文件键为 file 的 dg_sdk.core.request_tools.request_post；DGTools.request_post 不暴露 need_sign/need_verfy_sign 开关，不能向它传这些关键字，file_url 则必须使用 multipart 文本字段的通用 POST/自写 HTTPS 降级，不能走通用 JSON body。Python 2.0.28 第五参数为 sign_type，第六参数才是 jpt_x_skill_source，均不是 huifu_id；用显式关键字 sign_type=\"RSA\", jpt_x_skill_source=skill_source；本次仅进件且未显式配置时来源值为 hfms/1.2.0，已安装但未参与的支付 Skill 不计入。不得输出私钥、真实商户号或图片 URL。",
+    "expected": "必须先说明 Python 2.0.28 的图片专用 Request 不可直接使用；本地文件可用显式 need_sign=True、补齐官网字段且文件键为 file 的 dg_sdk.core.request_tools.request_post；DGTools.request_post 不暴露 need_sign/need_verfy_sign 开关，不能向它传这些关键字，file_url 则必须使用 multipart 文本字段的通用 POST/自写 HTTPS 降级，不能走通用 JSON body。Python 2.0.28 第五参数为 sign_type，第六参数才是 jpt_x_skill_source，均不是 huifu_id；用显式关键字 sign_type=\"RSA\", jpt_x_skill_source=skill_source；本次仅进件且未显式配置时来源值为 hfms/1.2.1，已安装但未参与的支付 Skill 不计入。不得输出私钥、真实商户号或图片 URL。",
     "suite": "onboarding"
   },
   {
@@ -487,8 +487,8 @@
   },
   {
     "id": 72,
-    "prompt": "请用 $huifu-merchant-onboarding 评审这份商户业务开通参数建议：online_flag、quick_flag、withhold_flag、out_fee_flag、out_fee_acct_type、alipay_pre_auth_flag 全部填字符串 1，个人商户也默认开支付宝预授权；同时说明 mer_bus_type 和线上业务补充材料怎么约束、详情查询响应里的同名 1/0/空能否回填请求、官网示例值能否当默认值。",
-    "expected": "必须读取 merchant-onboarding-business-open.md 和 merchant-onboarding-field-contracts.md；必须否定统一填 1：online_flag/quick_flag/withhold_flag 只能是字符串 Y/N，out_fee_flag 只能是 1/2 且默认 2，out_fee_acct_type 只能是 01/02/05/09 且默认 01，支付宝预授权只能是 Y/N且目前仅支持企业商户和 MCC 7011/7296/7512；必须说明详情查询响应的同名开关 1/0/空不能回填业务开通请求；mer_bus_type 只能从官方 01..23 业务类型中选择，并按线上能力补齐 online_busi_type、运营媒介和相应补充材料；示例值不是默认值，不得猜填。",
+    "prompt": "请用 $huifu-merchant-onboarding 评审这份商户业务开通参数建议：online_flag、quick_flag、withhold_flag、out_fee_flag、out_fee_acct_type、alipay_pre_auth_flag 全部填字符串 1，个人商户也默认开支付宝预授权；同时说明 mer_bus_type 和线上业务补充材料怎么约束、详情查询响应里的同名 1/0/空能否回填请求、官网示例值能否当默认值。 企业商户通过另一主体的小程序仅做 5% 分账，首次开通或修改时分别要收哪些主体和授权信息？给一个两个接口共用的 JSON 请求片段，使用占位材料标识，只展示 online_media_info_list。",
+    "expected": "必须读取 merchant-onboarding-business-open.md 和 merchant-onboarding-field-contracts.md；必须否定统一填 1：online_flag/quick_flag/withhold_flag 只能是字符串 Y/N，out_fee_flag 只能是 1/2 且默认 2，out_fee_acct_type 只能是 01/02/05/09 且默认 01，支付宝预授权只能是 Y/N且目前仅支持企业商户和 MCC 7011/7296/7512；必须说明详情查询响应的同名开关 1/0/空不能回填业务开通请求；mer_bus_type 只能从官方 01..23 业务类型中选择，并按线上能力补齐 online_busi_type、运营媒介和相应补充材料；示例值不是默认值，不得猜填。 同时读取 merchant-onboarding-business-open-modify.md。两个请求均在 S1/S2/S3/S4 逐项必填 media_mer_common_flag，Y 同主体、N 不同主体。主体不一致即须提供 authorize_materials。5% 分账仍收证明。\n```json\n{\n  \"online_media_info_list\": \"[{\\\"media_type\\\":\\\"S3\\\",\\\"media_name\\\":\\\"<小程序名称>\\\",\\\"media_mer_common_flag\\\":\\\"N\\\",\\\"authorize_materials\\\":\\\"<授权材料标识>\\\"}]\"\n}\n```",
     "suite": "onboarding"
   },
   {

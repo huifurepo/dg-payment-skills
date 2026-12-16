@@ -170,9 +170,17 @@ func TestKACCanonicalVectorsAndJavaDecimals(t *testing.T) {
 	}
 }
 
-func TestSubscriptionLifecycleAllNineAPIsAndFiveNotifies(t *testing.T) {
+// The 20261118 fixtures must start inside the first bill's deduction window.
+func newSubscriptionAppAtFirstRelease(t *testing.T) *App {
+	t.Helper()
 	app := newTestApp(t)
+	app.nowFn = func() time.Time { return time.Date(2026, 11, 18, 12, 0, 0, 0, time.Local) }
 	app.notifyRetryDelay = 0
+	return app
+}
+
+func TestSubscriptionLifecycleAllNineAPIsAndFiveNotifies(t *testing.T) {
+	app := newSubscriptionAppAtFirstRelease(t)
 	gateway := app.gatewayHandler()
 	control := app.controlHandler()
 
@@ -566,8 +574,7 @@ func TestSubscriptionLifecycleAllNineAPIsAndFiveNotifies(t *testing.T) {
 }
 
 func TestSubscriptionPartA_RefundBudgetConcurrencyAndIcsCorrelation(t *testing.T) {
-	app := newTestApp(t)
-	app.notifyRetryDelay = 0
+	app := newSubscriptionAppAtFirstRelease(t)
 	gw := app.gatewayHandler()
 	ctrl := app.controlHandler()
 
